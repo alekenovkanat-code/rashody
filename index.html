@@ -40,5 +40,20 @@
 <section class="card report-card" aria-labelledby="report-title"><h2 id="report-title">Отчёт за месяц</h2><p id="report-month"></p><p id="report-total" aria-live="polite"></p><h3>Самые затратные категории</h3><p id="report-empty" hidden>Расходов нет.</p><ol id="report-categories"></ol><p id="report-comparison" aria-live="polite"></p><button id="copy-report" type="button">Скопировать отчёт</button><p id="report-copy-status" role="status"></p><label for="report-text">Текст отчёта</label><textarea id="report-text" rows="7" readonly></textarea></section>
     <section class="card budget" id="budget-section" aria-labelledby="budget-title"><h2 id="budget-title">Бюджет месяца</h2><p id="budget-month"></p><div class="budget-summary" aria-live="polite"><p id="budget-total"></p><p id="budget-count"></p><p id="budget-spent"></p><p id="budget-remaining" hidden></p></div><button id="copy-budget" class="secondary" type="button">Взять из прошлого месяца</button><div id="budget-limits"></div><p id="budget-status" role="status"></p></section>
     <section class="card backup" id="backup-section" aria-labelledby="backup-title"><h2 id="backup-title">Резервная копия</h2><p>Расходы и бюджеты всех месяцев в одном файле.</p><p id="backup-last"></p><p id="backup-reminder" role="status" hidden></p><button id="export-data" class="secondary" type="button">Скачать копию</button><label for="import-file">Восстановить из файла</label><input id="import-file" type="file" accept=".json,application/json"><div id="import-preview" hidden><p id="import-description"></p><p>Все текущие траты и бюджеты будут заменены.</p><button id="confirm-import" type="button">Заменить данные из копии</button><button id="cancel-import" class="secondary" type="button">Отмена</button></div><p id="backup-status" role="status"></p></section>
-</div><footer>Учет расходов <span>Локальное хранение · Без отправки данных</span></footer>
+</div>
+<section class="card about-project" aria-labelledby="about-title">
+  <h2 id="about-title">О проекте</h2>
+  <p>Эта страница для тех, кто хочет следить за личными расходами, понимать, куда уходят деньги, и планировать бюджет.</p>
+  <ul>
+    <li>Записывайте траты по категориям.</li>
+    <li>Смотрите итоги и графики за месяц.</li>
+    <li>Задавайте бюджет и следите за остатком.</li>
+  </ul>
+  <a class="button-link" href="https://github.com/alekenovkanat-code/rashody.git" target="_blank" rel="noopener noreferrer">Репозиторий на GitHub</a>
+  <figure>
+    <img src="images/screenshot.png" alt="Интерфейс страницы учета личных расходов" loading="lazy">
+    <figcaption>Обзор расходов и бюджета на странице проекта.</figcaption>
+  </figure>
+</section>
+<footer>Учет расходов <span>Локальное хранение · Без отправки данных</span></footer>
 </main></body></html>

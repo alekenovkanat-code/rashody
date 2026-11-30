@@ -118,6 +118,14 @@ summary { min-height: 44px; padding: 14px 0; cursor: pointer; font-size: 11px; c
 #import-preview { max-width: 600px; padding-top: 15px; font-size: 13px; }
 #undo-panel { background: #2b3b52; padding: 12px; border-radius: 6px; font-size: 12px; }
 #undo-panel button { width: auto; margin: 0; }
+.about-project { margin-top: 20px; }
+.about-project p, .about-project ul { color: var(--muted); font-size: 13px; line-height: 1.6; }
+.about-project ul { list-style: disc; padding-left: 20px; margin: 0 0 18px; }
+.about-project li { border: 0; padding: 4px 0; }
+.about-project .button-link { white-space: normal; text-align: center; }
+.about-project figure { margin: 22px 0 0; }
+.about-project img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 6px; }
+.about-project figcaption { margin-top: 10px; color: var(--muted); font-size: 12px; line-height: 1.5; }
 footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--muted); margin-top: 24px; font-size: 10px; }
 .skip-link { position: fixed; top: -80px; left: 16px; padding: 14px; z-index: 5; background: #809cff; color: #111a2c; }.skip-link:focus { top: 12px; }
 @media (min-width: 1900px) { main { margin-right: auto; } }
