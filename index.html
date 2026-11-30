@@ -13,7 +13,7 @@
 </aside>
 <main id="overview">
 <header class="page-header"><div><p class="eyebrow">Обзор финансов</p><h1>Бюджет и расходы</h1><p id="month-label"></p></div><a class="button-link" href="#add-expense">＋ Добавить трату</a></header>
-<div class="kpi-grid" aria-label="Показатели месяца">
+<div class="kpi-grid" role="group" aria-label="Показатели месяца">
 <section class="kpi kpi-coral" aria-labelledby="month-title"><h2 id="month-title">Расходы за месяц</h2><p id="total" class="kpi-value" aria-live="polite">0 ₸</p><span class="kpi-note">Все категории</span><span class="kpi-accent"></span></section>
 <section class="kpi kpi-blue"><h2>Плановый бюджет</h2><p id="dashboard-budget" class="kpi-value">—</p><span id="dashboard-limits" class="kpi-note">Лимиты не заданы</span><span class="kpi-accent"></span></section>
 <section class="kpi kpi-green"><h2 id="dashboard-balance-title">Остаток бюджета</h2><p id="dashboard-balance" class="kpi-value">—</p><span id="dashboard-balance-note" class="kpi-note">Задайте лимиты категорий</span><span class="kpi-accent"></span></section>
@@ -27,7 +27,7 @@
       <form id="expense-form" novalidate>
         <div class="fields">
           <div><label for="amount">Сумма, ₸</label><input id="amount" name="amount" type="text" inputmode="decimal" placeholder="5 000" required aria-describedby="amount-error"><p class="error" id="amount-error" aria-live="polite"></p></div>
-          <div><label for="category">Категория</label><select id="category" name="category" required><option value="Еда">Еда</option><option value="Транспорт">Транспорт</option><option value="Жилье">Дом</option><option value="Другое">Другое</option></select></div>
+          <div><label for="category">Категория</label><select id="category" name="category"><option value="Еда">Еда</option><option value="Транспорт">Транспорт</option><option value="Жилье">Дом</option><option value="Другое">Другое</option></select></div>
           <div><label for="date">Дата</label><input id="date" name="date" type="date" required aria-describedby="date-error"><p class="error" id="date-error" aria-live="polite"></p></div>
           <div><label for="comment">Комментарий <span>(необязательно)</span></label><input id="comment" name="comment" type="text" placeholder="На что потратили"></div>
         </div>
