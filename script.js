@@ -81,7 +81,7 @@ function render() {
   const budgetRemaining = document.querySelector("#budget-remaining");
   const budgetBalance = budgetTotal - total;
   budgetRemaining.hidden = !budgetReadable || limits.length === 0;
-  budgetRemaining.className = budgetBalance < 0n ? "limit-overrun" : "";
+  budgetRemaining.className = "text-body-small m-0 [overflow-wrap:anywhere]" + (budgetBalance < 0n ? " limit-overrun text-error" : "");
   budgetRemaining.textContent = budgetRemaining.hidden ? "" : budgetBalance < 0n
     ? `Перерасход ${formatTotal(-budgetBalance)}`
     : `Осталось ${formatTotal(budgetBalance)}`;
@@ -98,7 +98,7 @@ function render() {
       progress.setAttribute("aria-label", `Использовано лимита: ${category}`);
     }
     const balance = limit === undefined ? 0n : BigInt(limit) - spent;
-    remaining.className = balance < 0n ? "limit-remaining limit-overrun" : "limit-remaining";
+    remaining.className = "limit-remaining text-label my-2 [overflow-wrap:anywhere]" + (balance < 0n ? " limit-overrun text-error" : "");
     remaining.textContent = limit === undefined ? "" : balance < 0n
       ? `Перерасход ${formatTotal(-balance)}`
       : `Осталось ${formatTotal(balance)}`;
@@ -109,21 +109,24 @@ function render() {
   categoryTotals.replaceChildren();
   for (const [category, amount] of totals) {
     const row = document.createElement("div");
+    row.className = "grid grid-cols-[minmax(0,1fr)_auto] gap-2 mt-0 mb-6";
     const label = document.createElement("dt");
+    label.className = "text-body-small text-on-surface-variant";
     label.textContent = category === "Жилье" ? "Дом" : category;
     const value = document.createElement("dd");
+    value.className = "m-0 text-body-small font-semibold text-right [overflow-wrap:anywhere] tabular-nums";
     value.textContent = formatTotal(amount);
     const share = total > 0n ? Number(amount * 1000n / total) / 10 : 0;
     const percent = document.createElement("span");
-    percent.className = "category-share";
+    percent.className = "category-share text-on-surface-variant font-normal pl-2 text-caption";
     percent.textContent = money.format(share) + "%";
     value.append(percent);
     const track = document.createElement("div");
-    track.className = "category-track";
+    track.className = "category-track col-span-full h-2 bg-surface-container-high rounded-xs overflow-hidden";
     track.setAttribute("aria-hidden", "true");
     const fill = document.createElement("span");
-    fill.className = "category-fill";
-    const colors = ["#f48e88", "#809cff", "#74d7b0", "#baa3ff"];
+    fill.className = "category-fill h-full block w-[var(--share)] bg-[var(--category-color)] rounded-xs";
+    const colors = ["var(--color-category-food)", "var(--color-category-transport)", "var(--color-category-home)", "var(--color-category-other)"];
     fill.style.setProperty("--share", share + "%");
     fill.style.setProperty("--category-color", colors[categories.indexOf(category)]);
     track.append(fill);
@@ -140,6 +143,7 @@ function render() {
   document.querySelector("#report-empty").hidden = topCategories.length > 0;
   for (const [category, amount] of topCategories) {
     const item = document.createElement("li");
+    item.className = "py-4 border-t border-solid border-x-0 border-b-0 border-outline-variant";
     item.textContent = `${category === "Жилье" ? "Дом" : category} — ${formatTotal(amount)}`;
     reportCategories.append(item);
   }
@@ -167,34 +171,37 @@ function render() {
   for (const expense of visibleExpenses) {
     if (lastDay !== expense.date) {
       const day = document.createElement("li");
-      day.className = "day-heading";
+      day.className = "day-heading border-0 pt-4 pb-2";
       const title = document.createElement("h3");
+      title.className = "text-on-surface-variant text-label font-medium m-0";
       const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
       const prefix = expense.date === localDate(now) ? "Сегодня · " : expense.date === localDate(yesterday) ? "Вчера · " : "";
       title.textContent = prefix + expense.date.split("-").reverse().join(".");
       day.append(title); list.append(day); lastDay = expense.date;
     }
     const item = document.createElement("li");
+    item.className = "py-4 border-t border-solid border-x-0 border-b-0 border-outline-variant";
     const heading = document.createElement("div");
-    heading.className = "expense-heading";
+    heading.className = "expense-heading flex justify-between gap-4 text-body";
     const category = document.createElement("span");
     category.textContent = expense.category === "Жилье" ? "Дом" : expense.category;
     const amount = document.createElement("strong");
+    amount.className = "min-w-0 text-right [overflow-wrap:anywhere] tabular-nums";
     amount.textContent = formatMoney(expense.minor);
     heading.append(category, amount);
     const date = document.createElement("time");
-    date.className = "expense-date";
+    date.className = "expense-date block text-caption text-on-surface-variant mt-2";
     date.dateTime = expense.date;
     date.textContent = expense.date.split("-").reverse().join(".");
     item.append(heading, date);
     if (expense.comment) {
       const comment = document.createElement("p");
-      comment.className = "expense-comment";
+      comment.className = "expense-comment mt-2 mb-0 text-body-small text-on-surface-variant [overflow-wrap:anywhere] whitespace-pre-wrap";
       comment.textContent = expense.comment;
       item.append(comment);
     }
     const actions = document.createElement("div");
-    actions.className = "expense-actions";
+    actions.className = "expense-actions flex flex-wrap gap-2";
     for (const [title, action] of [["Повторить", () => repeatExpense(expense)], ["Изменить", () => startEdit(expense)], ["Удалить", () => deleteExpense(expense)]]) {
       const button = document.createElement("button");
       button.type = "button";
@@ -259,22 +266,24 @@ function renderLimits(month, now) {
   categories.forEach((category, index) => {
     const name = category === "Жилье" ? "Дом" : category;
     const limitForm = document.createElement("form");
-    limitForm.className = "limit-form";
+    limitForm.className = "limit-form min-w-0 p-4 border border-solid border-outline-variant rounded-sm";
     limitForm.noValidate = true;
     const heading = document.createElement("h3");
+    heading.className = "mt-0 mb-4 text-body font-bold";
     heading.textContent = name;
     const value = document.createElement("p");
-    value.className = "limit-value";
+    value.className = "limit-value text-label my-2 [overflow-wrap:anywhere] text-on-surface-variant";
     const indicators = document.createElement("div");
     indicators.setAttribute("aria-live", "polite");
     const spending = document.createElement("p");
-    spending.className = "limit-spending";
+    spending.className = "limit-spending text-label my-2 [overflow-wrap:anywhere]";
     const remaining = document.createElement("p");
     indicators.append(spending, remaining);
     const progress = document.createElement("progress");
+    progress.className = "block w-full h-[5px] accent-success border-0 rounded-xs overflow-hidden mt-4 appearance-none [&::-webkit-progress-bar]:bg-surface-container-high [&::-webkit-progress-value]:bg-success [&::-moz-progress-bar]:bg-success";
     progress.max = 100;
     const usage = document.createElement("p");
-    usage.className = "limit-usage";
+    usage.className = "limit-usage text-on-surface-variant text-caption my-2";
     indicators.append(progress, usage);
     limitIndicators.set(category, { spending, remaining, progress, usage });
     const label = document.createElement("label");
@@ -291,7 +300,7 @@ function renderLimits(month, now) {
     error.setAttribute("aria-live", "polite");
     input.setAttribute("aria-describedby", error.id);
     const actions = document.createElement("div");
-    actions.className = "limit-actions";
+    actions.className = "limit-actions flex flex-wrap gap-2";
     const save = document.createElement("button");
     save.type = "submit";
     save.textContent = "Сохранить";
@@ -341,6 +350,7 @@ function renderLimits(month, now) {
     actions.append(save, remove);
     const settings = document.createElement("details");
     const toggle = document.createElement("summary");
+    toggle.className = "min-h-11 py-4 cursor-pointer text-label text-secondary focus-visible:outline-secondary!";
     toggle.textContent = "Настроить лимит";
     settings.append(toggle, label, input, error, actions);
     limitForm.append(heading, value, indicators, settings);
@@ -663,7 +673,7 @@ function renderDashboard(month, total, budgetTotal, limitCount) {
   document.querySelector("#dashboard-balance-title").textContent = limitCount && balance < 0n ? "Перерасход бюджета" : "Остаток бюджета";
   const balanceValue = document.querySelector("#dashboard-balance");
   balanceValue.textContent = budgetReadable && limitCount ? formatTotal(balance < 0n ? -balance : balance) : "—";
-  balanceValue.className = "kpi-value" + (budgetReadable && limitCount && balance < 0n ? " is-overrun" : "");
+  balanceValue.className = "kpi-value text-kpi tracking-[-0.6px] leading-[1.2]! mt-0 mb-4 font-[650] [overflow-wrap:anywhere] tabular-nums max-[760px]:text-kpi-mobile max-[520px]:text-kpi-small" + (budgetReadable && limitCount && balance < 0n ? " is-overrun text-error" : "");
   document.querySelector("#dashboard-balance-note").textContent = !budgetReadable ? "Проверьте хранилище" : !limitCount ? "Задайте лимиты категорий" : limitCount < 4 ? "Бюджет задан частично" : "По всем категориям";
   document.querySelector("#dashboard-count").textContent = String(monthExpenses.length);
   document.querySelector("#dashboard-average").textContent = "Средняя трата " + (monthExpenses.length ? formatTotal((total + BigInt(Math.floor(monthExpenses.length / 2))) / BigInt(monthExpenses.length)) : "—");
@@ -679,7 +689,7 @@ function renderDailyChart(daily, count) {
   container.replaceChildren();
   if (!count) {
     const empty = document.createElement("div");
-    empty.className = "chart-empty";
+    empty.className = "chart-empty min-h-[200px] grid place-items-center border border-dashed border-outline-variant text-on-surface-variant text-body text-center p-6 rounded-sm";
     empty.textContent = "За этот месяц пока нет расходов";
     container.append(empty);
     description.textContent = "Добавьте трату, чтобы увидеть динамику.";
@@ -698,7 +708,7 @@ function renderDailyChart(daily, count) {
   };
   const compact = window.matchMedia?.("(max-width: 520px)").matches;
   const chartWidth = compact ? 340 : 640;
-  const svg = element("svg", {viewBox: "0 0 " + chartWidth + " 224", role: "img", "aria-labelledby": "daily-svg-title daily-svg-description"});
+  const svg = element("svg", {class: "w-full h-auto block overflow-visible", viewBox: "0 0 " + chartWidth + " 224", role: "img", "aria-labelledby": "daily-svg-title daily-svg-description"});
   svg.append(element("title", {id: "daily-svg-title"}, "Расходы по дням месяца"));
   svg.append(element("desc", {id: "daily-svg-description"}, daily.map((amount, index) => (index + 1) + ": " + formatTotal(amount)).join("; ")));
   const left = compact ? 68 : 78, right = chartWidth - 18, top = 16, bottom = 192;
@@ -707,19 +717,19 @@ function renderDailyChart(daily, count) {
     const value = max * BigInt(4 - step) / 4n;
     const whole = value / 100n;
     const label = whole >= 1000000000n ? money.format(Number(whole / 1000000n) / 1000) + " млрд" : whole >= 1000000n ? money.format(Number(whole / 1000n) / 1000) + " млн" : whole >= 1000n ? money.format(Number(whole) / 1000) + " тыс." : money.format(Number(value) / 100);
-    svg.append(element("line", {x1:left,x2:right,y1:y,y2:y,stroke:"#34405a","stroke-width":1,"stroke-dasharray":"3 4"}));
-    svg.append(element("text", {x:left-10,y:y+4,fill:"#a7b0c8","font-size":10,"text-anchor":"end"}, label));
+    svg.append(element("line", {x1:left,x2:right,y1:y,y2:y,stroke:"var(--color-outline-variant)","stroke-width":1,"stroke-dasharray":"3 4"}));
+    svg.append(element("text", {x:left-10,y:y+4,fill:"var(--color-on-surface-variant)","font-size":"var(--text-caption)","text-anchor":"end"}, label));
   }
   const points = daily.map((value, index) => [left + index * (right - left) / (daily.length - 1), bottom - Number(value * 10000n / max) / 10000 * (bottom - top)]);
   const line = points.map(([x,y], index) => (index ? "L" : "M") + x.toFixed(2) + "," + y.toFixed(2)).join(" ");
-  svg.append(element("path", {d:line + " L" + right + "," + bottom + " L" + left + "," + bottom + " Z",fill:"#f48e88","fill-opacity":.10}));
-  svg.append(element("path", {d:line,fill:"none",stroke:"#f48e88","stroke-width":2.5,"stroke-linejoin":"round","stroke-linecap":"round"}));
+  svg.append(element("path", {d:line + " L" + right + "," + bottom + " L" + left + "," + bottom + " Z",fill:"var(--color-category-food)","fill-opacity":.10}));
+  svg.append(element("path", {d:line,fill:"none",stroke:"var(--color-category-food)","stroke-width":2.5,"stroke-linejoin":"round","stroke-linecap":"round"}));
   for (const day of [1,5,10,15,20,25,daily.length]) {
     const x = left + (day - 1) * (right - left) / (daily.length - 1);
-    svg.append(element("text", {x,y:214,fill:"#a7b0c8","font-size":10,"text-anchor":"middle"}, String(day)));
+    svg.append(element("text", {x,y:214,fill:"var(--color-on-surface-variant)","font-size":"var(--text-caption)","text-anchor":"middle"}, String(day)));
   }
   const peak = points[peakDay - 1];
-  svg.append(element("circle", {cx:peak[0],cy:peak[1],r:4,fill:"#f48e88",stroke:"#202940","stroke-width":2}));
+  svg.append(element("circle", {cx:peak[0],cy:peak[1],r:4,fill:"var(--color-category-food)",stroke:"var(--color-surface-container)","stroke-width":2}));
   container.append(svg);
 }
 
