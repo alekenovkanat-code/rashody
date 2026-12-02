@@ -205,7 +205,7 @@ function render() {
     for (const [title, action] of [["Повторить", () => repeatExpense(expense)], ["Изменить", () => startEdit(expense)], ["Удалить", () => deleteExpense(expense)]]) {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "secondary";
+      button.className = "secondary min-h-11 min-w-11 max-w-full font-sans leading-normal font-[650] rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed w-auto mt-2 text-label" + (title === "Удалить" ? " bg-on-error text-error border-error enabled:hover:bg-primary-container enabled:active:bg-on-error" : " bg-surface-container-high text-on-surface border-outline enabled:hover:bg-primary-container enabled:active:bg-primary");
       button.textContent = title;
       button.disabled = !storageReadable;
       button.addEventListener("click", action);
@@ -305,10 +305,11 @@ function renderLimits(month, now) {
     actions.className = "limit-actions flex flex-wrap gap-2";
     const save = document.createElement("button");
     save.type = "submit";
+    save.className = "min-h-11 min-w-11 max-w-full font-sans leading-normal font-[650] rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed bg-primary text-on-primary border-primary enabled:hover:bg-primary-container enabled:active:bg-primary flex-[1_1_100px] mt-2 text-label";
     save.textContent = "Сохранить";
     const remove = document.createElement("button");
     remove.type = "button";
-    remove.className = "limit-remove";
+    remove.className = "limit-remove min-h-11 min-w-11 max-w-full font-sans leading-normal font-[650] rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed bg-on-error text-error border-error enabled:hover:bg-primary-container enabled:active:bg-on-error flex-[1_1_100px] mt-2 text-label";
     remove.textContent = "Убрать лимит";
     function refresh() {
       const minor = budgets[month]?.[category];
@@ -352,7 +353,7 @@ function renderLimits(month, now) {
     actions.append(save, remove);
     const settings = document.createElement("details");
     const toggle = document.createElement("summary");
-    toggle.className = "min-h-11 py-4 cursor-pointer text-label text-secondary focus-visible:outline-secondary!";
+    toggle.className = "min-h-11 py-4 cursor-pointer text-label text-secondary focus-visible:outline-secondary! focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2";
     toggle.textContent = "Настроить лимит";
     settings.append(toggle, label, input, error, actions);
     limitForm.append(heading, value, indicators, settings);

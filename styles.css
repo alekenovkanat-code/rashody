@@ -1,27 +1,3 @@
 * { box-sizing: border-box; }
-a { color: inherit; text-decoration: none; }
 [hidden] { display: none !important; }
-.month-controls button { margin-top: 10px; font-size: 12px; }
-.month-step { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-top: 10px; }
-.month-controls .month-step button { margin: 0; min-width: 44px; }
-.month-step, .month-controls > button { grid-column: 1/-1; }
 p { line-height: 1.5; }
-.button-link { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 12px 18px; border-radius: 6px; background: #809cff; color: #111a2c; font-weight: 650; font-size: 13px; white-space: nowrap; }
-.button-link:hover { background: #a2b6ff; }
-button { width: 100%; min-height: 44px; font: inherit; border-radius: 5px; }
-button { margin-top: 16px; padding: 11px 15px; background: #809cff; color: #111a2c; font-size: 12px; border: 1px solid transparent; font-weight: 650; cursor: pointer; }
-button:hover { background: #a2b6ff; }
-button:disabled { opacity: .5; cursor: not-allowed; }
-.secondary, .limit-remove { background: #2d3853; color: #d9e1f2; border-color: #46526c; }
-.secondary:hover, .limit-remove:hover { background: #3a4868; }
-a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid #a6b9ff; outline-offset: 3px; }
-#status:empty, #budget-status:empty, #backup-status:empty { display: none; }
-#reset-filters { width: auto; margin-top: 10px; min-height: 44px; padding: 8px 12px; }
-.expense-actions button { width: auto; margin-top: 10px; font-size: 11px; padding: 8px 12px; }
-#copy-budget { width: auto; margin: 16px 0; }
-.limit-actions button { flex: 1 1 100px; margin-top: 8px; padding: 10px 6px; font-size: 11px; }
-.backup > button { width: auto; margin: 0 0 18px; }
-#undo-panel button { width: auto; margin: 0; }
-.about-project .button-link { white-space: normal; text-align: center; }
-
-@media (max-width: 760px) {.month-controls button { margin: 0; } }
