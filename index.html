@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" class="scroll-smooth scroll-pt-6 motion-reduce:scroll-auto bg-surface text-on-surface font-sans [color-scheme:dark] [font-synthesis:none]">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>Учет расходов — дашборд</title><link rel="stylesheet" href="styles.css"><script src="script.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
@@ -8,21 +8,59 @@
 @layer theme, base, components, utilities;
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
-</style>
-<style type="text/tailwindcss">
-@theme { }
+@theme {
+  --color-primary: #7c203a;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #5e172b;
+  --color-on-primary-container: #ffdae2;
+  --color-secondary: #efb8c8;
+  --color-on-secondary: #45212d;
+  --color-surface: #191114;
+  --color-surface-container: #251c20;
+  --color-surface-container-high: #30262a;
+  --color-on-surface: #f2dde3;
+  --color-on-surface-variant: #d7c1c8;
+  --color-outline: #a18c93;
+  --color-outline-variant: #534248;
+  --color-error: #ffb4ab;
+  --color-on-error: #690005;
+  --color-success: #a8d5b5;
+  --color-warning: #f2cc8f;
+  --color-category-food: #efb8c8;
+  --color-category-transport: #b9c3ff;
+  --color-category-home: #a8d5b5;
+  --color-category-other: #f2cc8f;
+  --font-sans: "Segoe UI", Arial, sans-serif;
+  --text-display: 36px;
+  --text-headline: clamp(24px, 2.4vw, 34px);
+  --text-title: 24px;
+  --text-body: 13px;
+  --text-label: 11px;
+  --text-caption: 10px;
+  --text-symbol: 32px;
+  --text-nav-icon: 20px;
+  --text-nav-icon-mobile: 16px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 28px;
+  --shadow-level-1: 0 1px 3px #00000040;
+  --shadow-level-2: 0 2px 6px #00000059;
+  --shadow-level-3: 0 4px 12px #00000066;
+}
 </style>
 </head>
-<body>
-<a class="skip-link" href="#overview">К содержимому</a>
-<aside class="sidebar">
-<a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">▥</span>Расходы<span class="brand-dot">.</span></a><p class="sidebar-caption">Личные финансы</p>
-<nav class="section-nav" aria-label="Разделы"><a href="#overview"><span aria-hidden="true">▦</span> Обзор месяца</a><a href="#add-expense"><span aria-hidden="true">＋</span> Добавить трату</a><a href="#history-section"><span aria-hidden="true">≡</span> История</a><a href="#budget-section"><span aria-hidden="true">◎</span> Бюджет</a><a href="#backup-section"><span aria-hidden="true">↓</span> Резервная копия</a></nav>
-<nav class="month-controls" aria-label="Период"><p class="sidebar-caption">Период отчета</p><label for="selected-month">Месяц</label><input id="selected-month" type="month" min="0001-01" max="9999-12"><div class="month-step"><button id="previous-month" class="secondary" type="button" aria-label="Предыдущий месяц">Назад</button><button id="next-month" class="secondary" type="button" aria-label="Следующий месяц">Вперёд</button></div><button id="current-month" class="secondary" type="button">Текущий месяц</button></nav>
-<div class="privacy-note"><span class="privacy-dot" aria-hidden="true"></span> Только на устройстве<p>Ваши данные остаются<br>в этом браузере</p></div>
+<body class="m-0">
+<a class="skip-link fixed -top-20 left-4 p-4 z-5 bg-primary text-on-primary! focus:top-4 focus-visible:outline-secondary!" href="#overview">К содержимому</a>
+<aside class="sidebar fixed inset-y-0 left-0 w-56 px-5 py-8 bg-surface-container border-r border-solid border-l-0 border-y-0 border-outline-variant overflow-y-auto flex flex-col max-[1200px]:w-[196px] max-[1200px]:px-4 max-[1200px]:py-6 max-[760px]:static max-[760px]:w-full max-[760px]:px-5 max-[760px]:py-4 max-[760px]:border-r-0 max-[760px]:border-b">
+<a class="brand flex items-center min-h-11 text-title font-[750] tracking-[-0.7px] focus-visible:outline-secondary!" href="#overview"><span class="brand-mark text-secondary text-symbol mr-2" aria-hidden="true">▥</span>Расходы<span class="brand-dot text-success">.</span></a><p class="sidebar-caption text-on-surface-variant uppercase tracking-[1.5px] text-caption font-[650] mt-0 mb-8 max-[760px]:hidden">Личные финансы</p>
+<nav class="section-nav grid gap-2 max-[760px]:flex max-[760px]:flex-wrap max-[760px]:mt-4" aria-label="Разделы"><a class="flex items-center gap-2 min-h-12 px-4 py-2 rounded-sm bg-primary text-on-primary! text-body hover:bg-primary-container hover:text-on-primary-container! active:bg-primary-container focus-visible:outline-secondary! max-[760px]:text-label max-[760px]:px-2" href="#overview"><span class="text-nav-icon w-6 text-center max-[760px]:text-nav-icon-mobile max-[760px]:w-auto" aria-hidden="true">▦</span> Обзор месяца</a><a class="flex items-center gap-2 min-h-12 px-4 py-2 rounded-sm text-on-surface-variant! text-body hover:bg-surface-container-high hover:text-on-surface! active:bg-primary-container focus-visible:outline-secondary! max-[760px]:text-label max-[760px]:px-2" href="#add-expense"><span class="text-nav-icon w-6 text-center max-[760px]:text-nav-icon-mobile max-[760px]:w-auto" aria-hidden="true">＋</span> Добавить трату</a><a class="flex items-center gap-2 min-h-12 px-4 py-2 rounded-sm text-on-surface-variant! text-body hover:bg-surface-container-high hover:text-on-surface! active:bg-primary-container focus-visible:outline-secondary! max-[760px]:text-label max-[760px]:px-2" href="#history-section"><span class="text-nav-icon w-6 text-center max-[760px]:text-nav-icon-mobile max-[760px]:w-auto" aria-hidden="true">≡</span> История</a><a class="flex items-center gap-2 min-h-12 px-4 py-2 rounded-sm text-on-surface-variant! text-body hover:bg-surface-container-high hover:text-on-surface! active:bg-primary-container focus-visible:outline-secondary! max-[760px]:text-label max-[760px]:px-2" href="#budget-section"><span class="text-nav-icon w-6 text-center max-[760px]:text-nav-icon-mobile max-[760px]:w-auto" aria-hidden="true">◎</span> Бюджет</a><a class="flex items-center gap-2 min-h-12 px-4 py-2 rounded-sm text-on-surface-variant! text-body hover:bg-surface-container-high hover:text-on-surface! active:bg-primary-container focus-visible:outline-secondary! max-[760px]:text-label max-[760px]:px-2" href="#backup-section"><span class="text-nav-icon w-6 text-center max-[760px]:text-nav-icon-mobile max-[760px]:w-auto" aria-hidden="true">↓</span> Резервная копия</a></nav>
+<nav class="month-controls mt-8 pt-6 border-t border-solid border-x-0 border-b-0 border-outline-variant max-[760px]:grid max-[760px]:grid-cols-2 max-[760px]:gap-2 max-[760px]:items-end max-[760px]:mt-4 max-[760px]:pt-4" aria-label="Период"><p class="sidebar-caption text-on-surface-variant uppercase tracking-[1.5px] text-caption font-[650] mt-0 mb-8 max-[760px]:hidden">Период отчета</p><label for="selected-month">Месяц</label><input id="selected-month" type="month" min="0001-01" max="9999-12"><div class="month-step"><button id="previous-month" class="secondary" type="button" aria-label="Предыдущий месяц">Назад</button><button id="next-month" class="secondary" type="button" aria-label="Следующий месяц">Вперёд</button></div><button id="current-month" class="secondary" type="button">Текущий месяц</button></nav>
+<div class="privacy-note mt-auto pt-12 text-on-surface-variant text-label max-[760px]:hidden"><span class="privacy-dot inline-block w-2 h-2 rounded-xs bg-success mr-2" aria-hidden="true"></span> Только на устройстве<p class="text-on-surface-variant text-label leading-[1.8] mb-0">Ваши данные остаются<br>в этом браузере</p></div>
 </aside>
-<main id="overview">
-<header class="page-header"><div><p class="eyebrow">Обзор финансов</p><h1>Бюджет и расходы</h1><p id="month-label"></p></div><a class="button-link" href="#add-expense">＋ Добавить трату</a></header>
+<main id="overview" class="ml-56 p-8 max-w-[1900px] min-[1900px]:mr-auto max-[1200px]:ml-[196px] max-[1200px]:p-6 max-[760px]:ml-0 max-[760px]:px-5 max-[760px]:py-6">
+<header class="page-header flex items-center justify-between gap-6 mb-6 max-[760px]:items-start"><div><p class="eyebrow text-secondary text-caption uppercase tracking-[2px] font-[650] m-0 mb-2">Обзор финансов</p><h1 class="m-0 text-headline font-[550] tracking-[-0.8px]">Бюджет и расходы</h1><p id="month-label" class="text-on-surface-variant text-body mt-2 mb-0 capitalize"></p></div><a class="button-link max-[760px]:hidden!" href="#add-expense">＋ Добавить трату</a></header>
 <div class="kpi-grid" role="group" aria-label="Показатели месяца">
 <section class="kpi kpi-coral" aria-labelledby="month-title"><h2 id="month-title">Расходы за месяц</h2><p id="total" class="kpi-value" aria-live="polite">0 ₸</p><span class="kpi-note">Все категории</span><span class="kpi-accent"></span></section>
 <section class="kpi kpi-blue"><h2>Плановый бюджет</h2><p id="dashboard-budget" class="kpi-value">—</p><span id="dashboard-limits" class="kpi-note">Лимиты не заданы</span><span class="kpi-accent"></span></section>
@@ -65,5 +103,5 @@
     <figcaption>Обзор расходов и бюджета на странице проекта.</figcaption>
   </figure>
 </section>
-<footer>Учет расходов <span>Локальное хранение · Без отправки данных</span></footer>
+<footer class="flex justify-between gap-4 flex-wrap text-on-surface-variant mt-6 text-caption">Учет расходов <span>Локальное хранение · Без отправки данных</span></footer>
 </main></body></html>
