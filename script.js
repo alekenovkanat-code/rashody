@@ -287,7 +287,9 @@ function renderLimits(month, now) {
     indicators.append(progress, usage);
     limitIndicators.set(category, { spending, remaining, progress, usage });
     const label = document.createElement("label");
+    label.className = "block text-body-small text-on-surface-variant font-medium mb-2";
     const input = document.createElement("input");
+    input.className = "w-full min-w-0 max-w-full min-h-11 font-sans text-body font-normal leading-normal rounded-sm border border-solid border-outline bg-surface text-on-surface px-4 py-2 placeholder:text-on-surface-variant placeholder:opacity-100 hover:border-secondary focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 aria-[invalid=true]:border-error! disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:cursor-not-allowed";
     input.id = `limit-${index}`;
     input.type = "text";
     input.inputMode = "decimal";
@@ -296,7 +298,7 @@ function renderLimits(month, now) {
     label.textContent = `Лимит: ${name}, ₸`;
     const error = document.createElement("p");
     error.id = `${input.id}-error`;
-    error.className = "error";
+    error.className = "error text-error mt-2 mb-0 text-body-small [overflow-wrap:anywhere] empty:hidden";
     error.setAttribute("aria-live", "polite");
     input.setAttribute("aria-describedby", error.id);
     const actions = document.createElement("div");
