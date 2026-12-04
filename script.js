@@ -109,12 +109,12 @@ function render() {
   categoryTotals.replaceChildren();
   for (const [category, amount] of totals) {
     const row = document.createElement("div");
-    row.className = "grid grid-cols-[minmax(0,1fr)_auto] gap-2 mt-0 mb-6";
+    row.className = "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 mt-0 mb-6";
     const label = document.createElement("dt");
-    label.className = "text-body-small text-on-surface-variant";
+    label.className = "min-w-0 text-body-small text-on-surface-variant [overflow-wrap:anywhere]";
     label.textContent = category === "Жилье" ? "Дом" : category;
     const value = document.createElement("dd");
-    value.className = "m-0 text-body-small font-semibold text-right [overflow-wrap:anywhere] tabular-nums";
+    value.className = "min-w-0 m-0 text-body-small font-semibold text-right [overflow-wrap:anywhere] tabular-nums";
     value.textContent = formatTotal(amount);
     const share = total > 0n ? Number(amount * 1000n / total) / 10 : 0;
     const percent = document.createElement("span");
@@ -182,7 +182,7 @@ function render() {
     const item = document.createElement("li");
     item.className = "py-4 border-t border-solid border-x-0 border-b-0 border-outline-variant";
     const heading = document.createElement("div");
-    heading.className = "expense-heading flex justify-between gap-4 text-body";
+    heading.className = "expense-heading flex flex-wrap justify-between gap-2 sm:gap-4 text-body";
     const category = document.createElement("span");
     category.textContent = expense.category === "Жилье" ? "Дом" : expense.category;
     const amount = document.createElement("strong");
@@ -353,7 +353,7 @@ function renderLimits(month, now) {
     actions.append(save, remove);
     const settings = document.createElement("details");
     const toggle = document.createElement("summary");
-    toggle.className = "min-h-11 py-4 cursor-pointer text-label text-secondary focus-visible:outline-secondary! focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2";
+    toggle.className = "min-h-11 min-w-11 py-4 cursor-pointer text-label text-secondary focus-visible:outline-secondary! focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2";
     toggle.textContent = "Настроить лимит";
     settings.append(toggle, label, input, error, actions);
     limitForm.append(heading, value, indicators, settings);
@@ -710,7 +710,7 @@ function renderDailyChart(daily, count) {
     return node;
   };
   const compact = window.matchMedia?.("(max-width: 520px)").matches;
-  const chartWidth = compact ? 340 : 640;
+  const chartWidth = container.clientWidth || (compact ? 340 : 640);
   const svg = element("svg", {class: "w-full h-auto block overflow-visible", viewBox: "0 0 " + chartWidth + " 224", role: "img", "aria-labelledby": "daily-svg-title daily-svg-description"});
   svg.append(element("title", {id: "daily-svg-title"}, "Расходы по дням месяца"));
   svg.append(element("desc", {id: "daily-svg-description"}, daily.map((amount, index) => (index + 1) + ": " + formatTotal(amount)).join("; ")));
@@ -737,3 +737,14 @@ function renderDailyChart(daily, count) {
 }
 
 window.matchMedia?.("(max-width: 520px)").addEventListener("change", render);
+
+// SVG использует ширину карточки, чтобы подписи не уменьшались вместе с viewBox.
+if (typeof ResizeObserver !== "undefined") {
+  let chartWidth = document.querySelector("#daily-chart").clientWidth;
+  new ResizeObserver(entries => {
+    const width = entries[0].target.clientWidth;
+    if (width === chartWidth) return;
+    chartWidth = width;
+    render();
+  }).observe(document.querySelector("#daily-chart"));
+}
