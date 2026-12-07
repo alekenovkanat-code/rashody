@@ -43,6 +43,17 @@ function parseAmount(value) {
   return minor > 0n && minor <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(minor) : null;
 }
 
+function amountError(value) {
+  const normalized = value.trim().replace(/[\s\u00a0\u202f]/g, "");
+  if (!normalized) return "Введите сумму";
+  if (!/^-?\d+(?:[.,]\d+)?$/.test(normalized)) return "Введите число, например 5 000 или 1 250,50";
+  if (normalized.startsWith("-") || !/[1-9]/.test(normalized)) return "Сумма должна быть больше нуля";
+  const [, fraction = ""] = normalized.split(/[.,]/);
+  if (fraction.length > 2) return "Не больше двух знаков после запятой или точки";
+  if (parseAmount(value) === null) return "Сумма слишком большая. Максимум 90 071 992 547 409,91 ₸";
+  return "";
+}
+
 function formatMoney(minor) {
   return formatTotal(BigInt(minor));
 }
@@ -344,7 +355,7 @@ function renderLimits(month, now) {
     limitForm.addEventListener("submit", event => {
       event.preventDefault();
       const minor = parseAmount(input.value);
-      showError(input, minor === null ? "Введите сумму больше нуля, например 10 000 или 1 250,50." : "");
+      showError(input, minor === null ? amountError(input.value) : "");
       if (minor === null) { input.focus(); return; }
       persist(minor);
     });
@@ -375,7 +386,7 @@ form.addEventListener("submit", event => {
   event.preventDefault();
   const minor = parseAmount(amountInput.value);
   const dateIsValid = validDate(dateInput.value);
-  showError(amountInput, minor === null ? "Введите сумму больше нуля, например 5 000 или 1 250,50." : "");
+  showError(amountInput, minor === null ? amountError(amountInput.value) : "");
   showError(dateInput, dateIsValid ? "" : "Укажите корректную дату.");
   if (minor === null || !dateIsValid) {
     (minor === null ? amountInput : dateInput).focus();
