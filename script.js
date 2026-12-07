@@ -107,6 +107,27 @@ function formatTotal(total) {
   return `${money.format(whole).replace(/[\u00a0\u202f]/g, " ")}${fraction ? `,${String(fraction).padStart(2, "0")}` : ""} ₸`;
 }
 
+function createCategoryIcon(category) {
+  const icons = {
+    "Еда": ["var(--color-category-food)", "M5 3v7m3-7v7M3 3v5a3 3 0 0 0 6 0V3M6 11v10M17 21V3c-4 3-4 9 0 9"],
+    "Транспорт": ["var(--color-category-transport)", "M5 17h14V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2Zm0-9h14M8 17v3m8-3v3M8 13h.01M16 13h.01"],
+    "Жилье": ["var(--color-category-home)", "m3 10 9-7 9 7M5 9v12h14V9M9 21v-8h6v8"],
+    "Другое": ["var(--color-category-other)", "M4 4h6v6H4Zm10 0h6v6h-6ZM4 14h6v6H4Zm10 0h6v6h-6Z"]
+  };
+  const [color, path] = icons[category];
+  const badge = document.createElement("span");
+  badge.className = "category-icon inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-surface-container-high text-[var(--category-color)]";
+  badge.style.setProperty("--category-color", color);
+  badge.setAttribute("aria-hidden", "true");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  for (const [name, value] of Object.entries({ viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round", class: "w-6 h-6" })) svg.setAttribute(name, value);
+  const shape = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  shape.setAttribute("d", path);
+  svg.append(shape);
+  badge.append(svg);
+  return badge;
+}
+
 function render() {
   renderBackupReminder();
   const now = new Date();
@@ -225,7 +246,7 @@ function render() {
   for (const expense of visibleExpenses) {
     if (lastDay !== expense.date) {
       const day = document.createElement("li");
-      day.className = "day-heading border-0 pt-4 pb-2";
+      day.className = "day-heading border-0 pt-6 pb-2";
       const title = document.createElement("h3");
       title.className = "text-on-surface-variant text-label font-medium m-0";
       const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
@@ -234,38 +255,41 @@ function render() {
       day.append(title); list.append(day); lastDay = expense.date;
     }
     const item = document.createElement("li");
-    item.className = "py-4 border-t border-solid border-x-0 border-b-0 border-outline-variant";
+    item.className = "expense-item grid grid-cols-[44px_minmax(0,1fr)] gap-x-4 gap-y-4 py-4 border-b border-outline-variant last:border-0";
+    const content = document.createElement("div");
+    content.className = "min-w-0";
     const heading = document.createElement("div");
-    heading.className = "expense-heading flex flex-wrap justify-between gap-2 sm:gap-4 text-body";
+    heading.className = "expense-heading flex flex-wrap items-start justify-between gap-x-4 gap-y-2 text-body";
     const category = document.createElement("span");
+    category.className = "min-w-0 font-medium [overflow-wrap:anywhere]";
     category.textContent = expense.category === "Жилье" ? "Дом" : expense.category;
     const amount = document.createElement("strong");
-    amount.className = "min-w-0 text-right [overflow-wrap:anywhere] tabular-nums";
+    amount.className = "min-w-0 max-w-full font-semibold text-right [overflow-wrap:anywhere] tabular-nums";
     amount.textContent = formatMoney(expense.minor);
     heading.append(category, amount);
     const date = document.createElement("time");
     date.className = "expense-date block text-caption text-on-surface-variant mt-2";
     date.dateTime = expense.date;
     date.textContent = expense.date.split("-").reverse().join(".");
-    item.append(heading, date);
+    content.append(heading, date);
     if (expense.comment) {
       const comment = document.createElement("p");
-      comment.className = "expense-comment mt-2 mb-0 text-body-small text-on-surface-variant [overflow-wrap:anywhere] whitespace-pre-wrap";
+      comment.className = "expense-comment mt-2 mb-0 text-body text-on-surface-variant [overflow-wrap:anywhere] whitespace-pre-wrap";
       comment.textContent = expense.comment;
-      item.append(comment);
+      content.append(comment);
     }
     const actions = document.createElement("div");
-    actions.className = "expense-actions flex flex-wrap gap-2";
+    actions.className = "expense-actions col-span-full grid grid-cols-2 sm:grid-cols-3 gap-2";
     for (const [title, action] of [["Повторить", () => repeatExpense(expense)], ["Изменить", () => startEdit(expense)], ["Удалить", () => deleteExpense(expense)]]) {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 secondary min-h-11 min-w-11 max-w-full font-sans leading-normal font-[650] rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed w-auto mt-2 text-label" + (title === "Удалить" ? " bg-on-error text-error border-error enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-on-error" : " bg-surface-container-high text-on-surface border-outline enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-primary enabled:active:text-on-primary");
+      button.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 secondary min-h-12 min-w-11 max-w-full font-sans leading-normal font-semibold rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed text-body last:col-span-2 sm:last:col-span-1" + (title === "Удалить" ? " bg-on-error text-error border-transparent enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-on-error enabled:active:text-error" : " bg-surface-container-high text-on-surface border-transparent enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-primary enabled:active:text-on-primary");
       button.textContent = title;
       button.disabled = !storageReadable;
       button.addEventListener("click", action);
       actions.append(button);
     }
-    item.append(actions);
+    item.append(createCategoryIcon(expense.category), content, actions);
     list.append(item);
   }
 }
