@@ -1,5 +1,48 @@
 "use strict";
 
+const THEME_KEY = "rashody.theme.v1";
+const themeButtons = document.querySelectorAll("[data-theme-choice]");
+const themeStatus = document.querySelector("#theme-status");
+
+function updateThemeButtons() {
+  for (const button of themeButtons) {
+    button.setAttribute("aria-pressed", String(button.dataset.themeChoice === document.documentElement.dataset.theme));
+  }
+}
+
+updateThemeButtons();
+if (document.documentElement.dataset.themeStorageError === "true") {
+  themeStatus.textContent = "Не удалось прочитать выбор темы. Сейчас включена тёмная.";
+}
+for (const button of themeButtons) {
+  button.addEventListener("click", () => {
+    const theme = button.dataset.themeChoice;
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="color-scheme"]').content = theme;
+    updateThemeButtons();
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+      themeStatus.textContent = "";
+      delete document.documentElement.dataset.themeStorageError;
+    } catch {
+      themeStatus.textContent = "Тема изменена. Не удалось сохранить выбор после закрытия страницы.";
+    }
+  });
+}
+
+function updateNavigation() {
+  const hash = window.location.hash || "#overview";
+  const target = ["#add-expense", "#history-section"].includes(hash) ? "#history-section"
+    : ["#budget-section"].includes(hash) ? "#budget-section"
+    : ["#report-section", "#backup-section"].includes(hash) ? "#report-section" : "#overview";
+  for (const link of document.querySelectorAll(".section-nav a")) {
+    if (link.getAttribute("href") === target) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+window.addEventListener("hashchange", updateNavigation);
+updateNavigation();
+
 const STORAGE_KEY = "rashody.expenses.v1";
 const categories = ["Еда", "Транспорт", "Жилье", "Другое"];
 const BUDGET_KEY = "rashody.budgets.v1";
@@ -216,7 +259,7 @@ function render() {
     for (const [title, action] of [["Повторить", () => repeatExpense(expense)], ["Изменить", () => startEdit(expense)], ["Удалить", () => deleteExpense(expense)]]) {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 secondary min-h-11 min-w-11 max-w-full font-sans leading-normal font-[650] rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed w-auto mt-2 text-label" + (title === "Удалить" ? " bg-on-error text-error border-error enabled:hover:bg-primary-container enabled:active:bg-on-error" : " bg-surface-container-high text-on-surface border-outline enabled:hover:bg-primary-container enabled:active:bg-primary");
+      button.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 secondary min-h-11 min-w-11 max-w-full font-sans leading-normal font-[650] rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed w-auto mt-2 text-label" + (title === "Удалить" ? " bg-on-error text-error border-error enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-on-error" : " bg-surface-container-high text-on-surface border-outline enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-primary enabled:active:text-on-primary");
       button.textContent = title;
       button.disabled = !storageReadable;
       button.addEventListener("click", action);
@@ -316,11 +359,11 @@ function renderLimits(month, now) {
     actions.className = "limit-actions flex flex-wrap gap-2";
     const save = document.createElement("button");
     save.type = "submit";
-    save.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 min-h-11 min-w-11 max-w-full font-sans leading-normal font-[650] rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed bg-primary text-on-primary border-primary enabled:hover:bg-primary-container enabled:active:bg-primary flex-[1_1_100px] mt-2 text-label";
+    save.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 min-h-11 min-w-11 max-w-full font-sans leading-normal font-[650] rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed bg-primary text-on-primary border-primary enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-primary enabled:active:text-on-primary flex-[1_1_100px] mt-2 text-label";
     save.textContent = "Сохранить";
     const remove = document.createElement("button");
     remove.type = "button";
-    remove.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 limit-remove min-h-11 min-w-11 max-w-full font-sans leading-normal font-[650] rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed bg-on-error text-error border-error enabled:hover:bg-primary-container enabled:active:bg-on-error flex-[1_1_100px] mt-2 text-label";
+    remove.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 limit-remove min-h-11 min-w-11 max-w-full font-sans leading-normal font-[650] rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed bg-on-error text-error border-error enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-on-error flex-[1_1_100px] mt-2 text-label";
     remove.textContent = "Убрать лимит";
     function refresh() {
       const minor = budgets[month]?.[category];
