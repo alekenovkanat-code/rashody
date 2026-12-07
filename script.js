@@ -163,23 +163,23 @@ function render() {
   categoryTotals.replaceChildren();
   for (const [category, amount] of totals) {
     const row = document.createElement("div");
-    row.className = "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2 mt-0 mb-6";
+    row.className = "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-4 gap-y-2 py-4 border-b border-outline-variant last:border-0";
     const label = document.createElement("dt");
-    label.className = "min-w-0 text-body-small text-on-surface-variant [overflow-wrap:anywhere]";
+    label.className = "min-w-0 text-body font-medium text-on-surface [overflow-wrap:anywhere]";
     label.textContent = category === "Жилье" ? "Дом" : category;
     const value = document.createElement("dd");
-    value.className = "min-w-0 m-0 text-body-small font-semibold text-right [overflow-wrap:anywhere] tabular-nums";
+    value.className = "min-w-0 m-0 text-body font-semibold text-right [overflow-wrap:anywhere] tabular-nums";
     value.textContent = formatTotal(amount);
     const share = total > 0n ? Number(amount * 1000n / total) / 10 : 0;
     const percent = document.createElement("span");
-    percent.className = "category-share text-on-surface-variant font-normal pl-2 text-caption";
+    percent.className = "category-share block mt-1 text-on-surface-variant font-normal text-caption";
     percent.textContent = money.format(share) + "%";
     value.append(percent);
     const track = document.createElement("div");
-    track.className = "category-track col-span-full h-2 bg-surface-container-high rounded-xs overflow-hidden";
+    track.className = "category-track col-span-full h-2 bg-surface-container-high rounded-full overflow-hidden";
     track.setAttribute("aria-hidden", "true");
     const fill = document.createElement("span");
-    fill.className = "category-fill h-full block w-[var(--share)] bg-[var(--category-color)] rounded-xs";
+    fill.className = "category-fill h-full block w-[var(--share)] bg-[var(--category-color)] rounded-full";
     const colors = ["var(--color-category-food)", "var(--color-category-transport)", "var(--color-category-home)", "var(--color-category-other)"];
     fill.style.setProperty("--share", share + "%");
     fill.style.setProperty("--category-color", colors[categories.indexOf(category)]);
@@ -730,7 +730,7 @@ function renderDashboard(month, total, budgetTotal, limitCount) {
   document.querySelector("#dashboard-balance-title").textContent = limitCount && balance < 0n ? "Перерасход бюджета" : "Остаток бюджета";
   const balanceValue = document.querySelector("#dashboard-balance");
   balanceValue.textContent = budgetReadable && limitCount ? formatTotal(balance < 0n ? -balance : balance) : "—";
-  balanceValue.className = "kpi-value text-kpi tracking-[-0.6px] leading-[1.2]! mt-0 mb-4 font-[650] [overflow-wrap:anywhere] tabular-nums max-[760px]:text-kpi-mobile max-[520px]:text-kpi-small" + (budgetReadable && limitCount && balance < 0n ? " is-overrun text-error" : "");
+  balanceValue.className = "kpi-value min-w-0 text-kpi leading-tight tracking-[-0.6px] font-bold my-4 [overflow-wrap:anywhere] tabular-nums" + (budgetReadable && limitCount && balance < 0n ? " is-overrun text-error" : "");
   document.querySelector("#dashboard-balance-note").textContent = !budgetReadable ? "Проверьте хранилище" : !limitCount ? "Задайте лимиты категорий" : limitCount < 4 ? "Бюджет задан частично" : "По всем категориям";
   document.querySelector("#dashboard-count").textContent = String(monthExpenses.length);
   document.querySelector("#dashboard-average").textContent = "Средняя трата " + (monthExpenses.length ? formatTotal((total + BigInt(Math.floor(monthExpenses.length / 2))) / BigInt(monthExpenses.length)) : "—");
@@ -746,7 +746,7 @@ function renderDailyChart(daily, count) {
   container.replaceChildren();
   if (!count) {
     const empty = document.createElement("div");
-    empty.className = "chart-empty min-h-[200px] grid place-items-center border border-dashed border-outline-variant text-on-surface-variant text-body text-center p-6 rounded-sm";
+    empty.className = "chart-empty min-h-[224px] grid place-items-center bg-surface-container-high text-on-surface-variant text-body text-center p-6 rounded-lg";
     empty.textContent = "За этот месяц пока нет расходов";
     container.append(empty);
     description.textContent = "Добавьте трату, чтобы увидеть динамику.";
@@ -768,25 +768,25 @@ function renderDailyChart(daily, count) {
   const svg = element("svg", {class: "w-full h-auto block overflow-visible", viewBox: "0 0 " + chartWidth + " 224", role: "img", "aria-labelledby": "daily-svg-title daily-svg-description"});
   svg.append(element("title", {id: "daily-svg-title"}, "Расходы по дням месяца"));
   svg.append(element("desc", {id: "daily-svg-description"}, daily.map((amount, index) => (index + 1) + ": " + formatTotal(amount)).join("; ")));
-  const left = compact ? 68 : 78, right = chartWidth - 18, top = 16, bottom = 192;
+  const left = compact ? 80 : 88, right = chartWidth - 18, top = 16, bottom = 192;
   for (let step = 0; step <= 4; step++) {
     const y = top + (bottom - top) * step / 4;
     const value = max * BigInt(4 - step) / 4n;
     const whole = value / 100n;
-    const label = whole >= 1000000000n ? money.format(Number(whole / 1000000n) / 1000) + " млрд" : whole >= 1000000n ? money.format(Number(whole / 1000n) / 1000) + " млн" : whole >= 1000n ? money.format(Number(whole) / 1000) + " тыс." : money.format(Number(value) / 100);
+    const label = whole >= 1000000000000n ? money.format(Number(whole / 1000000000n) / 1000) + " трлн" : whole >= 1000000000n ? money.format(Number(whole / 1000000n) / 1000) + " млрд" : whole >= 1000000n ? money.format(Number(whole / 1000n) / 1000) + " млн" : whole >= 1000n ? money.format(Number(whole) / 1000) + " тыс." : money.format(Number(value) / 100);
     svg.append(element("line", {x1:left,x2:right,y1:y,y2:y,stroke:"var(--color-outline-variant)","stroke-width":1,"stroke-dasharray":"3 4"}));
     svg.append(element("text", {x:left-10,y:y+4,fill:"var(--color-on-surface-variant)","font-size":"var(--text-caption)","text-anchor":"end"}, label));
   }
   const points = daily.map((value, index) => [left + index * (right - left) / (daily.length - 1), bottom - Number(value * 10000n / max) / 10000 * (bottom - top)]);
   const line = points.map(([x,y], index) => (index ? "L" : "M") + x.toFixed(2) + "," + y.toFixed(2)).join(" ");
-  svg.append(element("path", {d:line + " L" + right + "," + bottom + " L" + left + "," + bottom + " Z",fill:"var(--color-category-food)","fill-opacity":.10}));
-  svg.append(element("path", {d:line,fill:"none",stroke:"var(--color-category-food)","stroke-width":2.5,"stroke-linejoin":"round","stroke-linecap":"round"}));
+  svg.append(element("path", {d:line + " L" + right + "," + bottom + " L" + left + "," + bottom + " Z",fill:"var(--color-chart-line)","fill-opacity":.12}));
+  svg.append(element("path", {d:line,fill:"none",stroke:"var(--color-chart-line)","stroke-width":3,"stroke-linejoin":"round","stroke-linecap":"round"}));
   for (const day of [1,5,10,15,20,25,daily.length]) {
     const x = left + (day - 1) * (right - left) / (daily.length - 1);
     svg.append(element("text", {x,y:214,fill:"var(--color-on-surface-variant)","font-size":"var(--text-caption)","text-anchor":"middle"}, String(day)));
   }
   const peak = points[peakDay - 1];
-  svg.append(element("circle", {cx:peak[0],cy:peak[1],r:4,fill:"var(--color-category-food)",stroke:"var(--color-surface-container)","stroke-width":2}));
+  svg.append(element("circle", {cx:peak[0],cy:peak[1],r:4,fill:"var(--color-chart-line)",stroke:"var(--color-surface-container)","stroke-width":2}));
   container.append(svg);
 }
 
