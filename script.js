@@ -156,7 +156,7 @@ function render() {
   const budgetRemaining = document.querySelector("#budget-remaining");
   const budgetBalance = budgetTotal - total;
   budgetRemaining.hidden = !budgetReadable || limits.length === 0;
-  budgetRemaining.className = "text-body-small m-0 [overflow-wrap:anywhere]" + (budgetBalance < 0n ? " limit-overrun text-error" : "");
+  budgetRemaining.className = "text-body m-0 [overflow-wrap:anywhere]" + (budgetBalance < 0n ? " limit-overrun text-error" : "");
   budgetRemaining.textContent = budgetRemaining.hidden ? "" : budgetBalance < 0n
     ? `Перерасход ${formatTotal(-budgetBalance)}`
     : `Осталось ${formatTotal(budgetBalance)}`;
@@ -173,7 +173,7 @@ function render() {
       progress.setAttribute("aria-label", `Использовано лимита: ${category}`);
     }
     const balance = limit === undefined ? 0n : BigInt(limit) - spent;
-    remaining.className = "limit-remaining text-label my-2 [overflow-wrap:anywhere]" + (balance < 0n ? " limit-overrun text-error" : "");
+    remaining.className = "limit-remaining text-body my-2 [overflow-wrap:anywhere]" + (balance < 0n ? " limit-overrun text-error" : "");
     remaining.textContent = limit === undefined ? "" : balance < 0n
       ? `Перерасход ${formatTotal(-balance)}`
       : `Осталось ${formatTotal(balance)}`;
@@ -218,7 +218,7 @@ function render() {
   document.querySelector("#report-empty").hidden = topCategories.length > 0;
   for (const [category, amount] of topCategories) {
     const item = document.createElement("li");
-    item.className = "py-4 border-t border-solid border-x-0 border-b-0 border-outline-variant";
+    item.className = "py-4 border-b border-outline-variant last:border-0 text-body font-medium [overflow-wrap:anywhere]";
     item.textContent = `${category === "Жилье" ? "Дом" : category} — ${formatTotal(amount)}`;
     reportCategories.append(item);
   }
@@ -344,30 +344,31 @@ function renderLimits(month, now) {
   categories.forEach((category, index) => {
     const name = category === "Жилье" ? "Дом" : category;
     const limitForm = document.createElement("form");
-    limitForm.className = "limit-form min-w-0 p-4 border border-solid border-outline-variant rounded-sm";
+    limitForm.className = "limit-form min-w-0 p-4 sm:p-6 bg-surface rounded-lg border border-outline-variant";
     limitForm.noValidate = true;
     const heading = document.createElement("h3");
-    heading.className = "mt-0 mb-4 text-body font-bold";
+    heading.className = "flex items-center justify-between gap-4 mt-0 mb-4 text-body font-semibold";
     heading.textContent = name;
+    heading.append(createCategoryIcon(category));
     const value = document.createElement("p");
-    value.className = "limit-value text-label my-2 [overflow-wrap:anywhere] text-on-surface-variant";
+    value.className = "limit-value text-body my-2 [overflow-wrap:anywhere] text-on-surface-variant";
     const indicators = document.createElement("div");
     indicators.setAttribute("aria-live", "polite");
     const spending = document.createElement("p");
-    spending.className = "limit-spending text-label my-2 [overflow-wrap:anywhere]";
+    spending.className = "limit-spending text-body my-2 [overflow-wrap:anywhere]";
     const remaining = document.createElement("p");
     indicators.append(spending, remaining);
     const progress = document.createElement("progress");
-    progress.className = "block w-full h-[5px] accent-success border-0 rounded-xs overflow-hidden mt-4 appearance-none [&::-webkit-progress-bar]:bg-surface-container-high [&::-webkit-progress-value]:bg-success [&::-moz-progress-bar]:bg-success";
+    progress.className = "block w-full h-2 accent-success border-0 rounded-full overflow-hidden mt-4 appearance-none [&::-webkit-progress-bar]:bg-surface-container-high [&::-webkit-progress-value]:bg-success [&::-moz-progress-bar]:bg-success";
     progress.max = 100;
     const usage = document.createElement("p");
     usage.className = "limit-usage text-on-surface-variant text-caption my-2";
     indicators.append(progress, usage);
     limitIndicators.set(category, { spending, remaining, progress, usage });
     const label = document.createElement("label");
-    label.className = "block text-body-small text-on-surface-variant font-medium mb-2";
+    label.className = "block text-body text-on-surface-variant font-medium mb-2";
     const input = document.createElement("input");
-    input.className = "w-full min-w-0 max-w-full min-h-11 font-sans text-body font-normal leading-normal rounded-sm border border-solid border-outline bg-surface text-on-surface px-4 py-2 placeholder:text-on-surface-variant placeholder:opacity-100 hover:border-secondary focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 aria-[invalid=true]:border-error! disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:cursor-not-allowed";
+    input.className = "w-full min-w-0 max-w-full min-h-12 font-sans text-body font-normal leading-normal rounded-lg border border-solid border-outline-variant bg-surface-container-high text-on-surface px-4 py-2 placeholder:text-on-surface-variant placeholder:opacity-100 hover:border-secondary focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 aria-[invalid=true]:border-error! disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:cursor-not-allowed";
     input.id = `limit-${index}`;
     input.type = "text";
     input.inputMode = "decimal";
@@ -376,18 +377,18 @@ function renderLimits(month, now) {
     label.textContent = `Лимит: ${name}, ₸`;
     const error = document.createElement("p");
     error.id = `${input.id}-error`;
-    error.className = "error text-error mt-2 mb-0 text-body-small [overflow-wrap:anywhere] empty:hidden";
+    error.className = "error text-error mt-2 mb-0 text-body [overflow-wrap:anywhere] empty:hidden";
     error.setAttribute("aria-live", "polite");
     input.setAttribute("aria-describedby", error.id);
     const actions = document.createElement("div");
     actions.className = "limit-actions flex flex-wrap gap-2";
     const save = document.createElement("button");
     save.type = "submit";
-    save.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 min-h-11 min-w-11 max-w-full font-sans leading-normal font-[650] rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed bg-primary text-on-primary border-primary enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-primary enabled:active:text-on-primary flex-[1_1_100px] mt-2 text-label";
+    save.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 min-h-12 min-w-11 max-w-full font-sans leading-normal font-semibold rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed bg-primary text-on-primary border-primary enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-primary enabled:active:text-on-primary flex-[1_1_100px] mt-2 text-body";
     save.textContent = "Сохранить";
     const remove = document.createElement("button");
     remove.type = "button";
-    remove.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 limit-remove min-h-11 min-w-11 max-w-full font-sans leading-normal font-[650] rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed bg-on-error text-error border-error enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-on-error flex-[1_1_100px] mt-2 text-label";
+    remove.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 limit-remove min-h-12 min-w-11 max-w-full font-sans leading-normal font-semibold rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed bg-on-error text-error border-error enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-on-error enabled:active:text-error flex-[1_1_100px] mt-2 text-body";
     remove.textContent = "Убрать лимит";
     function refresh() {
       const minor = budgets[month]?.[category];
@@ -431,7 +432,7 @@ function renderLimits(month, now) {
     actions.append(save, remove);
     const settings = document.createElement("details");
     const toggle = document.createElement("summary");
-    toggle.className = "min-h-11 min-w-11 py-4 cursor-pointer text-label text-secondary focus-visible:outline-secondary! focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2";
+    toggle.className = "min-h-12 min-w-11 py-4 cursor-pointer text-body text-secondary focus-visible:outline-secondary! focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2";
     toggle.textContent = "Настроить лимит";
     settings.append(toggle, label, input, error, actions);
     limitForm.append(heading, value, indicators, settings);
