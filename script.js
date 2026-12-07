@@ -347,7 +347,7 @@ function renderLimits(month, now) {
     limitForm.className = "limit-form min-w-0 p-4 sm:p-6 bg-surface rounded-lg border border-outline-variant";
     limitForm.noValidate = true;
     const heading = document.createElement("h3");
-    heading.className = "flex items-center justify-between gap-4 mt-0 mb-4 text-body font-semibold";
+    heading.className = "flex flex-wrap items-center justify-between gap-2 mt-0 mb-4 text-body font-semibold";
     heading.textContent = name;
     heading.append(createCategoryIcon(category));
     const value = document.createElement("p");
