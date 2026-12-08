@@ -18,7 +18,15 @@ function showGreeting() {
     "Учитывайте даже небольшие покупки.",
     "Проверяйте расходы за неделю.",
     "Задавайте лимиты по категориям.",
-    "Добавляйте заметки к необычным тратам."
+    "Добавляйте заметки к необычным тратам.",
+    "Сравнивайте расходы с бюджетом.",
+    "Сохраняйте резервные копии данных.",
+    "Используйте фильтры для анализа трат.",
+    "Делитесь данными с друзьями.",
+    "Используйте статистику для принятия решений.",
+    "Следите за трендами в расходах.",
+    "Используйте графики для визуализации трат."
+
   ];
   const tipIndex = Math.floor(Math.random() * tips.length);
 
@@ -31,6 +39,7 @@ const THEME_KEY = "rashody.theme.v1";
 const themeButtons = document.querySelectorAll("[data-theme-choice]");
 const themeStatus = document.querySelector("#theme-status");
 
+// Отмечает кнопку выбранной темы.
 function updateThemeButtons() {
   for (const button of themeButtons) {
     button.setAttribute("aria-pressed", String(button.dataset.themeChoice === document.documentElement.dataset.theme));
@@ -42,6 +51,7 @@ if (document.documentElement.dataset.themeStorageError === "true") {
   themeStatus.textContent = "Не удалось прочитать выбор темы. Сейчас включена тёмная.";
 }
 for (const button of themeButtons) {
+  // Применяет и сохраняет выбранную тему.
   button.addEventListener("click", () => {
     const theme = button.dataset.themeChoice;
     document.documentElement.dataset.theme = theme;
@@ -57,6 +67,7 @@ for (const button of themeButtons) {
   });
 }
 
+// Отмечает текущий раздел навигации.
 function updateNavigation() {
   const hash = window.location.hash || "#overview";
   const target = ["#add-expense", "#history-section"].includes(hash) ? "#history-section"
@@ -95,16 +106,19 @@ let storageReadable = true;
 let editingExpense = null;
 let deletedExpense = null;
 
+// Возвращает местную дату в формате год-месяц-день.
 function localDate(date) {
   return `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
+// Проверяет правильность даты.
 function validDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000")) return false;
   const date = new Date(`${value}T12:00:00`);
   return !Number.isNaN(date.getTime()) && localDate(date) === value;
 }
 
+// Преобразует корректную сумму в тиыны.
 function parseAmount(value) {
   const normalized = value.trim().replace(/[\s\u00a0\u202f]/g, "");
   if (!/^\d+(?:[.,]\d{1,2})?$/.test(normalized)) return null;
@@ -113,6 +127,7 @@ function parseAmount(value) {
   return minor > 0n && minor <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(minor) : null;
 }
 
+// Возвращает подсказку для неверной суммы.
 function amountError(value) {
   const normalized = value.trim().replace(/[\s\u00a0\u202f]/g, "");
   if (!normalized) return "Введите сумму";
@@ -124,16 +139,19 @@ function amountError(value) {
   return "";
 }
 
+// Форматирует сумму в тиынах для показа в тенге.
 function formatMoney(minor) {
   return formatTotal(BigInt(minor));
 }
 
+// Форматирует итог с пробелами между тысячами и знаком тенге.
 function formatTotal(total) {
   const whole = total / 100n;
   const fraction = Number(total % 100n);
   return `${money.format(whole).replace(/[\u00a0\u202f]/g, " ")}${fraction ? `,${String(fraction).padStart(2, "0")}` : ""} ₸`;
 }
 
+// Создаёт значок категории.
 function createCategoryIcon(category) {
   const icons = {
     "Еда": ["var(--color-category-food)", "M5 3v7m3-7v7M3 3v5a3 3 0 0 0 6 0V3M6 11v10M17 21V3c-4 3-4 9 0 9"],
@@ -155,6 +173,7 @@ function createCategoryIcon(category) {
   return badge;
 }
 
+// Обновляет расходы, итоги и отчёт на странице.
 function render() {
   renderBackupReminder();
   const now = new Date();
@@ -164,14 +183,17 @@ function render() {
   document.querySelector("#previous-month").disabled = month === "0001-01";
   document.querySelector("#next-month").disabled = month === "9999-12";
   renderLimits(month, periodDate);
+  // Создаёт нулевой итог для каждой категории.
   const totals = new Map(categories.map(category => [category, 0n]));
   for (const expense of expenses) {
     if (expense.date.slice(0, 7) === month) {
       totals.set(expense.category, totals.get(expense.category) + BigInt(expense.minor));
     }
   }
+  // Складывает расходы всех категорий.
   const total = [...totals.values()].reduce((sum, value) => sum + value, 0n);
   const limits = Object.values(budgets[month] || {});
+  // Складывает лимиты месячного бюджета.
   const budgetTotal = limits.reduce((sum, minor) => sum + BigInt(minor), 0n);
   document.querySelector("#budget-total").textContent = !budgetReadable
     ? "Бюджет недоступен"
@@ -238,7 +260,9 @@ function render() {
   document.querySelector("#month-label").textContent = new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" }).format(periodDate);
   document.querySelector("#report-month").textContent = document.querySelector("#month-label").textContent;
   document.querySelector("#report-total").textContent = `Итого: ${formatTotal(total)}`;
+  // Отбирает категории с расходами.
   const topCategories = [...totals].filter(([, amount]) => amount > 0n)
+    // Сортирует категории по убыванию расходов.
     .sort((a, b) => a[1] === b[1] ? 0 : a[1] > b[1] ? -1 : 1).slice(0, 3);
   const reportCategories = document.querySelector("#report-categories");
   reportCategories.replaceChildren();
@@ -250,7 +274,9 @@ function render() {
     reportCategories.append(item);
   }
   const previous = previousMonth(month);
+  // Отбирает расходы предыдущего месяца.
   const previousTotal = expenses.filter(expense => expense.date.slice(0, 7) === previous)
+    // Складывает расходы предыдущего месяца.
     .reduce((sum, expense) => sum + BigInt(expense.minor), 0n);
   const difference = total - previousTotal;
   document.querySelector("#report-comparison").textContent = `Прошлый месяц: ${formatTotal(previousTotal)}. ${difference === 0n ? "Без изменений" : `На ${formatTotal(difference < 0n ? -difference : difference)} ${difference > 0n ? "больше" : "меньше"}`}.`;
@@ -258,12 +284,15 @@ function render() {
     `Отчёт за ${document.querySelector("#report-month").textContent}`,
     document.querySelector("#report-total").textContent,
     "Самые затратные категории:",
+    // Получает текст каждой категории для отчёта.
     ...(topCategories.length ? [...reportCategories.children].map(item => item.textContent) : ["Расходов нет."]),
     document.querySelector("#report-comparison").textContent
   ].join("\n");
   const query = document.querySelector("#search-expenses").value.trim().toLocaleLowerCase("ru-RU");
   const filterCategory = document.querySelector("#filter-category").value;
+  // Отбирает расходы по месяцу, категории и поиску и сортирует их по дате.
   const visibleExpenses = expenses.filter(expense => expense.date.slice(0, 7) === month && (!filterCategory || expense.category === filterCategory) && (!query || expense.comment.toLocaleLowerCase("ru-RU").includes(query))).sort((a, b) => b.date.localeCompare(a.date));
+  // Складывает суммы найденных расходов.
   document.querySelector("#found-total").textContent = `Найдено: ${visibleExpenses.length} · ${formatTotal(visibleExpenses.reduce((sum, expense) => sum + BigInt(expense.minor), 0n))}`;
   document.querySelector("#empty").textContent = query || filterCategory ? "По этим условиям трат нет." : "В этом месяце пока нет трат.";
   document.querySelector("#empty").hidden = visibleExpenses.length > 0;
@@ -307,6 +336,7 @@ function render() {
     }
     const actions = document.createElement("div");
     actions.className = "expense-actions col-span-full grid grid-cols-2 sm:grid-cols-3 gap-2";
+    // Задаёт действия повторения, изменения и удаления расхода.
     for (const [title, action] of [["Повторить", () => repeatExpense(expense)], ["Изменить", () => startEdit(expense)], ["Удалить", () => deleteExpense(expense)]]) {
       const button = document.createElement("button");
       button.type = "button";
@@ -333,6 +363,7 @@ try {
   const saved = savedSnapshot ? JSON.stringify(savedSnapshot.expenses) : localStorage.getItem(STORAGE_KEY);
   if (saved !== null) {
     const parsed = JSON.parse(saved);
+    // Проверяет поля каждого сохранённого расхода.
     if (!Array.isArray(parsed) || !parsed.every(item => item && Number.isSafeInteger(item.minor) && item.minor > 0 && categories.includes(item.category) && typeof item.date === "string" && validDate(item.date) && typeof item.comment === "string")) throw new Error("Invalid saved expenses");
     expenses = parsed;
   }
@@ -347,9 +378,11 @@ try {
   if (saved !== null) {
     const parsed = JSON.parse(saved);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) ||
+        // Проверяет месяц и структуру сохранённых лимитов.
         !Object.entries(parsed).every(([month, limits]) =>
           validDate(`${month}-01`) && month.length === 7 &&
           limits && typeof limits === "object" && !Array.isArray(limits) &&
+          // Проверяет категорию и сумму каждого сохранённого лимита.
           Object.entries(limits).every(([category, minor]) => categories.includes(category) && Number.isSafeInteger(minor) && minor > 0))) {
       throw new Error("Invalid saved budgets");
     }
@@ -360,6 +393,7 @@ try {
   budgetStatus.textContent = "Не удалось прочитать лимиты. Данные не перезаписаны; сохранение лимитов недоступно. Траты можно добавлять.";
 }
 
+// Создаёт поля лимитов выбранного месяца.
 function renderLimits(month, now) {
   // Не пересоздаем поля при обновлении расходов: несохраненный ввод остается на месте.
   if (budgetMonth === month) return;
@@ -368,6 +402,7 @@ function renderLimits(month, now) {
   const container = document.querySelector("#budget-limits");
   container.replaceChildren();
   limitIndicators.clear();
+  // Создаёт форму лимита каждой категории.
   categories.forEach((category, index) => {
     const name = category === "Жилье" ? "Дом" : category;
     const limitForm = document.createElement("form");
@@ -417,12 +452,14 @@ function renderLimits(month, now) {
     remove.type = "button";
     remove.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 limit-remove min-h-12 min-w-11 max-w-full font-sans leading-normal font-semibold rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed bg-on-error text-error border-error enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-on-error enabled:active:text-error flex-[1_1_100px] mt-2 text-body";
     remove.textContent = "Убрать лимит";
+    // Обновляет показ лимита категории.
     function refresh() {
       const minor = budgets[month]?.[category];
       value.textContent = minor === undefined ? "Лимит не задан" : `Лимит: ${formatTotal(BigInt(minor))}`;
       input.value = minor === undefined ? "" : formatMoney(minor).replace(/ ₸$/, "");
       remove.hidden = minor === undefined;
     }
+    // Сохраняет или удаляет лимит категории.
     function persist(minor) {
       const currentMonth = selectedMonth || localDate(new Date()).slice(0, 7);
       if (currentMonth !== month) {
@@ -447,6 +484,7 @@ function renderLimits(month, now) {
       render();
       budgetStatus.textContent = minor === null ? `Лимит «${name}» убран.` : `Лимит «${name}» сохранен.`;
     }
+    // Проверяет и сохраняет введённый лимит.
     limitForm.addEventListener("submit", event => {
       event.preventDefault();
       const minor = parseAmount(input.value);
@@ -454,6 +492,7 @@ function renderLimits(month, now) {
       if (minor === null) { input.focus(); return; }
       persist(minor);
     });
+    // Удаляет лимит категории.
     remove.addEventListener("click", () => persist(null));
     input.disabled = save.disabled = remove.disabled = !budgetReadable;
     actions.append(save, remove);
@@ -472,11 +511,13 @@ let storageVersion = readStorageVersion();
 dateInput.value = localDate(new Date());
 render();
 
+// Показывает ошибку рядом с полем.
 function showError(input, message) {
   document.querySelector(`#${input.id}-error`).textContent = message;
   input.setAttribute("aria-invalid", String(Boolean(message)));
 }
 
+// Проверяет и сохраняет расход из формы.
 form.addEventListener("submit", event => {
   event.preventDefault();
   const minor = parseAmount(amountInput.value);
@@ -494,6 +535,7 @@ form.addEventListener("submit", event => {
   }
   const updated = { minor, category: categoryInput.value, date: dateInput.value, comment: commentInput.value.trim() };
   const wasEditing = editingExpense !== null;
+  // Заменяет редактируемый расход обновлённой записью.
   const next = wasEditing ? expenses.map(item => item === editingExpense ? updated : item) : [updated, ...expenses];
   if (!saveExpenses(next)) return;
   clearUndo();
@@ -503,10 +545,13 @@ form.addEventListener("submit", event => {
   amountInput.focus();
 });
 
+// Синхронизирует данные при возвращении в окно.
 window.addEventListener("focus", () => { syncStorage(); render(); });
+// Обновляет данные при возвращении на вкладку.
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { syncStorage(); render(); } });
 setInterval(render, 60000);
 
+// Сохраняет обновлённый список расходов.
 function saveExpenses(next) {
   if (!storageReadable) return false;
   try { persistState(next, budgets); }
@@ -514,6 +559,7 @@ function saveExpenses(next) {
   expenses = next;
   return true;
 }
+// Отменяет редактирование и очищает форму.
 function cancelEdit() {
   editingExpense = null;
   amountInput.value = commentInput.value = "";
@@ -522,6 +568,7 @@ function cancelEdit() {
   document.querySelector("#save-expense").textContent = "Добавить";
   document.querySelector("#cancel-edit").hidden = true;
 }
+// Заполняет форму для изменения расхода.
 function startEdit(expense) {
   editingExpense = expense;
   amountInput.value = formatMoney(expense.minor).replace(/ ₸$/, "");
@@ -535,6 +582,7 @@ function startEdit(expense) {
   status.textContent = "";
   amountInput.focus();
 }
+// Подготавливает повтор расхода с сегодняшней датой.
 function repeatExpense(expense) {
   if (!storageReadable) return;
   selectedMonth = null;
@@ -549,12 +597,15 @@ function repeatExpense(expense) {
   status.textContent = "Форма заполнена для новой траты. Проверьте данные и нажмите „Добавить“";
   amountInput.focus();
 }
+// Скрывает возможность отмены удаления.
 function clearUndo() {
   deletedExpense = null;
   document.querySelector("#undo-panel").hidden = true;
 }
+// Удаляет расход с возможностью восстановления.
 function deleteExpense(expense) {
   const index = expenses.indexOf(expense);
+  // Исключает удаляемый расход из списка перед сохранением.
   if (index < 0 || !saveExpenses(expenses.filter(item => item !== expense))) return;
   deletedExpense = { expense, index };
   if (editingExpense === expense) cancelEdit();
@@ -562,7 +613,9 @@ function deleteExpense(expense) {
   render();
   document.querySelector("#undo-delete").focus();
 }
+// Отменяет редактирование и возвращает фокус в поле суммы.
 document.querySelector("#cancel-edit").addEventListener("click", () => { cancelEdit(); amountInput.focus(); });
+// Восстанавливает последний удалённый расход.
 document.querySelector("#undo-delete").addEventListener("click", () => {
   if (!deletedExpense) return;
   const next = [...expenses];
@@ -572,6 +625,7 @@ document.querySelector("#undo-delete").addEventListener("click", () => {
   amountInput.focus();
 });
 
+// Переключает страницу на указанный месяц.
 function changeMonth(month) {
   if (!validDate(month + "-01") || month.length !== 7) {
     document.querySelector("#selected-month").value = selectedMonth || localDate(new Date()).slice(0, 7);
@@ -584,6 +638,7 @@ function changeMonth(month) {
   render();
   status.textContent = "Показан выбранный месяц.";
 }
+// Переключает месяц вперёд или назад.
 function shiftMonth(direction) {
   const month = selectedMonth || localDate(new Date()).slice(0, 7);
   const [year, number] = month.split("-").map(Number);
@@ -592,19 +647,30 @@ function shiftMonth(direction) {
   const target = String(Math.floor(index / 12) + 1).padStart(4, "0") + "-" + String(index % 12 + 1).padStart(2, "0");
   changeMonth(target);
 }
+// Переходит к предыдущему месяцу.
 document.querySelector("#previous-month").addEventListener("click", () => shiftMonth(-1));
+// Переходит к следующему месяцу.
 document.querySelector("#next-month").addEventListener("click", () => shiftMonth(1));
+// Переходит к выбранному месяцу.
 document.querySelector("#selected-month").addEventListener("change", event => changeMonth(event.target.value));
+// Возвращает текущий месяц.
 document.querySelector("#current-month").addEventListener("click", () => changeMonth(localDate(new Date()).slice(0, 7)));
 
+// Проверяет список расходов.
 function validExpenses(items) {
+  // Проверяет правильность каждой записи расхода.
   return Array.isArray(items) && items.every(item => item && Number.isSafeInteger(item.minor) && item.minor > 0 && categories.includes(item.category) && typeof item.date === "string" && validDate(item.date) && typeof item.comment === "string");
 }
+// Проверяет месяцы и суммы бюджетов.
 function validBudgets(items) {
+  // Проверяет месяцы бюджетов, категории и положительные суммы лимитов.
   return items && typeof items === "object" && !Array.isArray(items) && Object.entries(items).every(([month, limits]) => month.length === 7 && validDate(month + "-01") && limits && typeof limits === "object" && !Array.isArray(limits) && Object.entries(limits).every(([category, minor]) => categories.includes(category) && Number.isSafeInteger(minor) && minor > 0));
 }
+// Проверяет версию и содержимое резервной копии.
 function validBackup(data) { return data && data.version === 1 && validExpenses(data.expenses) && validBudgets(data.budgets); }
+// Собирает расходы и бюджеты для резервной копии.
 function makeBackup(items = expenses, limits = budgets) { return { version: 1, expenses: items, budgets: limits }; }
+// Сохраняет расходы и бюджеты в хранилище браузера.
 function persistState(items, limits, replaceAll = false) {
   if (!replaceAll && readStorageVersion() !== storageVersion) { syncStorage(); throw new Error("Storage changed"); }
   // Если старое хранилище частично повреждено, не затираем его новым снимком.
@@ -617,6 +683,7 @@ function persistState(items, limits, replaceAll = false) {
   storageVersion = readStorageVersion();
 }
 
+// Читает отметку о подготовке резервной копии.
 function readBackupMeta() {
   const raw = localStorage.getItem(BACKUP_META_KEY);
   if (raw === null) return null;
@@ -626,6 +693,7 @@ function readBackupMeta() {
   return meta;
 }
 
+// Обновляет напоминание о резервной копии.
 function renderBackupReminder() {
   const last = document.querySelector("#backup-last");
   const reminder = document.querySelector("#backup-reminder");
@@ -640,6 +708,7 @@ function renderBackupReminder() {
   last.textContent = meta ? "Последняя подготовка: " + new Intl.DateTimeFormat("ru-RU", {
     dateStyle: "short", timeStyle: "short"
   }).format(new Date(meta.preparedAt)) : "Копия ещё не создавалась";
+  // Проверяет наличие хотя бы одного заданного лимита.
   const hasData = expenses.length > 0 || Object.values(budgets).some(limits => Object.keys(limits).length > 0);
   const unavailable = !storageReadable || !budgetReadable;
   reminder.textContent = backupMetaError || (unavailable
@@ -650,18 +719,22 @@ function renderBackupReminder() {
 }
 let pendingImport = null;
 let importRequest = 0;
+// Отменяет загрузку резервной копии.
 function cancelImport() {
   importRequest++;
   pendingImport = null;
   document.querySelector("#import-file").value = "";
   document.querySelector("#import-preview").hidden = true;
 }
+// Показывает сведения о копии перед восстановлением.
 function previewBackup(data) {
   if (!validBackup(data)) throw new Error("Invalid backup");
+  // Копирует расходы и месячные лимиты для предварительного просмотра.
   pendingImport = { version: 1, expenses: data.expenses.map(({minor, category, date, comment}) => ({minor, category, date, comment})), budgets: Object.fromEntries(Object.entries(data.budgets).map(([month, limits]) => [month, {...limits}])) };
   document.querySelector("#import-description").textContent = "В копии: трат — " + pendingImport.expenses.length + ", месяцев бюджета — " + Object.keys(pendingImport.budgets).length + ".";
   document.querySelector("#import-preview").hidden = false;
 }
+// Подготавливает и скачивает резервную копию.
 document.querySelector("#export-data").addEventListener("click", () => {
   syncStorage();
   const message = document.querySelector("#backup-status");
@@ -670,6 +743,7 @@ document.querySelector("#export-data").addEventListener("click", () => {
   const link = document.createElement("a");
   link.href = url; link.download = "rashody-" + localDate(new Date()) + ".json";
   document.body.append(link); link.click(); link.remove();
+  // Освобождает временный адрес скачанной копии.
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   message.textContent = "Копия подготовлена. Проверьте папку загрузок.";
   try {
@@ -680,6 +754,7 @@ document.querySelector("#export-data").addEventListener("click", () => {
   }
   renderBackupReminder();
 });
+// Читает и проверяет выбранный файл резервной копии.
 document.querySelector("#import-file").addEventListener("change", async event => {
   const file = event.target.files[0];
   cancelImport();
@@ -695,6 +770,7 @@ document.querySelector("#import-file").addEventListener("change", async event =>
   } catch { if (request === importRequest) message.textContent = "Не удалось прочитать копию. Нужен JSON этой страницы с корректными суммами, датами и бюджетами."; }
 });
 document.querySelector("#cancel-import").addEventListener("click", cancelImport);
+// Восстанавливает расходы и бюджеты из подтверждённой копии.
 document.querySelector("#confirm-import").addEventListener("click", () => {
   if (!pendingImport) return;
   try { persistState(pendingImport.expenses, pendingImport.budgets, true); }
@@ -708,12 +784,15 @@ document.querySelector("#confirm-import").addEventListener("click", () => {
 });
 
 for (const id of ["#search-expenses", "#filter-category"]) { document.querySelector(id).addEventListener("input", render); }
+// Сбрасывает поиск и фильтр категории.
 document.querySelector("#reset-filters").addEventListener("click", () => { document.querySelector("#search-expenses").value = document.querySelector("#filter-category").value = ""; render(); });
 
+// Возвращает предыдущий месяц.
 function previousMonth(month) {
   const [year, number] = month.split("-").map(Number);
   return number === 1 ? String(year - 1).padStart(4, "0") + "-12" : String(year).padStart(4, "0") + "-" + String(number - 1).padStart(2, "0");
 }
+// Копирует текст отчёта в буфер обмена.
 document.querySelector("#copy-report").addEventListener("click", async () => {
   const copyStatus = document.querySelector("#report-copy-status");
   try {
@@ -724,6 +803,7 @@ document.querySelector("#copy-report").addEventListener("click", async () => {
     copyStatus.textContent = "Не удалось скопировать. Выделите текст отчёта и скопируйте вручную.";
   }
 });
+// Переносит отсутствующие лимиты из предыдущего месяца.
 document.querySelector("#copy-budget").addEventListener("click", () => {
   if (!budgetReadable) { budgetStatus.textContent = "Сначала восстановите доступ к данным бюджета."; return; }
   const month = selectedMonth || localDate(new Date()).slice(0, 7);
@@ -741,10 +821,12 @@ document.querySelector("#copy-budget").addEventListener("click", () => {
   budgetStatus.textContent = "Лимитов перенесено: " + count + ". Уже заданные суммы сохранены.";
 });
 
+// Читает состояние хранилища для сравнения.
 function readStorageVersion() {
   try { return JSON.stringify([localStorage.getItem(DATA_KEY), localStorage.getItem(STORAGE_KEY), localStorage.getItem(BUDGET_KEY)]); }
   catch { return null; }
 }
+// Синхронизирует страницу с хранилищем браузера.
 function syncStorage() {
   const version = readStorageVersion();
   if (version === storageVersion) { renderBackupReminder(); return; }
@@ -767,6 +849,7 @@ function syncStorage() {
     status.textContent = "Хранилище изменилось, но прочитать его не удалось. Сохранение отключено; восстановите корректную копию.";
   }
 }
+// Синхронизирует данные при изменении хранилища в другой вкладке.
 window.addEventListener("storage", event => {
   if (event.key === null || [DATA_KEY, STORAGE_KEY, BUDGET_KEY, BACKUP_META_KEY].includes(event.key)) {
     if (event.key === BACKUP_META_KEY || event.key === null) backupMetaError = "";
@@ -774,7 +857,9 @@ window.addEventListener("storage", event => {
   }
 });
 
+// Обновляет сводку расходов и бюджета за месяц.
 function renderDashboard(month, total, budgetTotal, limitCount) {
+  // Отбирает расходы выбранного месяца для сводки.
   const monthExpenses = expenses.filter(expense => expense.date.slice(0, 7) === month);
   const balance = budgetTotal - total;
   document.querySelector("#dashboard-budget").textContent = !budgetReadable ? "Недоступен" : limitCount ? formatTotal(budgetTotal) : "—";
@@ -788,10 +873,12 @@ function renderDashboard(month, total, budgetTotal, limitCount) {
   document.querySelector("#dashboard-average").textContent = "Средняя трата " + (monthExpenses.length ? formatTotal((total + BigInt(Math.floor(monthExpenses.length / 2))) / BigInt(monthExpenses.length)) : "—");
   const days = new Date(month + "-01T12:00:00");
   days.setMonth(days.getMonth() + 1, 0);
+  // Создаёт нулевую сумму для каждого дня месяца.
   const daily = Array.from({length: days.getDate()}, () => 0n);
   for (const expense of monthExpenses) daily[Number(expense.date.slice(8)) - 1] += BigInt(expense.minor);
   renderDailyChart(daily, monthExpenses.length);
 }
+// Рисует график расходов по дням месяца.
 function renderDailyChart(daily, count) {
   const container = document.querySelector("#daily-chart");
   const description = document.querySelector("#daily-description");
@@ -804,11 +891,15 @@ function renderDailyChart(daily, count) {
     description.textContent = "Добавьте трату, чтобы увидеть динамику.";
     return;
   }
+  // Находит наибольшую дневную сумму расходов.
   const max = daily.reduce((a, b) => a > b ? a : b, 0n);
+  // Находит день с наибольшей суммой расходов.
   const peakDay = daily.findIndex(amount => amount === max) + 1;
+  // Отбирает дни с расходами.
   const activeDays = daily.filter(amount => amount > 0n).length;
   description.textContent = "Максимум за день: " + formatTotal(max) + " · " + peakDay + " число. Дней с тратами: " + activeDays + ".";
   const ns = "http://www.w3.org/2000/svg";
+  // Создаёт элемент графика с атрибутами и текстом.
   const element = (name, attrs, text) => {
     const node = document.createElementNS(ns, name);
     for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
@@ -819,6 +910,7 @@ function renderDailyChart(daily, count) {
   const chartWidth = container.clientWidth || (compact ? 340 : 640);
   const svg = element("svg", {class: "w-full h-auto block overflow-visible", viewBox: "0 0 " + chartWidth + " 224", role: "img", "aria-labelledby": "daily-svg-title daily-svg-description"});
   svg.append(element("title", {id: "daily-svg-title"}, "Расходы по дням месяца"));
+  // Составляет текстовое описание расходов за каждый день.
   svg.append(element("desc", {id: "daily-svg-description"}, daily.map((amount, index) => (index + 1) + ": " + formatTotal(amount)).join("; ")));
   const left = compact ? 80 : 88, right = chartWidth - 18, top = 16, bottom = 192;
   for (let step = 0; step <= 4; step++) {
@@ -829,7 +921,9 @@ function renderDailyChart(daily, count) {
     svg.append(element("line", {x1:left,x2:right,y1:y,y2:y,stroke:"var(--color-outline-variant)","stroke-width":1,"stroke-dasharray":"3 4"}));
     svg.append(element("text", {x:left-10,y:y+4,fill:"var(--color-on-surface-variant)","font-size":"var(--text-caption)","text-anchor":"end"}, label));
   }
+  // Преобразует дневные суммы в координаты графика.
   const points = daily.map((value, index) => [left + index * (right - left) / (daily.length - 1), bottom - Number(value * 10000n / max) / 10000 * (bottom - top)]);
+  // Собирает путь линии графика из координат точек.
   const line = points.map(([x,y], index) => (index ? "L" : "M") + x.toFixed(2) + "," + y.toFixed(2)).join(" ");
   svg.append(element("path", {d:line + " L" + right + "," + bottom + " L" + left + "," + bottom + " Z",fill:"var(--color-chart-line)","fill-opacity":.12}));
   svg.append(element("path", {d:line,fill:"none",stroke:"var(--color-chart-line)","stroke-width":3,"stroke-linejoin":"round","stroke-linecap":"round"}));
@@ -847,6 +941,7 @@ window.matchMedia?.("(max-width: 520px)").addEventListener("change", render);
 // SVG использует ширину карточки, чтобы подписи не уменьшались вместе с viewBox.
 if (typeof ResizeObserver !== "undefined") {
   let chartWidth = document.querySelector("#daily-chart").clientWidth;
+  // Перерисовывает график при изменении ширины карточки.
   new ResizeObserver(entries => {
     const width = entries[0].target.clientWidth;
     if (width === chartWidth) return;
