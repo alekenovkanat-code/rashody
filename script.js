@@ -1,5 +1,32 @@
 "use strict";
 
+// Показывает приветствие по текущему часу и случайный совет об учёте расходов.
+function showGreeting() {
+  const hour = new Date().getHours();
+  let greeting;
+
+  if (hour < 12) {
+    greeting = "Доброе утро";
+  } else if (hour < 18) {
+    greeting = "Добрый день";
+  } else {
+    greeting = "Добрый вечер";
+  }
+
+  const tips = [
+    "Записывайте траты каждый день.",
+    "Учитывайте даже небольшие покупки.",
+    "Проверяйте расходы за неделю.",
+    "Задавайте лимиты по категориям.",
+    "Добавляйте заметки к необычным тратам."
+  ];
+  const tipIndex = Math.floor(Math.random() * tips.length);
+
+  document.querySelector("#greeting").textContent = greeting;
+  document.querySelector("#daily-tip").textContent = "Совет дня: " + tips[tipIndex];
+}
+
+showGreeting();
 const THEME_KEY = "rashody.theme.v1";
 const themeButtons = document.querySelectorAll("[data-theme-choice]");
 const themeStatus = document.querySelector("#theme-status");
