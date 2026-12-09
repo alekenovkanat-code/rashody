@@ -128,6 +128,15 @@ const amountInput = document.querySelector("#amount");
 const dateInput = document.querySelector("#date");
 const categoryInput = document.querySelector("#category");
 const commentInput = document.querySelector("#comment");
+const commentCounter = document.querySelector("#comment-counter");
+
+// Показывает число введённых символов комментария.
+function updateCommentCounter() {
+  commentCounter.textContent = commentInput.value.length + " / " + commentInput.maxLength;
+}
+
+commentInput.addEventListener("input", updateCommentCounter);
+updateCommentCounter();
 const status = document.querySelector("#status");
 const money = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
 let expenses = [];
@@ -592,6 +601,7 @@ function saveExpenses(next) {
 function cancelEdit() {
   editingExpense = null;
   amountInput.value = commentInput.value = "";
+  updateCommentCounter();
   showError(amountInput, ""); showError(dateInput, "");
   document.querySelector("#form-title").textContent = "Добавить трату";
   document.querySelector("#save-expense").textContent = "Добавить";
@@ -604,6 +614,7 @@ function startEdit(expense) {
   categoryInput.value = expense.category;
   dateInput.value = expense.date;
   commentInput.value = expense.comment;
+  updateCommentCounter();
   showError(amountInput, ""); showError(dateInput, "");
   document.querySelector("#form-title").textContent = "Изменить трату";
   document.querySelector("#save-expense").textContent = "Сохранить изменения";
@@ -622,6 +633,7 @@ function repeatExpense(expense) {
   categoryInput.value = expense.category;
   dateInput.value = localDate(new Date());
   commentInput.value = expense.comment;
+  updateCommentCounter();
   render();
   status.textContent = "Форма заполнена для новой траты. Проверьте данные и нажмите „Добавить“";
   amountInput.focus();
