@@ -47,6 +47,23 @@ function showNextTip() {
 
 showGreeting();
 document.querySelector("#next-tip").addEventListener("click", showNextTip);
+const reportContent = document.querySelector("#report-content");
+const toggleReportButton = document.querySelector("#toggle-report");
+
+// Сворачивает или разворачивает содержимое отчёта за месяц.
+function toggleMonthlyReport() {
+  if (reportContent.hidden === false) {
+    reportContent.hidden = true;
+    toggleReportButton.textContent = "Развернуть";
+    toggleReportButton.setAttribute("aria-expanded", "false");
+  } else {
+    reportContent.hidden = false;
+    toggleReportButton.textContent = "Свернуть";
+    toggleReportButton.setAttribute("aria-expanded", "true");
+  }
+}
+
+toggleReportButton.addEventListener("click", toggleMonthlyReport);
 const THEME_KEY = "rashody.theme.v1";
 const themeButtons = document.querySelectorAll("[data-theme-choice]");
 const themeStatus = document.querySelector("#theme-status");
