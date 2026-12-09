@@ -1,5 +1,22 @@
 "use strict";
 
+const tips = [
+  "Записывайте траты каждый день.",
+  "Учитывайте даже небольшие покупки.",
+  "Проверяйте расходы за неделю.",
+  "Задавайте лимиты по категориям.",
+  "Добавляйте заметки к необычным тратам.",
+  "Сравнивайте расходы с бюджетом.",
+  "Сохраняйте резервные копии данных.",
+  "Используйте фильтры для анализа трат.",
+  "Делитесь данными с друзьями.",
+  "Используйте статистику для принятия решений.",
+  "Следите за трендами в расходах.",
+  "Используйте графики для визуализации трат."
+
+];
+let tipIndex = 0;
+
 // Показывает приветствие по текущему часу и случайный совет об учёте расходов.
 function showGreeting() {
   const hour = new Date().getHours();
@@ -13,28 +30,23 @@ function showGreeting() {
     greeting = "Добрый вечер";
   }
 
-  const tips = [
-    "Записывайте траты каждый день.",
-    "Учитывайте даже небольшие покупки.",
-    "Проверяйте расходы за неделю.",
-    "Задавайте лимиты по категориям.",
-    "Добавляйте заметки к необычным тратам.",
-    "Сравнивайте расходы с бюджетом.",
-    "Сохраняйте резервные копии данных.",
-    "Используйте фильтры для анализа трат.",
-    "Делитесь данными с друзьями.",
-    "Используйте статистику для принятия решений.",
-    "Следите за трендами в расходах.",
-    "Используйте графики для визуализации трат."
-
-  ];
-  const tipIndex = Math.floor(Math.random() * tips.length);
+  tipIndex = Math.floor(Math.random() * tips.length);
 
   document.querySelector("#greeting").textContent = greeting;
   document.querySelector("#daily-tip").textContent = "Совет дня: " + tips[tipIndex];
 }
 
+// Показывает следующий совет, после последнего возвращается к первому.
+function showNextTip() {
+  tipIndex = tipIndex + 1;
+  if (tipIndex >= tips.length) {
+    tipIndex = 0;
+  }
+  document.querySelector("#daily-tip").textContent = "Совет дня: " + tips[tipIndex];
+}
+
 showGreeting();
+document.querySelector("#next-tip").addEventListener("click", showNextTip);
 const THEME_KEY = "rashody.theme.v1";
 const themeButtons = document.querySelectorAll("[data-theme-choice]");
 const themeStatus = document.querySelector("#theme-status");
