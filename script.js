@@ -177,6 +177,27 @@ function amountError(value) {
   return "";
 }
 
+// Возвращает ошибку суммы новой траты в целых тенге.
+function newExpenseAmountError(value) {
+  const trimmed = value.trim();
+  if (trimmed === "") {
+    return "Введите сумму";
+  } else if (!/^-?(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(trimmed)) {
+    return "Введите сумму в целых тенге, например 5 000";
+  }
+  const amount = Number(trimmed.replace(/[ \u00a0\u202f]/g, ""));
+  if (Number.isNaN(amount)) {
+    return "Введите сумму в целых тенге, например 5 000";
+  } else if (amount <= 0) {
+    return "Сумма должна быть больше нуля";
+  } else if (!Number.isFinite(amount) || amount > 10000000) {
+    return "Сумма не должна превышать 10 000 000 ₸";
+  } else if (!Number.isInteger(amount)) {
+    return "Введите сумму в целых тенге, например 5 000";
+  }
+  return "";
+}
+
 // Форматирует сумму в тиынах для показа в тенге.
 function formatMoney(minor) {
   return formatTotal(BigInt(minor));
@@ -558,9 +579,12 @@ function showError(input, message) {
 // Проверяет и сохраняет расход из формы.
 form.addEventListener("submit", event => {
   event.preventDefault();
-  const minor = parseAmount(amountInput.value);
+  const amountMessage = editingExpense === null
+    ? newExpenseAmountError(amountInput.value)
+    : amountError(amountInput.value);
+  const minor = amountMessage === "" ? parseAmount(amountInput.value) : null;
   const dateIsValid = validDate(dateInput.value);
-  showError(amountInput, minor === null ? amountError(amountInput.value) : "");
+  showError(amountInput, amountMessage);
   showError(dateInput, dateIsValid ? "" : "Укажите корректную дату.");
   if (minor === null || !dateIsValid) {
     (minor === null ? amountInput : dateInput).focus();
