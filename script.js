@@ -1050,9 +1050,41 @@ if (typeof ResizeObserver !== "undefined") {
   }).observe(document.querySelector("#daily-chart"));
 }
 
-// Показывает подтверждение обратной связи и очищает поля формы.
+const feedbackContactInput = document.querySelector("#feedback-contact");
+const feedbackContactError = document.querySelector("#feedback-contact-error");
+const feedbackStatus = document.querySelector("#feedback-status");
+
+// Проверяет латинский адрес почты и показывает ошибку под полем.
+function validateFeedbackEmail() {
+  const email = feedbackContactInput.value.trim();
+  const emailPattern = /^[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*$/;
+  if (email !== "" && !emailPattern.test(email)) {
+    feedbackContactError.textContent = "Введите e-mail латиницей с @, например user@example.com";
+    feedbackContactInput.setAttribute("aria-invalid", "true");
+    return false;
+  } else {
+    feedbackContactError.textContent = "";
+    feedbackContactInput.setAttribute("aria-invalid", "false");
+    return true;
+  }
+}
+
+// Проверяет почту при наборе и вставке без изменения введённого адреса.
+function handleFeedbackEmailInput() {
+  feedbackStatus.textContent = "";
+  validateFeedbackEmail();
+}
+
+feedbackContactInput.addEventListener("input", handleFeedbackEmailInput);
+
+// Проверяет почту перед подтверждением обратной связи и очисткой формы.
 document.querySelector("#feedback-form").addEventListener("submit", event => {
   event.preventDefault();
-  document.querySelector("#feedback-status").textContent = "Спасибо, сообщение получено";
-  event.currentTarget.reset();
+  if (!validateFeedbackEmail()) {
+    feedbackStatus.textContent = "";
+    feedbackContactInput.focus();
+  } else {
+    feedbackStatus.textContent = "Спасибо, сообщение получено";
+    event.currentTarget.reset();
+  }
 });
