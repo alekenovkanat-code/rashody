@@ -1110,12 +1110,18 @@ const feedbackNameError = document.querySelector("#feedback-name-error");
 const feedbackContactError = document.querySelector("#feedback-contact-error");
 const feedbackPhoneInput = document.querySelector("#feedback-phone");
 const feedbackPhoneError = document.querySelector("#feedback-phone-error");
+const feedbackMessageInput = document.querySelector("#feedback-message");
+const feedbackMessageError = document.querySelector("#feedback-message-error");
 const feedbackStatus = document.querySelector("#feedback-status");
 
 // Проверяет буквы и разделители имени, не изменяя введённый текст.
 function validateFeedbackName() {
   const name = feedbackNameInput.value.trim();
-  if (name !== "" && !/^\p{L}[\p{L}\p{M}]*(?:[ '\u2019-]+\p{L}[\p{L}\p{M}]*)*$/u.test(name)) {
+  if (name.length > 100) {
+    feedbackNameError.textContent = "Имя не должно быть длиннее 100 символов";
+    feedbackNameInput.setAttribute("aria-invalid", "true");
+    return false;
+  } else if (name !== "" && !/^\p{L}[\p{L}\p{M}]*(?:[ '\u2019-]+\p{L}[\p{L}\p{M}]*)*$/u.test(name)) {
     feedbackNameError.textContent = "Введите имя буквами: допустимы пробел, дефис и апостроф";
     feedbackNameInput.setAttribute("aria-invalid", "true");
     return false;
@@ -1138,7 +1144,11 @@ feedbackNameInput.addEventListener("input", handleFeedbackNameInput);
 function validateFeedbackEmail() {
   const email = feedbackContactInput.value.trim();
   const emailPattern = /^[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*$/;
-  if (email !== "" && !emailPattern.test(email)) {
+  if (email.length > 254) {
+    feedbackContactError.textContent = "E-mail не должен быть длиннее 254 символов";
+    feedbackContactInput.setAttribute("aria-invalid", "true");
+    return false;
+  } else if (email !== "" && !emailPattern.test(email)) {
     feedbackContactError.textContent = "Введите e-mail латиницей с @, например user@example.com";
     feedbackContactInput.setAttribute("aria-invalid", "true");
     return false;
@@ -1160,7 +1170,11 @@ feedbackContactInput.addEventListener("input", handleFeedbackEmailInput);
 // Проверяет символы номера и показывает ошибку под полем.
 function validateFeedbackPhone() {
   const phone = feedbackPhoneInput.value.trim();
-  if (phone !== "" && (!/^\+?[0-9 ()-]+$/.test(phone) || !/[0-9]/.test(phone))) {
+  if (phone.length > 32) {
+    feedbackPhoneError.textContent = "Номер не должен быть длиннее 32 символов";
+    feedbackPhoneInput.setAttribute("aria-invalid", "true");
+    return false;
+  } else if (phone !== "" && (!/^\+?[0-9 ()-]+$/.test(phone) || !/[0-9]/.test(phone))) {
     feedbackPhoneError.textContent = "Введите номер цифрами: допустимы + в начале, пробелы, скобки и дефис";
     feedbackPhoneInput.setAttribute("aria-invalid", "true");
     return false;
@@ -1179,20 +1193,49 @@ function handleFeedbackPhoneInput() {
 
 feedbackPhoneInput.addEventListener("input", handleFeedbackPhoneInput);
 
+// Проверяет обязательное сообщение и его длину без обрезания текста.
+function validateFeedbackMessage() {
+  const message = feedbackMessageInput.value.trim();
+  if (message === "") {
+    feedbackMessageError.textContent = "Введите сообщение";
+    feedbackMessageInput.setAttribute("aria-invalid", "true");
+    return false;
+  } else if (message.length > 2000) {
+    feedbackMessageError.textContent = "Сообщение не должно быть длиннее 2 000 символов";
+    feedbackMessageInput.setAttribute("aria-invalid", "true");
+    return false;
+  } else {
+    feedbackMessageError.textContent = "";
+    feedbackMessageInput.setAttribute("aria-invalid", "false");
+    return true;
+  }
+}
+
+// Проверяет сообщение при вводе и убирает устаревшее пояснение.
+function handleFeedbackMessageInput() {
+  feedbackStatus.textContent = "";
+  validateFeedbackMessage();
+}
+
+feedbackMessageInput.addEventListener("input", handleFeedbackMessageInput);
+
 // Проверяет контакты и объясняет отсутствие отправки без очистки формы.
 document.querySelector("#feedback-form").addEventListener("submit", event => {
   event.preventDefault();
   const nameIsValid = validateFeedbackName();
   const emailIsValid = validateFeedbackEmail();
   const phoneIsValid = validateFeedbackPhone();
-  if (!nameIsValid || !emailIsValid || !phoneIsValid) {
+  const messageIsValid = validateFeedbackMessage();
+  if (!nameIsValid || !emailIsValid || !phoneIsValid || !messageIsValid) {
     feedbackStatus.textContent = "";
     if (!nameIsValid) {
       feedbackNameInput.focus();
     } else if (!emailIsValid) {
       feedbackContactInput.focus();
-    } else {
+    } else if (!phoneIsValid) {
       feedbackPhoneInput.focus();
+    } else {
+      feedbackMessageInput.focus();
     }
   } else {
     feedbackStatus.textContent = "Сообщение не отправлено и не сохранено. Отправка не настроена; текст оставлен в форме. После обновления страницы он может исчезнуть.";
