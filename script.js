@@ -584,6 +584,25 @@ function showError(input, message) {
   input.setAttribute("aria-invalid", String(Boolean(message)));
 }
 
+// Убирает показанную ошибку суммы после исправления новой траты.
+function clearCorrectedAmountError() {
+  if (editingExpense === null && amountInput.getAttribute("aria-invalid") === "true"
+    && newExpenseAmountError(amountInput.value) === "") {
+    showError(amountInput, "");
+  }
+}
+
+// Убирает показанную ошибку комментария после исправления новой траты.
+function clearCorrectedCommentError() {
+  if (editingExpense === null && commentInput.getAttribute("aria-invalid") === "true"
+    && newExpenseCommentError(commentInput.value) === "") {
+    showError(commentInput, "");
+  }
+}
+
+amountInput.addEventListener("input", clearCorrectedAmountError);
+commentInput.addEventListener("input", clearCorrectedCommentError);
+
 // Проверяет и сохраняет расход из формы.
 form.addEventListener("submit", event => {
   event.preventDefault();
