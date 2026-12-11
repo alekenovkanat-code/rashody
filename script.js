@@ -1051,10 +1051,34 @@ if (typeof ResizeObserver !== "undefined") {
 }
 
 const feedbackContactInput = document.querySelector("#feedback-contact");
+const feedbackNameInput = document.querySelector("#feedback-name");
+const feedbackNameError = document.querySelector("#feedback-name-error");
 const feedbackContactError = document.querySelector("#feedback-contact-error");
 const feedbackPhoneInput = document.querySelector("#feedback-phone");
 const feedbackPhoneError = document.querySelector("#feedback-phone-error");
 const feedbackStatus = document.querySelector("#feedback-status");
+
+// Проверяет буквы и разделители имени, не изменяя введённый текст.
+function validateFeedbackName() {
+  const name = feedbackNameInput.value.trim();
+  if (name !== "" && !/^\p{L}[\p{L}\p{M}]*(?:[ '\u2019-]+\p{L}[\p{L}\p{M}]*)*$/u.test(name)) {
+    feedbackNameError.textContent = "Введите имя буквами: допустимы пробел, дефис и апостроф";
+    feedbackNameInput.setAttribute("aria-invalid", "true");
+    return false;
+  } else {
+    feedbackNameError.textContent = "";
+    feedbackNameInput.setAttribute("aria-invalid", "false");
+    return true;
+  }
+}
+
+// Проверяет имя при наборе и вставке и убирает устаревшее пояснение.
+function handleFeedbackNameInput() {
+  feedbackStatus.textContent = "";
+  validateFeedbackName();
+}
+
+feedbackNameInput.addEventListener("input", handleFeedbackNameInput);
 
 // Проверяет латинский адрес почты и показывает ошибку под полем.
 function validateFeedbackEmail() {
@@ -1104,11 +1128,14 @@ feedbackPhoneInput.addEventListener("input", handleFeedbackPhoneInput);
 // Проверяет контакты и объясняет отсутствие отправки без очистки формы.
 document.querySelector("#feedback-form").addEventListener("submit", event => {
   event.preventDefault();
+  const nameIsValid = validateFeedbackName();
   const emailIsValid = validateFeedbackEmail();
   const phoneIsValid = validateFeedbackPhone();
-  if (!emailIsValid || !phoneIsValid) {
+  if (!nameIsValid || !emailIsValid || !phoneIsValid) {
     feedbackStatus.textContent = "";
-    if (!emailIsValid) {
+    if (!nameIsValid) {
+      feedbackNameInput.focus();
+    } else if (!emailIsValid) {
       feedbackContactInput.focus();
     } else {
       feedbackPhoneInput.focus();
