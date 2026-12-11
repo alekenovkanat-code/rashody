@@ -1101,7 +1101,7 @@ function handleFeedbackPhoneInput() {
 
 feedbackPhoneInput.addEventListener("input", handleFeedbackPhoneInput);
 
-// Проверяет почту и номер перед подтверждением обратной связи и очисткой формы.
+// Проверяет контакты и объясняет отсутствие отправки без очистки формы.
 document.querySelector("#feedback-form").addEventListener("submit", event => {
   event.preventDefault();
   const emailIsValid = validateFeedbackEmail();
@@ -1114,7 +1114,6 @@ document.querySelector("#feedback-form").addEventListener("submit", event => {
       feedbackPhoneInput.focus();
     }
   } else {
-    feedbackStatus.textContent = "Спасибо, сообщение получено";
-    event.currentTarget.reset();
+    feedbackStatus.textContent = "Сообщение не отправлено и не сохранено. Отправка не настроена; текст оставлен в форме. После обновления страницы он может исчезнуть.";
   }
 });
