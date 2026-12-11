@@ -1052,6 +1052,8 @@ if (typeof ResizeObserver !== "undefined") {
 
 const feedbackContactInput = document.querySelector("#feedback-contact");
 const feedbackContactError = document.querySelector("#feedback-contact-error");
+const feedbackPhoneInput = document.querySelector("#feedback-phone");
+const feedbackPhoneError = document.querySelector("#feedback-phone-error");
 const feedbackStatus = document.querySelector("#feedback-status");
 
 // Проверяет латинский адрес почты и показывает ошибку под полем.
@@ -1077,12 +1079,40 @@ function handleFeedbackEmailInput() {
 
 feedbackContactInput.addEventListener("input", handleFeedbackEmailInput);
 
-// Проверяет почту перед подтверждением обратной связи и очисткой формы.
+// Проверяет символы номера и показывает ошибку под полем.
+function validateFeedbackPhone() {
+  const phone = feedbackPhoneInput.value.trim();
+  if (phone !== "" && (!/^\+?[0-9 ()-]+$/.test(phone) || !/[0-9]/.test(phone))) {
+    feedbackPhoneError.textContent = "Введите номер цифрами: допустимы + в начале, пробелы, скобки и дефис";
+    feedbackPhoneInput.setAttribute("aria-invalid", "true");
+    return false;
+  } else {
+    feedbackPhoneError.textContent = "";
+    feedbackPhoneInput.setAttribute("aria-invalid", "false");
+    return true;
+  }
+}
+
+// Проверяет номер при наборе и вставке без удаления введённых символов.
+function handleFeedbackPhoneInput() {
+  feedbackStatus.textContent = "";
+  validateFeedbackPhone();
+}
+
+feedbackPhoneInput.addEventListener("input", handleFeedbackPhoneInput);
+
+// Проверяет почту и номер перед подтверждением обратной связи и очисткой формы.
 document.querySelector("#feedback-form").addEventListener("submit", event => {
   event.preventDefault();
-  if (!validateFeedbackEmail()) {
+  const emailIsValid = validateFeedbackEmail();
+  const phoneIsValid = validateFeedbackPhone();
+  if (!emailIsValid || !phoneIsValid) {
     feedbackStatus.textContent = "";
-    feedbackContactInput.focus();
+    if (!emailIsValid) {
+      feedbackContactInput.focus();
+    } else {
+      feedbackPhoneInput.focus();
+    }
   } else {
     feedbackStatus.textContent = "Спасибо, сообщение получено";
     event.currentTarget.reset();
