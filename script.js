@@ -509,6 +509,7 @@ function renderLimits(month, now) {
     error.className = "error text-error mt-2 mb-0 text-body [overflow-wrap:anywhere] empty:hidden";
     error.setAttribute("aria-live", "polite");
     input.setAttribute("aria-describedby", error.id);
+    protectMoneyInput(input);
     const actions = document.createElement("div");
     actions.className = "limit-actions flex flex-wrap gap-2";
     const save = document.createElement("button");
@@ -583,6 +584,57 @@ function showError(input, message) {
   document.querySelector(`#${input.id}-error`).textContent = message;
   input.setAttribute("aria-invalid", String(Boolean(message)));
 }
+
+// Разрешает денежные символы и отклоняет неверный ввод целиком.
+function protectMoneyInput(input) {
+  const allowedCharacters = /^[0-9 \u00a0\u202f.,-]*$/;
+  let previousValue = input.value;
+  let previousStart = 0;
+  let previousEnd = 0;
+
+  // Запоминает сумму и выделение перед изменением поля.
+  function rememberMoneyValue() {
+    previousValue = input.value;
+    previousStart = input.selectionStart;
+    previousEnd = input.selectionEnd;
+  }
+
+  // Объясняет отказ без изменения суммы.
+  function showMoneyCharacterError() {
+    showError(input, "Введите сумму без букв и посторонних символов");
+  }
+
+  // Блокирует набор или вставку недопустимых символов до изменения суммы.
+  function preventInvalidMoneyInput(event) {
+    rememberMoneyValue();
+    const insertedText = event.clipboardData?.getData("text")
+      ?? event.dataTransfer?.getData("text") ?? event.data;
+    if (typeof insertedText === "string" && !allowedCharacters.test(insertedText)) {
+      event.preventDefault();
+      showMoneyCharacterError();
+    }
+  }
+
+  // Восстанавливает сумму, если браузер пропустил предварительную проверку.
+  function restoreInvalidMoneyInput(event) {
+    if (!allowedCharacters.test(input.value)) {
+      input.value = previousValue;
+      input.setSelectionRange(previousStart, previousEnd);
+      showMoneyCharacterError();
+      event.stopImmediatePropagation();
+    } else {
+      rememberMoneyValue();
+    }
+  }
+
+  input.addEventListener("focus", rememberMoneyValue);
+  input.addEventListener("beforeinput", preventInvalidMoneyInput);
+  input.addEventListener("paste", preventInvalidMoneyInput);
+  input.addEventListener("drop", preventInvalidMoneyInput);
+  input.addEventListener("input", restoreInvalidMoneyInput);
+}
+
+protectMoneyInput(amountInput);
 
 // Убирает показанную ошибку суммы после исправления новой траты.
 function clearCorrectedAmountError() {
