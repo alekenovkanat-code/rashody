@@ -198,6 +198,14 @@ function newExpenseAmountError(value) {
   return "";
 }
 
+// Возвращает ошибку слишком длинного комментария новой траты.
+function newExpenseCommentError(value) {
+  if (value.trim().length > 200) {
+    return "Комментарий не должен быть длиннее 200 символов";
+  }
+  return "";
+}
+
 // Форматирует сумму в тиынах для показа в тенге.
 function formatMoney(minor) {
   return formatTotal(BigInt(minor));
@@ -583,11 +591,19 @@ form.addEventListener("submit", event => {
     ? newExpenseAmountError(amountInput.value)
     : amountError(amountInput.value);
   const minor = amountMessage === "" ? parseAmount(amountInput.value) : null;
+  const commentMessage = editingExpense === null ? newExpenseCommentError(commentInput.value) : "";
   const dateIsValid = validDate(dateInput.value);
   showError(amountInput, amountMessage);
   showError(dateInput, dateIsValid ? "" : "Укажите корректную дату.");
-  if (minor === null || !dateIsValid) {
-    (minor === null ? amountInput : dateInput).focus();
+  showError(commentInput, commentMessage);
+  if (minor === null || !dateIsValid || commentMessage !== "") {
+    if (minor === null) {
+      amountInput.focus();
+    } else if (!dateIsValid) {
+      dateInput.focus();
+    } else {
+      commentInput.focus();
+    }
     return;
   }
   if (!categories.includes(categoryInput.value)) return;
@@ -626,7 +642,7 @@ function cancelEdit() {
   editingExpense = null;
   amountInput.value = commentInput.value = "";
   updateCommentCounter();
-  showError(amountInput, ""); showError(dateInput, "");
+  showError(amountInput, ""); showError(dateInput, ""); showError(commentInput, "");
   document.querySelector("#form-title").textContent = "Добавить трату";
   document.querySelector("#save-expense").textContent = "Добавить";
   document.querySelector("#cancel-edit").hidden = true;
@@ -639,7 +655,7 @@ function startEdit(expense) {
   dateInput.value = expense.date;
   commentInput.value = expense.comment;
   updateCommentCounter();
-  showError(amountInput, ""); showError(dateInput, "");
+  showError(amountInput, ""); showError(dateInput, ""); showError(commentInput, "");
   document.querySelector("#form-title").textContent = "Изменить трату";
   document.querySelector("#save-expense").textContent = "Сохранить изменения";
   document.querySelector("#cancel-edit").hidden = false;
