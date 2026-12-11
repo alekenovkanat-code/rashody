@@ -158,8 +158,9 @@ function validDate(value) {
 
 // Преобразует корректную сумму в тиыны.
 function parseAmount(value) {
-  const normalized = value.trim().replace(/[\s\u00a0\u202f]/g, "");
-  if (!/^\d+(?:[.,]\d{1,2})?$/.test(normalized)) return null;
+  const trimmed = value.trim();
+  if (!/^(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:[.,]\d{1,2})?$/.test(trimmed)) return null;
+  const normalized = trimmed.replace(/[ \u00a0\u202f]/g, "");
   const [whole, fraction = ""] = normalized.split(/[.,]/);
   const minor = BigInt(whole) * 100n + BigInt(fraction.padEnd(2, "0"));
   return minor > 0n && minor <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(minor) : null;
@@ -167,9 +168,10 @@ function parseAmount(value) {
 
 // Возвращает подсказку для неверной суммы.
 function amountError(value) {
-  const normalized = value.trim().replace(/[\s\u00a0\u202f]/g, "");
-  if (!normalized) return "Введите сумму";
-  if (!/^-?\d+(?:[.,]\d+)?$/.test(normalized)) return "Введите число, например 5 000 или 1 250,50";
+  const trimmed = value.trim();
+  if (trimmed === "") return "Введите сумму";
+  if (!/^-?(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:[.,]\d+)?$/.test(trimmed)) return "Введите число, например 5 000 или 1 250,50";
+  const normalized = trimmed.replace(/[ \u00a0\u202f]/g, "");
   if (normalized.startsWith("-") || !/[1-9]/.test(normalized)) return "Сумма должна быть больше нуля";
   const [, fraction = ""] = normalized.split(/[.,]/);
   if (fraction.length > 2) return "Не больше двух знаков после запятой или точки";
