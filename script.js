@@ -990,3 +990,10 @@ if (typeof ResizeObserver !== "undefined") {
     render();
   }).observe(document.querySelector("#daily-chart"));
 }
+
+// Показывает подтверждение обратной связи и очищает поля формы.
+document.querySelector("#feedback-form").addEventListener("submit", event => {
+  event.preventDefault();
+  document.querySelector("#feedback-status").textContent = "Спасибо, сообщение получено";
+  event.currentTarget.reset();
+});

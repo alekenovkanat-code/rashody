@@ -138,5 +138,16 @@ html[data-theme="light"] {
     <figcaption class="mt-2 text-on-surface-variant text-body-small leading-[1.5]">Новый дизайн Bankpick в светлой теме: сводка месяца, бюджет и аналитика расходов. Тему можно переключить кнопками солнца и луны.</figcaption>
   </figure>
 </section>
+<section aria-labelledby="feedback-title" class="mt-6 p-4 sm:p-6 rounded-lg bg-surface-container shadow-level-1">
+  <h2 id="feedback-title" class="m-0 mb-6 text-title font-bold">Обратная связь</h2>
+  <form id="feedback-form" novalidate class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <label for="feedback-name" class="min-w-0 text-body text-on-surface-variant">Имя<input id="feedback-name" name="name" type="text" autocomplete="name" class="block w-full min-w-0 min-h-12 mt-2 rounded-lg border border-outline-variant bg-surface-container-high text-on-surface px-4 py-2 text-body focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2"></label>
+    <label for="feedback-contact" class="min-w-0 text-body text-on-surface-variant">E-mail<input id="feedback-contact" name="contact" type="email" autocomplete="email" class="block w-full min-w-0 min-h-12 mt-2 rounded-lg border border-outline-variant bg-surface-container-high text-on-surface px-4 py-2 text-body focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2"></label>
+    <label for="feedback-phone" class="min-w-0 text-body text-on-surface-variant">Номер<input id="feedback-phone" name="phone" type="tel" autocomplete="tel" class="block w-full min-w-0 min-h-12 mt-2 rounded-lg border border-outline-variant bg-surface-container-high text-on-surface px-4 py-2 text-body focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2"></label>
+    <label for="feedback-message" class="min-w-0 sm:col-span-2 text-body text-on-surface-variant">Сообщение<textarea id="feedback-message" name="message" rows="4" class="block w-full min-w-0 min-h-12 mt-2 rounded-lg border border-outline-variant bg-surface-container-high text-on-surface px-4 py-2 text-body focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2 resize-y"></textarea></label>
+    <button type="submit" class="min-h-12 min-w-11 px-4 py-2 rounded-sm bg-primary text-on-primary text-body font-semibold cursor-pointer hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2 sm:justify-self-start">Отправить</button>
+  </form>
+  <p id="feedback-status" role="status" class="mt-4 mb-0 text-body text-success empty:hidden"></p>
+</section>
 <footer class="flex justify-between gap-4 flex-wrap text-on-surface-variant mt-8 pt-6 border-t border-outline-variant text-caption">Учет расходов <span>Локальное хранение · Без отправки данных</span></footer>
 </main></body></html>
