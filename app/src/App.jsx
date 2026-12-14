@@ -1,9 +1,116 @@
-// Показывает страницу учёта расходов
+import BackupCard from './components/BackupCard.jsx'
+import BudgetSection from './components/BudgetSection.jsx'
+import ExpenseForm from './components/ExpenseForm.jsx'
+import ExpenseHistory from './components/ExpenseHistory.jsx'
+import ExpensesSection from './components/ExpensesSection.jsx'
+import MoreSection from './components/MoreSection.jsx'
+import OverviewSection from './components/OverviewSection.jsx'
+import PageHeader from './components/PageHeader.jsx'
+import QuickAdd from './components/QuickAdd.jsx'
+import ReportSection from './components/ReportSection.jsx'
+import Sidebar from './components/Sidebar.jsx'
+import { useNavigation } from './hooks/useNavigation.js'
+import { useRashody } from './hooks/useRashody.js'
+import { useTheme } from './hooks/useTheme.js'
+import { VIEW_TITLES } from './lib/constants.js'
+import { buildReport, summarizeMonth } from './lib/summary.js'
+
+// Переводит фокус к содержимому, не меняя открытый раздел
+function skipToContent(event) {
+  event.preventDefault()
+  document.getElementById('app-main').focus()
+}
+
+// Собирает страницу учёта расходов из разделов
 function App() {
+  const { theme, themeStatus, chooseTheme } = useTheme()
+  const navigation = useNavigation()
+  const rashody = useRashody(navigation)
+  const { view } = navigation
+  const { data, month } = rashody
+  const summary = summarizeMonth(data.expenses, data.budgets, month)
+
+  // Скрытые разделы остаются на странице, чтобы введённое не терялось
   return (
-    <main className="p-4">
-      <h1 className="text-headline font-bold">Учет расходов</h1>
-    </main>
+    <>
+      <a
+        id="skip-link"
+        href="#app-main"
+        onClick={skipToContent}
+        className="fixed -top-20 left-4 p-4 z-50 bg-primary text-on-primary! focus:top-4 focus-visible:outline-secondary! no-underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2"
+      >
+        К содержимому
+      </a>
+      <Sidebar view={view} />
+      <main
+        id="app-main"
+        tabIndex={-1}
+        className="focus:outline-none min-w-0 ml-0 px-4 py-4 sm:px-6 lg:ml-56 lg:p-6 pb-[calc(152px+env(safe-area-inset-bottom))]! md:pb-20!"
+      >
+        <PageHeader
+          title={VIEW_TITLES[view]}
+          month={month}
+          onMonthChange={rashody.changeMonth}
+          onMonthMove={rashody.moveMonth}
+          theme={theme}
+          themeStatus={themeStatus}
+          onThemeChoose={chooseTheme}
+        />
+        <OverviewSection hidden={view !== 'overview'} summary={summary} budgetReadable={data.budgetReadable} />
+        <ExpensesSection hidden={view !== 'expenses'} total={summary.total} count={summary.monthExpenses.length}>
+          <ExpenseForm
+            draft={rashody.draft}
+            errors={rashody.errors}
+            isEditing={rashody.editing !== null}
+            status={rashody.status}
+            onChange={rashody.changeDraft}
+            onAmountError={rashody.showAmountError}
+            onSubmit={rashody.submitExpense}
+            onCancel={rashody.cancelEdit}
+          />
+          <ExpenseHistory
+            monthExpenses={summary.monthExpenses}
+            today={rashody.today}
+            filters={rashody.filters}
+            onFiltersChange={rashody.setFilters}
+            disabled={!data.storageReadable}
+            showUndo={rashody.deleted !== null}
+            onUndo={rashody.undoDelete}
+            onRepeat={rashody.repeatExpense}
+            onEdit={rashody.startEdit}
+            onDelete={rashody.deleteExpense}
+          />
+        </ExpensesSection>
+        <BudgetSection
+          hidden={view !== 'budget'}
+          month={month}
+          summary={summary}
+          budgetReadable={data.budgetReadable}
+          limitsVersion={rashody.limitsVersion}
+          status={rashody.budgetStatus}
+          onLimitSave={rashody.saveLimit}
+          onCopy={rashody.copyBudget}
+        />
+        <ReportSection hidden={view !== 'report'} month={month} report={buildReport(data.expenses, summary, month)} />
+        <MoreSection hidden={view !== 'more'}>
+          <BackupCard
+            data={data}
+            metaError={rashody.backupMetaError}
+            status={rashody.backupStatus}
+            pendingImport={rashody.pendingImport}
+            onExport={rashody.exportBackup}
+            onFileChoose={rashody.chooseBackupFile}
+            onImportConfirm={rashody.confirmImport}
+            onImportCancel={rashody.cancelImport}
+          />
+        </MoreSection>
+        <QuickAdd onClick={navigation.handleQuickAdd} />
+        <footer className="flex justify-between gap-4 flex-wrap text-on-surface-variant mt-4 pt-4 border-t border-outline-variant text-caption">
+          Учет расходов{' '}
+          <span>Локальное хранение · Без отправки данных</span>
+        </footer>
+      </main>
+    </>
   )
 }
 

@@ -1,0 +1,70 @@
+import { useEffect, useState } from 'react'
+
+const FORM_HASH = '#add-expense'
+
+// Какой раздел открывает каждая ссылка; остальные ссылки ведут в «Траты»
+const VIEW_BY_HASH = {
+  '#overview': 'overview',
+  '#budget-section': 'budget',
+  '#report-section': 'report',
+  '#more-section': 'more',
+  '#backup-section': 'more',
+  '#feedback-section': 'more',
+}
+
+// Прокручивает страницу к элементу без анимации
+function scrollToElement(id) {
+  document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' })
+}
+
+// Переключает разделы по ссылке в адресе и управляет фокусом
+export function useNavigation() {
+  const [navigation, setNavigation] = useState({ hash: window.location.hash, changed: false })
+  const [focusRequest, setFocusRequest] = useState(null)
+
+  useEffect(() => {
+    // Обрабатывает меню, прямые ссылки и кнопки браузера назад и вперёд
+    function handleHashChange() {
+      setNavigation({ hash: window.location.hash, changed: true })
+    }
+    window.addEventListener('hashchange', handleHashChange)
+    return () => window.removeEventListener('hashchange', handleHashChange)
+  }, [])
+
+  // Прокрутка и фокус — после того, как нужный раздел появился на экране
+  useEffect(() => {
+    if (!navigation.changed) {
+      if (navigation.hash) scrollToElement(navigation.hash.slice(1))
+      return
+    }
+    scrollToElement('app-main')
+    if (navigation.hash === FORM_HASH) document.getElementById('amount').focus()
+  }, [navigation])
+
+  useEffect(() => {
+    if (!focusRequest) return
+    if (focusRequest.scrollTo) scrollToElement(focusRequest.scrollTo)
+    document.getElementById(focusRequest.id)?.focus()
+  }, [focusRequest])
+
+  // Ставит курсор в поле после обновления страницы
+  function focusField(id) {
+    setFocusRequest({ id })
+  }
+
+  // Открывает форму траты и ставит курсор в сумму
+  function openExpenseForm() {
+    if (window.location.hash !== FORM_HASH) window.location.hash = FORM_HASH
+    else setFocusRequest({ id: 'amount', scrollTo: 'add-expense' })
+  }
+
+  // Возвращает курсор в сумму, если адрес формы уже открыт
+  function handleQuickAdd(event) {
+    if (window.location.hash === FORM_HASH) {
+      event.preventDefault()
+      openExpenseForm()
+    }
+  }
+
+  return { view: VIEW_BY_HASH[navigation.hash] || 'expenses', focusField, openExpenseForm, handleQuickAdd }
+}

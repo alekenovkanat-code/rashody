@@ -1,0 +1,48 @@
+const monthFormat = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' })
+
+// Возвращает местную дату в виде год-месяц-день
+export function localDate(date) {
+  return `${String(date.getFullYear()).padStart(4, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+// Возвращает текущий месяц в виде год-месяц
+export function currentMonth() {
+  return localDate(new Date()).slice(0, 7)
+}
+
+// Проверяет правильность даты
+export function validDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) return false
+  const date = new Date(`${value}T12:00:00`)
+  return !Number.isNaN(date.getTime()) && localDate(date) === value
+}
+
+// Проверяет правильность месяца
+export function validMonth(month) {
+  return month.length === 7 && validDate(`${month}-01`)
+}
+
+// Возвращает месяц со сдвигом или null за пределами календаря
+export function shiftMonth(month, direction) {
+  const [year, number] = month.split('-').map(Number)
+  const index = (year - 1) * 12 + number - 1 + direction
+  if (index < 0 || index >= 9999 * 12) return null
+  return `${String(Math.floor(index / 12) + 1).padStart(4, '0')}-${String((index % 12) + 1).padStart(2, '0')}`
+}
+
+// Возвращает название месяца с годом
+export function formatMonth(month) {
+  return monthFormat.format(new Date(`${month}-01T12:00:00`))
+}
+
+// Переводит дату из вида 2026-12-14 в вид 14.12.2026
+export function formatDate(date) {
+  return date.split('-').reverse().join('.')
+}
+
+// Возвращает число дней в месяце
+export function daysInMonth(month) {
+  const date = new Date(`${month}-01T12:00:00`)
+  date.setMonth(date.getMonth() + 1, 0)
+  return date.getDate()
+}

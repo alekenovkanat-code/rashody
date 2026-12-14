@@ -1,10 +1,21 @@
 <!doctype html>
-<html lang="ru" data-theme="dark" class="bg-surface text-on-surface font-sans [color-scheme:dark] data-[theme=light]:[color-scheme:light] [font-synthesis:none]">
+<html lang="ru" data-theme="dark" class="scroll-smooth scroll-pt-6 motion-reduce:scroll-auto bg-surface text-on-surface font-sans [color-scheme:dark] data-[theme=light]:[color-scheme:light] [font-synthesis:none]">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Учет расходов</title>
+    <meta name="color-scheme" content="dark" />
+    <title>Учет расходов — дашборд</title>
+    <script>
+      // Включает сохранённую тему до первого показа страницы
+      try {
+        const savedTheme = localStorage.getItem("rashody.theme.v1");
+        document.documentElement.dataset.theme = savedTheme === "light" ? "light" : "dark";
+      } catch {
+        document.documentElement.dataset.themeStorageError = "true";
+      }
+      document.querySelector('meta[name="color-scheme"]').content = document.documentElement.dataset.theme;
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <style type="text/tailwindcss">
 @theme static {
@@ -78,6 +89,9 @@ html[data-theme="light"] {
   --shadow-level-2: 0 4px 16px #18254814;
   --shadow-level-3: 0 8px 24px #18254829;
 }
+/* Те же общие правила, что в styles.css старой страницы */
+[hidden] { display: none !important; }
+p { line-height: 1.5; }
 </style>
   </head>
   <body class="my-0 mx-auto w-full max-w-[1280px] text-body [overflow-wrap:anywhere]">

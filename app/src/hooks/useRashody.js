@@ -1,0 +1,353 @@
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { CATEGORIES, categoryName } from '../lib/constants.js'
+import { BACKUP_META_KEY, STORAGE_KEYS, createDataStore, parseBackup } from '../lib/dataStore.js'
+import { currentMonth, localDate, shiftMonth, validDate, validMonth } from '../lib/dates.js'
+import { amountError, formatForInput, newExpenseAmountError, newExpenseCommentError, parseAmount } from '../lib/money.js'
+
+const store = createDataStore()
+const NO_ERRORS = { amount: '', date: '', comment: '' }
+const NO_FILTERS = { search: '', category: '' }
+
+// Возвращает начальный текст под формой
+function initialStatus() {
+  return store.getState().storageReadable
+    ? ''
+    : 'Не удалось прочитать сохраненные траты. Проверьте доступ к хранилищу браузера; данные не перезаписаны.'
+}
+
+// Возвращает начальный текст под лимитами
+function initialBudgetStatus() {
+  return store.getState().budgetReadable
+    ? ''
+    : 'Не удалось прочитать лимиты. Данные не перезаписаны; сохранение лимитов недоступно. Траты можно добавлять.'
+}
+
+// Скачивает текст как файл JSON
+function downloadJson(text, fileName) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  document.body.append(link)
+  link.click()
+  link.remove()
+  // Освобождает временный адрес скачанной копии
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+// Хранит данные страницы и все действия с тратами, лимитами и копией
+export function useRashody({ focusField, openExpenseForm }) {
+  const data = useSyncExternalStore(store.subscribe, store.getState)
+  const [chosenMonth, setChosenMonth] = useState(null)
+  const [draft, setDraft] = useState(() => ({ amount: '', category: CATEGORIES[0], date: localDate(new Date()), comment: '' }))
+  const [errors, setErrors] = useState(NO_ERRORS)
+  const [editing, setEditing] = useState(null)
+  const [status, setStatus] = useState(initialStatus)
+  const [filters, setFilters] = useState(NO_FILTERS)
+  const [deleted, setDeleted] = useState(null)
+  const [budgetStatus, setBudgetStatus] = useState(initialBudgetStatus)
+  // Новый номер пересоздаёт поля лимитов с сохранёнными суммами
+  const [limitsVersion, setLimitsVersion] = useState(0)
+  const [backupStatus, setBackupStatus] = useState('')
+  const [backupMetaError, setBackupMetaError] = useState('')
+  const [pendingImport, setPendingImport] = useState(null)
+  const importRequest = useRef(0)
+  const [today, setToday] = useState(() => localDate(new Date()))
+  const month = chosenMonth || today.slice(0, 7)
+
+  // Сбрасывает изменение траты и очищает сумму и комментарий
+  function resetForm(changes = {}) {
+    setEditing(null)
+    setErrors(NO_ERRORS)
+    setDraft((current) => ({ ...current, amount: '', comment: '', ...changes }))
+  }
+
+  // Отменяет загрузку резервной копии
+  function cancelImport() {
+    importRequest.current += 1
+    setPendingImport(null)
+  }
+
+  // Пересоздаёт поля лимитов
+  function resetLimits() {
+    setLimitsVersion((version) => version + 1)
+  }
+
+  // Подхватывает изменения, сделанные в другой вкладке
+  function syncStorage() {
+    const result = store.sync()
+    if (result === 'same') return
+    resetLimits()
+    if (result === 'broken') {
+      setStatus('Хранилище изменилось, но прочитать его не удалось. Сохранение отключено; восстановите корректную копию.')
+      return
+    }
+    resetForm()
+    setDeleted(null)
+    cancelImport()
+    setBudgetStatus('')
+    setStatus('Данные обновлены из другой вкладки. Незавершенное изменение отменено; проверьте записи перед повторным сохранением.')
+  }
+
+  // Сохраняет траты и лимиты; возвращает false, если не получилось
+  function persist(expenses, budgets) {
+    if (store.isOutdated()) {
+      syncStorage()
+      return false
+    }
+    try {
+      store.save(expenses, budgets)
+      return true
+    } catch {
+      return false
+    }
+  }
+
+  // Сохраняет новый список трат
+  function saveExpenses(expenses) {
+    if (!data.storageReadable) return false
+    if (persist(expenses, data.budgets)) return true
+    setStatus('Трата не сохранена. Проверьте сообщения о хранилище и изменения в другой вкладке, затем повторите.')
+    return false
+  }
+
+  useEffect(() => {
+    // Обновляет дату, когда наступил новый день
+    function refreshToday() {
+      setToday(localDate(new Date()))
+    }
+    // Обновляет данные при возвращении на страницу
+    function handleReturn() {
+      if (document.hidden) return
+      syncStorage()
+      refreshToday()
+    }
+    // Обновляет данные при изменении в другой вкладке
+    function handleStorage(event) {
+      if (event.key !== null && !STORAGE_KEYS.includes(event.key)) return
+      if (event.key === BACKUP_META_KEY || event.key === null) setBackupMetaError('')
+      syncStorage()
+    }
+    const timer = setInterval(refreshToday, 60000)
+    window.addEventListener('focus', handleReturn)
+    document.addEventListener('visibilitychange', handleReturn)
+    window.addEventListener('storage', handleStorage)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', handleReturn)
+      document.removeEventListener('visibilitychange', handleReturn)
+      window.removeEventListener('storage', handleStorage)
+    }
+    // syncStorage меняет только состояние и хранилище, поэтому подписка нужна один раз
+    // oxlint-disable-next-line react/exhaustive-deps
+  }, [])
+
+  // Показывает указанный месяц
+  function changeMonth(nextMonth) {
+    if (!validMonth(nextMonth)) {
+      setStatus('Выберите корректный месяц.')
+      return
+    }
+    const now = localDate(new Date())
+    const isCurrent = nextMonth === now.slice(0, 7)
+    setToday(now)
+    setChosenMonth(isCurrent ? null : nextMonth)
+    resetForm({ date: isCurrent ? now : `${nextMonth}-01` })
+    setStatus('Показан выбранный месяц.')
+  }
+
+  // Показывает соседний месяц
+  function moveMonth(direction) {
+    const nextMonth = shiftMonth(month, direction)
+    if (nextMonth) changeMonth(nextMonth)
+  }
+
+  // Меняет поле формы и убирает ошибку, если новая трата исправлена
+  function changeDraft(field, value) {
+    setDraft((current) => ({ ...current, [field]: value }))
+    if (editing) return
+    if (field === 'amount' && newExpenseAmountError(value) === '') setErrors((current) => ({ ...current, amount: '' }))
+    if (field === 'comment' && newExpenseCommentError(value) === '') setErrors((current) => ({ ...current, comment: '' }))
+  }
+
+  // Показывает ошибку под суммой
+  function showAmountError(message) {
+    setErrors((current) => ({ ...current, amount: message }))
+  }
+
+  // Проверяет форму и сохраняет новую или изменённую трату
+  function submitExpense() {
+    const nextErrors = {
+      amount: editing ? amountError(draft.amount) : newExpenseAmountError(draft.amount),
+      date: validDate(draft.date) ? '' : 'Укажите корректную дату.',
+      comment: editing ? '' : newExpenseCommentError(draft.comment),
+    }
+    setErrors(nextErrors)
+    const wrongField = ['amount', 'date', 'comment'].find((field) => nextErrors[field] !== '')
+    if (wrongField) {
+      focusField(wrongField)
+      return
+    }
+    if (!data.storageReadable) {
+      setStatus('Сохранение недоступно: сначала восстановите доступ к сохраненным данным браузера.')
+      return
+    }
+    const updated = { minor: parseAmount(draft.amount), category: draft.category, date: draft.date, comment: draft.comment.trim() }
+    const next = editing ? data.expenses.map((item) => (item === editing ? updated : item)) : [updated, ...data.expenses]
+    if (!saveExpenses(next)) return
+    setDeleted(null)
+    resetForm()
+    setStatus((editing ? 'Трата изменена.' : 'Трата добавлена.') + (updated.date.slice(0, 7) === month ? '' : ' Она относится к другому месяцу.'))
+    focusField('amount')
+  }
+
+  // Отменяет изменение траты
+  function cancelEdit() {
+    resetForm()
+    focusField('amount')
+  }
+
+  // Заполняет форму для изменения траты
+  function startEdit(expense) {
+    setEditing(expense)
+    setErrors(NO_ERRORS)
+    setDraft({ amount: formatForInput(expense.minor), category: expense.category, date: expense.date, comment: expense.comment })
+    setStatus('')
+    openExpenseForm()
+  }
+
+  // Заполняет форму копией траты с сегодняшней датой
+  function repeatExpense(expense) {
+    if (!data.storageReadable) return
+    const now = localDate(new Date())
+    setToday(now)
+    setChosenMonth(null)
+    setFilters(NO_FILTERS)
+    resetForm({ amount: formatForInput(expense.minor), category: expense.category, date: now, comment: expense.comment })
+    setStatus('Форма заполнена для новой траты. Проверьте данные и нажмите „Добавить“')
+    openExpenseForm()
+  }
+
+  // Удаляет трату и запоминает её для отмены
+  function deleteExpense(expense) {
+    const index = data.expenses.indexOf(expense)
+    if (index < 0 || !saveExpenses(data.expenses.filter((item) => item !== expense))) return
+    setDeleted({ expense, index })
+    if (editing === expense) resetForm()
+    focusField('undo-delete')
+  }
+
+  // Возвращает последнюю удалённую трату
+  function undoDelete() {
+    if (!deleted) return
+    const next = [...data.expenses]
+    next.splice(deleted.index, 0, deleted.expense)
+    if (!saveExpenses(next)) return
+    setDeleted(null)
+    setStatus('Трата восстановлена.')
+    focusField('amount')
+  }
+
+  // Сохраняет лимит категории; minor равен null — убирает его
+  function saveLimit(category, minor) {
+    if (!chosenMonth && currentMonth() !== month) {
+      setToday(localDate(new Date()))
+      setBudgetStatus('Начался новый месяц. Задайте лимит заново.')
+      return false
+    }
+    if (!data.budgetReadable) return false
+    const limits = { ...data.budgets[month] }
+    if (minor === null) delete limits[category]
+    else limits[category] = minor
+    if (!persist(data.expenses, { ...data.budgets, [month]: limits })) {
+      setBudgetStatus('Лимит не сохранен. Проверьте доступ к хранилищу и изменения в другой вкладке, затем повторите.')
+      return false
+    }
+    setBudgetStatus(`Лимит «${categoryName(category)}» ${minor === null ? 'убран' : 'сохранен'}.`)
+    return true
+  }
+
+  // Переносит недостающие лимиты из прошлого месяца
+  function copyBudget() {
+    if (!data.budgetReadable) {
+      setBudgetStatus('Сначала восстановите доступ к данным бюджета.')
+      return
+    }
+    const source = data.budgets[shiftMonth(month, -1)] || {}
+    const limits = { ...data.budgets[month] }
+    const missing = CATEGORIES.filter((category) => limits[category] === undefined && source[category] !== undefined)
+    if (missing.length === 0) {
+      setBudgetStatus('Нет лимитов для переноса. Заданные лимиты не меняются.')
+      return
+    }
+    for (const category of missing) limits[category] = source[category]
+    if (!persist(data.expenses, { ...data.budgets, [month]: limits })) {
+      setBudgetStatus('Не удалось сохранить перенос. Лимиты не изменены.')
+      return
+    }
+    resetLimits()
+    setBudgetStatus(`Лимитов перенесено: ${missing.length}. Уже заданные суммы сохранены.`)
+  }
+
+  // Готовит и скачивает резервную копию
+  function exportBackup() {
+    syncStorage()
+    const { expenses, budgets, storageReadable, budgetReadable } = store.getState()
+    if (!storageReadable || !budgetReadable) {
+      setBackupStatus('Не удалось прочитать все данные. Неполная копия не создана.')
+      return
+    }
+    downloadJson(JSON.stringify({ version: 1, expenses, budgets }, null, 2), `rashody-${localDate(new Date())}.json`)
+    setBackupStatus('Копия подготовлена. Проверьте папку загрузок.')
+    try {
+      store.markBackup()
+      setBackupMetaError('')
+    } catch {
+      setBackupMetaError('Не удалось сохранить отметку копии. Состояние копии неизвестно; проверьте папку загрузок.')
+    }
+  }
+
+  // Читает выбранный файл и показывает, что в нём
+  async function chooseBackupFile(file) {
+    cancelImport()
+    const request = importRequest.current
+    setBackupStatus('')
+    if (!file) return
+    if (file.size > 10 * 1024 * 1024) {
+      setBackupStatus('Выберите копию размером до 10 МБ.')
+      return
+    }
+    try {
+      const backup = parseBackup(await file.text())
+      if (request === importRequest.current) setPendingImport(backup)
+    } catch {
+      if (request === importRequest.current) setBackupStatus('Не удалось прочитать копию. Нужен JSON этой страницы с корректными суммами, датами и бюджетами.')
+    }
+  }
+
+  // Заменяет все данные данными из копии
+  function confirmImport() {
+    if (!pendingImport) return
+    try {
+      store.replaceAll(pendingImport.expenses, pendingImport.budgets)
+    } catch {
+      setBackupStatus('Не удалось восстановить копию. Текущие данные не изменены.')
+      return
+    }
+    resetForm()
+    setDeleted(null)
+    cancelImport()
+    resetLimits()
+    setStatus('')
+    setBudgetStatus('')
+    setBackupStatus('Расходы и бюджеты восстановлены.')
+  }
+
+  return {
+    data, month, today, changeMonth, moveMonth,
+    draft, errors, editing, status, changeDraft, showAmountError, submitExpense, cancelEdit,
+    filters, setFilters, deleted, startEdit, repeatExpense, deleteExpense, undoDelete,
+    budgetStatus, limitsVersion, saveLimit, copyBudget,
+    backupStatus, backupMetaError, pendingImport, exportBackup, chooseBackupFile, confirmImport, cancelImport,
+  }
+}
