@@ -96,18 +96,54 @@ for (const button of themeButtons) {
   });
 }
 
-// Отмечает текущий раздел навигации.
+// Показывает выбранный раздел, сохраняя формы и введённые значения.
 function updateNavigation() {
-  const hash = window.location.hash || "#overview";
-  const target = ["#add-expense", "#history-section"].includes(hash) ? "#history-section"
-    : ["#budget-section"].includes(hash) ? "#budget-section"
-    : ["#report-section", "#backup-section"].includes(hash) ? "#report-section" : "#overview";
+  const target = document.getElementById(window.location.hash.slice(1));
+  const activeView = target?.closest("[data-view]") || document.getElementById("expenses-view");
+  const titles = { overview: "Обзор", expenses: "Траты", budget: "Бюджет", report: "Отчёт", more: "Ещё" };
+  for (const view of document.querySelectorAll("[data-view]")) {
+    view.hidden = view !== activeView;
+  }
+  document.getElementById("page-title").textContent = titles[activeView.dataset.view];
   for (const link of document.querySelectorAll(".section-nav a")) {
-    if (link.getAttribute("href") === target) link.setAttribute("aria-current", "location");
+    if (link.dataset.viewTarget === activeView.dataset.view) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
   }
 }
-window.addEventListener("hashchange", updateNavigation);
+
+// Обрабатывает переходы меню, прямые ссылки и кнопки назад и вперёд.
+function handleSectionNavigation() {
+  updateNavigation();
+  document.getElementById("app-main").scrollIntoView({ block: "start", behavior: "instant" });
+  if (window.location.hash === "#overview") render();
+  if (window.location.hash === "#add-expense") document.getElementById("amount").focus();
+}
+
+// Открывает существующую форму изменения или повтора траты.
+function openExpenseForm() {
+  if (window.location.hash !== "#add-expense") window.location.hash = "#add-expense";
+  updateNavigation();
+  document.getElementById("add-expense").scrollIntoView({ block: "start", behavior: "instant" });
+}
+
+// Переводит фокус к содержимому, оставляя открытым текущий раздел.
+function skipToContent(event) {
+  event.preventDefault();
+  document.getElementById("app-main").focus();
+}
+
+// Возвращает курсор в сумму, если адрес формы уже открыт и hashchange не сработает.
+function handleQuickAdd(event) {
+  if (window.location.hash === "#add-expense") {
+    event.preventDefault();
+    openExpenseForm();
+    document.getElementById("amount").focus();
+  }
+}
+
+document.getElementById("skip-link").addEventListener("click", skipToContent);
+document.getElementById("quick-add").addEventListener("click", handleQuickAdd);
+window.addEventListener("hashchange", handleSectionNavigation);
 updateNavigation();
 
 const STORAGE_KEY = "rashody.expenses.v1";
@@ -302,7 +338,7 @@ function render() {
   categoryTotals.replaceChildren();
   for (const [category, amount] of totals) {
     const row = document.createElement("div");
-    row.className = "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-4 gap-y-2 py-4 border-b border-outline-variant last:border-0";
+    row.className = "grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-4 gap-y-2 py-2 border-b border-outline-variant last:border-0";
     const label = document.createElement("dt");
     label.className = "min-w-0 text-body font-medium text-on-surface [overflow-wrap:anywhere]";
     label.textContent = category === "Жилье" ? "Дом" : category;
@@ -338,7 +374,7 @@ function render() {
   document.querySelector("#report-empty").hidden = topCategories.length > 0;
   for (const [category, amount] of topCategories) {
     const item = document.createElement("li");
-    item.className = "py-4 border-b border-outline-variant last:border-0 text-body font-medium [overflow-wrap:anywhere]";
+    item.className = "py-2 border-b border-outline-variant last:border-0 text-body font-medium [overflow-wrap:anywhere]";
     item.textContent = `${category === "Жилье" ? "Дом" : category} — ${formatTotal(amount)}`;
     reportCategories.append(item);
   }
@@ -371,7 +407,7 @@ function render() {
   for (const expense of visibleExpenses) {
     if (lastDay !== expense.date) {
       const day = document.createElement("li");
-      day.className = "day-heading border-0 pt-6 pb-2";
+      day.className = "day-heading border-0 pt-4 pb-2";
       const title = document.createElement("h3");
       title.className = "text-on-surface-variant text-label font-medium m-0";
       const yesterday = new Date(now); yesterday.setDate(now.getDate() - 1);
@@ -380,36 +416,36 @@ function render() {
       day.append(title); list.append(day); lastDay = expense.date;
     }
     const item = document.createElement("li");
-    item.className = "expense-item grid grid-cols-[44px_minmax(0,1fr)] gap-x-4 gap-y-4 py-4 border-b border-outline-variant last:border-0";
+    item.className = "expense-item grid grid-cols-[44px_minmax(0,1fr)] min-[1280px]:grid-cols-[44px_minmax(0,1fr)_auto] items-start gap-2 py-2 border-b border-outline-variant last:border-0";
     const content = document.createElement("div");
     content.className = "min-w-0";
     const heading = document.createElement("div");
-    heading.className = "expense-heading flex flex-wrap items-start justify-between gap-x-4 gap-y-2 text-body";
+    heading.className = "expense-heading flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 text-body";
     const category = document.createElement("span");
     category.className = "min-w-0 font-medium [overflow-wrap:anywhere]";
     category.textContent = expense.category === "Жилье" ? "Дом" : expense.category;
     const amount = document.createElement("strong");
-    amount.className = "min-w-0 max-w-full font-semibold text-right [overflow-wrap:anywhere] tabular-nums";
+    amount.className = "min-w-0 max-w-full text-title font-bold leading-tight text-right [overflow-wrap:anywhere] tabular-nums";
     amount.textContent = formatMoney(expense.minor);
     heading.append(category, amount);
     const date = document.createElement("time");
-    date.className = "expense-date block text-caption text-on-surface-variant mt-2";
+    date.className = "expense-date sr-only";
     date.dateTime = expense.date;
     date.textContent = expense.date.split("-").reverse().join(".");
     content.append(heading, date);
     if (expense.comment) {
       const comment = document.createElement("p");
-      comment.className = "expense-comment mt-2 mb-0 text-body text-on-surface-variant [overflow-wrap:anywhere] whitespace-pre-wrap";
+      comment.className = "expense-comment mt-2 mb-0 text-body text-on-surface [overflow-wrap:anywhere] whitespace-pre-wrap";
       comment.textContent = expense.comment;
       content.append(comment);
     }
     const actions = document.createElement("div");
-    actions.className = "expense-actions col-span-full grid grid-cols-2 sm:grid-cols-3 gap-2";
+    actions.className = "expense-actions col-span-full min-[1280px]:col-span-1 grid grid-cols-3 gap-2 min-[1280px]:self-center";
     // Задаёт действия повторения, изменения и удаления расхода.
     for (const [title, action] of [["Повторить", () => repeatExpense(expense)], ["Изменить", () => startEdit(expense)], ["Удалить", () => deleteExpense(expense)]]) {
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 secondary min-h-12 min-w-11 max-w-full font-sans leading-normal font-semibold rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed text-body last:col-span-2 sm:last:col-span-1" + (title === "Удалить" ? " bg-on-error text-error border-transparent enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-on-error enabled:active:text-error" : " bg-surface-container-high text-on-surface border-transparent enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-primary enabled:active:text-on-primary");
+      button.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 secondary min-h-11 min-w-11 max-w-full font-sans leading-normal font-semibold rounded-sm border border-solid px-2 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed text-caption" + (title === "Удалить" ? " bg-on-error text-error border-transparent enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-on-error enabled:active:text-error" : " bg-surface-container-high text-on-surface border-transparent enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-primary enabled:active:text-on-primary");
       button.textContent = title;
       button.disabled = !storageReadable;
       button.addEventListener("click", action);
@@ -475,10 +511,10 @@ function renderLimits(month, now) {
   categories.forEach((category, index) => {
     const name = category === "Жилье" ? "Дом" : category;
     const limitForm = document.createElement("form");
-    limitForm.className = "limit-form min-w-0 p-4 sm:p-6 bg-surface rounded-lg border border-outline-variant";
+    limitForm.className = "limit-form min-w-0 p-2 bg-surface rounded-lg border border-outline-variant";
     limitForm.noValidate = true;
     const heading = document.createElement("h3");
-    heading.className = "flex flex-wrap items-center justify-between gap-2 mt-0 mb-4 text-body font-semibold";
+    heading.className = "flex flex-wrap items-center justify-between gap-2 mt-0 mb-2 text-body font-semibold [&_.category-icon]:w-8 [&_.category-icon]:h-8";
     heading.textContent = name;
     heading.append(createCategoryIcon(category));
     const value = document.createElement("p");
@@ -490,7 +526,7 @@ function renderLimits(month, now) {
     const remaining = document.createElement("p");
     indicators.append(spending, remaining);
     const progress = document.createElement("progress");
-    progress.className = "block w-full h-2 accent-success border-0 rounded-full overflow-hidden mt-4 appearance-none [&::-webkit-progress-bar]:bg-surface-container-high [&::-webkit-progress-value]:bg-success [&::-moz-progress-bar]:bg-success";
+    progress.className = "block w-full h-2 accent-success border-0 rounded-full overflow-hidden mt-2 appearance-none [&::-webkit-progress-bar]:bg-surface-container-high [&::-webkit-progress-value]:bg-success [&::-moz-progress-bar]:bg-success";
     progress.max = 100;
     const usage = document.createElement("p");
     usage.className = "limit-usage text-on-surface-variant text-caption my-2";
@@ -499,7 +535,7 @@ function renderLimits(month, now) {
     const label = document.createElement("label");
     label.className = "block text-body text-on-surface-variant font-medium mb-2";
     const input = document.createElement("input");
-    input.className = "w-full min-w-0 max-w-full min-h-12 font-sans text-body font-normal leading-normal rounded-lg border border-solid border-outline-variant bg-surface-container-high text-on-surface px-4 py-2 placeholder:text-on-surface-variant placeholder:opacity-100 hover:border-secondary focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 aria-[invalid=true]:border-error! disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:cursor-not-allowed";
+    input.className = "w-full min-w-0 max-w-full min-h-11 font-sans text-body font-normal leading-normal rounded-lg border border-solid border-outline-variant bg-surface-container-high text-on-surface px-4 py-2 placeholder:text-on-surface-variant placeholder:opacity-100 hover:border-secondary focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 aria-[invalid=true]:border-error! disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:cursor-not-allowed";
     input.id = `limit-${index}`;
     input.type = "text";
     input.inputMode = "decimal";
@@ -516,11 +552,11 @@ function renderLimits(month, now) {
     actions.className = "limit-actions flex flex-wrap gap-2";
     const save = document.createElement("button");
     save.type = "submit";
-    save.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 min-h-12 min-w-11 max-w-full font-sans leading-normal font-semibold rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed bg-primary text-on-primary border-primary enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-primary enabled:active:text-on-primary flex-[1_1_100px] mt-2 text-body";
+    save.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 min-h-11 min-w-11 max-w-full font-sans leading-normal font-semibold rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed bg-primary text-on-primary border-primary enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-primary enabled:active:text-on-primary flex-[1_1_100px] mt-2 text-body";
     save.textContent = "Сохранить";
     const remove = document.createElement("button");
     remove.type = "button";
-    remove.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 limit-remove min-h-12 min-w-11 max-w-full font-sans leading-normal font-semibold rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed bg-on-error text-error border-error enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-on-error enabled:active:text-error flex-[1_1_100px] mt-2 text-body";
+    remove.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 limit-remove min-h-11 min-w-11 max-w-full font-sans leading-normal font-semibold rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed bg-on-error text-error border-error enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-on-error enabled:active:text-error flex-[1_1_100px] mt-2 text-body";
     remove.textContent = "Убрать лимит";
     // Обновляет показ лимита категории.
     function refresh() {
@@ -568,7 +604,7 @@ function renderLimits(month, now) {
     actions.append(save, remove);
     const settings = document.createElement("details");
     const toggle = document.createElement("summary");
-    toggle.className = "min-h-12 min-w-11 py-4 cursor-pointer text-body text-secondary focus-visible:outline-secondary! focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2";
+    toggle.className = "min-h-11 min-w-11 py-2 cursor-pointer text-body text-secondary focus-visible:outline-secondary! focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2";
     toggle.textContent = "Настроить лимит";
     settings.append(toggle, label, input, error, actions);
     limitForm.append(heading, value, indicators, settings);
@@ -733,6 +769,7 @@ function startEdit(expense) {
   document.querySelector("#save-expense").textContent = "Сохранить изменения";
   document.querySelector("#cancel-edit").hidden = false;
   status.textContent = "";
+  openExpenseForm();
   amountInput.focus();
 }
 // Подготавливает повтор расхода с сегодняшней датой.
@@ -749,6 +786,7 @@ function repeatExpense(expense) {
   updateCommentCounter();
   render();
   status.textContent = "Форма заполнена для новой траты. Проверьте данные и нажмите „Добавить“";
+  openExpenseForm();
   amountInput.focus();
 }
 // Скрывает возможность отмены удаления.
@@ -1039,7 +1077,7 @@ function renderDailyChart(daily, count) {
   container.replaceChildren();
   if (!count) {
     const empty = document.createElement("div");
-    empty.className = "chart-empty min-h-[224px] grid place-items-center bg-surface-container-high text-on-surface-variant text-body text-center p-6 rounded-lg";
+    empty.className = "chart-empty min-h-32 grid place-items-center bg-surface-container-high text-on-surface-variant text-body text-center p-4 rounded-lg";
     empty.textContent = "За этот месяц пока нет расходов";
     container.append(empty);
     description.textContent = "Добавьте трату, чтобы увидеть динамику.";
