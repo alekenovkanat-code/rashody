@@ -333,6 +333,7 @@ function render() {
       : `Осталось ${formatTotal(balance)}`;
   }
   document.querySelector("#total").textContent = formatTotal(total);
+  document.querySelector("#expenses-month-total").textContent = formatTotal(total);
   renderDashboard(month, total, budgetTotal, limits.length);
   const categoryTotals = document.querySelector("#category-totals");
   categoryTotals.replaceChildren();
@@ -1062,6 +1063,7 @@ function renderDashboard(month, total, budgetTotal, limitCount) {
   balanceValue.className = "kpi-value min-w-0 text-kpi leading-tight tracking-[-0.6px] font-bold my-4 [overflow-wrap:anywhere] tabular-nums" + (budgetReadable && limitCount && balance < 0n ? " is-overrun text-error" : "");
   document.querySelector("#dashboard-balance-note").textContent = !budgetReadable ? "Проверьте хранилище" : !limitCount ? "Задайте лимиты категорий" : limitCount < 4 ? "Бюджет задан частично" : "По всем категориям";
   document.querySelector("#dashboard-count").textContent = String(monthExpenses.length);
+  document.querySelector("#expenses-month-count").textContent = String(monthExpenses.length);
   document.querySelector("#dashboard-average").textContent = "Средняя трата " + (monthExpenses.length ? formatTotal((total + BigInt(Math.floor(monthExpenses.length / 2))) / BigInt(monthExpenses.length)) : "—");
   const days = new Date(month + "-01T12:00:00");
   days.setMonth(days.getMonth() + 1, 0);
