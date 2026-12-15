@@ -82,7 +82,7 @@ function BackupCard({ data, metaError, status, pendingImport, onExport, onFileCh
       <p
         id="backup-status"
         role="status"
-        className="text-body text-on-surface-variant [overflow-wrap:anywhere] empty:hidden"
+        className="mt-4 mb-0 text-body text-on-surface-variant [overflow-wrap:anywhere] empty:hidden"
       >
         {status}
       </p>

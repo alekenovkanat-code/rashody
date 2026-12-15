@@ -46,7 +46,7 @@ function ReportSection({ hidden, month, report }) {
           <p
             id="report-empty"
             hidden={report.topCategories.length > 0}
-            className="bg-surface-container-high rounded-lg p-4 text-on-surface-variant text-body"
+            className="bg-surface-container-high rounded-lg p-4 text-on-surface-variant text-body mt-4 mb-0"
           >
             Расходов нет.
           </p>

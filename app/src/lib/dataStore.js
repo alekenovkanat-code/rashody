@@ -133,7 +133,7 @@ export function createDataStore() {
   // Сверяет страницу с хранилищем: "same", "updated" или "broken"
   function sync() {
     const nextVersion = readVersion()
-    if (nextVersion === version) {
+    if (nextVersion === version && state.storageReadable && state.budgetReadable) {
       const meta = readBackupMeta()
       if (JSON.stringify(meta) !== JSON.stringify({ backupMeta: state.backupMeta, backupMetaReadable: state.backupMetaReadable })) setState(meta)
       return 'same'

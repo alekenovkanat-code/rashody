@@ -94,7 +94,7 @@ function ExpenseHistory({ monthExpenses, today, filters, onFiltersChange, disabl
       <p
         id="empty"
         hidden={visible.length > 0}
-        className="text-on-surface-variant text-body text-center rounded-lg bg-surface-container-high p-4"
+        className="text-on-surface-variant text-body text-center rounded-lg bg-surface-container-high p-4 mt-4 mb-0"
       >
         {hasFilters ? 'По этим условиям трат нет.' : 'В этом месяце пока нет трат.'}
       </p>
@@ -103,7 +103,7 @@ function ExpenseHistory({ monthExpenses, today, filters, onFiltersChange, disabl
         hidden={!showUndo}
         className="bg-surface-container-high border border-outline-variant p-4 my-4 rounded-lg text-body"
       >
-        <p>Трата удалена.</p>
+        <p className="mt-0 mb-4">Трата удалена.</p>
         <button id="undo-delete" type="button" onClick={onUndo} className={`${BUTTON_SECONDARY} w-auto m-0 text-body`}>
           Отменить удаление
         </button>
