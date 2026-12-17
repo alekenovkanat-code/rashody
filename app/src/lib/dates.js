@@ -17,6 +17,13 @@ export function validDate(value) {
   return !Number.isNaN(date.getTime()) && localDate(date) === value
 }
 
+// Возвращает ошибку даты при сохранении траты через форму
+export function expenseDateError(value) {
+  if (!validDate(value)) return 'Укажите корректную дату.'
+  if (value > localDate(new Date())) return 'Дата не должна быть в будущем'
+  return ''
+}
+
 // Проверяет правильность месяца
 export function validMonth(month) {
   return month.length === 7 && validDate(`${month}-01`)

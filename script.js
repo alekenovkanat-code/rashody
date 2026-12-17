@@ -694,6 +694,23 @@ function clearCorrectedCommentError() {
 amountInput.addEventListener("input", clearCorrectedAmountError);
 commentInput.addEventListener("input", clearCorrectedCommentError);
 
+// Возвращает ошибку даты при сохранении траты через форму.
+function expenseDateError(value) {
+  if (!validDate(value)) return "Укажите корректную дату.";
+  if (value > localDate(new Date())) return "Дата не должна быть в будущем";
+  return "";
+}
+
+// Убирает ошибку даты после исправления при добавлении и изменении.
+function clearCorrectedDateError() {
+  if (dateInput.getAttribute("aria-invalid") === "true" && expenseDateError(dateInput.value) === "") {
+    showError(dateInput, "");
+  }
+}
+
+dateInput.addEventListener("input", clearCorrectedDateError);
+dateInput.addEventListener("change", clearCorrectedDateError);
+
 // Проверяет и сохраняет расход из формы.
 form.addEventListener("submit", event => {
   event.preventDefault();
@@ -702,9 +719,10 @@ form.addEventListener("submit", event => {
     : amountError(amountInput.value);
   const minor = amountMessage === "" ? parseAmount(amountInput.value) : null;
   const commentMessage = editingExpense === null ? newExpenseCommentError(commentInput.value) : "";
-  const dateIsValid = validDate(dateInput.value);
+  const dateMessage = expenseDateError(dateInput.value);
+  const dateIsValid = dateMessage === "";
   showError(amountInput, amountMessage);
-  showError(dateInput, dateIsValid ? "" : "Укажите корректную дату.");
+  showError(dateInput, dateMessage);
   showError(commentInput, commentMessage);
   if (minor === null || !dateIsValid || commentMessage !== "") {
     if (minor === null) {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { CATEGORIES, categoryName } from '../lib/constants.js'
 import { BACKUP_META_KEY, STORAGE_KEYS, createDataStore, parseBackup } from '../lib/dataStore.js'
-import { currentMonth, localDate, shiftMonth, validDate, validMonth } from '../lib/dates.js'
+import { currentMonth, expenseDateError, localDate, shiftMonth, validMonth } from '../lib/dates.js'
 import { amountError, formatForInput, newExpenseAmountError, newExpenseCommentError, parseAmount } from '../lib/money.js'
 
 const store = createDataStore()
@@ -165,6 +165,7 @@ export function useRashody({ focusField, openExpenseForm }) {
   // Меняет поле формы и убирает ошибку, если новая трата исправлена
   function changeDraft(field, value) {
     setDraft((current) => ({ ...current, [field]: value }))
+    if (field === 'date' && expenseDateError(value) === '') setErrors((current) => ({ ...current, date: '' }))
     if (editing) return
     if (field === 'amount' && newExpenseAmountError(value) === '') setErrors((current) => ({ ...current, amount: '' }))
     if (field === 'comment' && newExpenseCommentError(value) === '') setErrors((current) => ({ ...current, comment: '' }))
@@ -179,7 +180,7 @@ export function useRashody({ focusField, openExpenseForm }) {
   function submitExpense() {
     const nextErrors = {
       amount: editing ? amountError(draft.amount) : newExpenseAmountError(draft.amount),
-      date: validDate(draft.date) ? '' : 'Укажите корректную дату.',
+      date: expenseDateError(draft.date),
       comment: editing ? '' : newExpenseCommentError(draft.comment),
     }
     setErrors(nextErrors)
