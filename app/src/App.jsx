@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import BackupCard from './components/BackupCard.jsx'
 import BudgetSection from './components/BudgetSection.jsx'
 import ExpenseForm from './components/ExpenseForm.jsx'
@@ -13,6 +14,7 @@ import { useNavigation } from './hooks/useNavigation.js'
 import { useRashody } from './hooks/useRashody.js'
 import { useTheme } from './hooks/useTheme.js'
 import { VIEW_TITLES } from './lib/constants.js'
+import { BUTTON_SECONDARY } from './lib/classes.js'
 import { buildReport, summarizeMonth } from './lib/summary.js'
 
 // Переводит фокус к содержимому, не меняя открытый раздел
@@ -23,6 +25,7 @@ function skipToContent(event) {
 
 // Собирает страницу учёта расходов из разделов
 function App() {
+  const [showExpenses, setShowExpenses] = useState(true)
   const { theme, themeStatus, chooseTheme } = useTheme()
   const navigation = useNavigation()
   const rashody = useRashody(navigation)
@@ -68,7 +71,17 @@ function App() {
             onSubmit={rashody.submitExpense}
             onCancel={rashody.cancelEdit}
           />
-          <ExpenseHistory
+          <button
+            type="button"
+            className={`${BUTTON_SECONDARY} my-4 text-body`}
+            aria-expanded={showExpenses}
+            aria-controls="expenses"
+            onClick={() => setShowExpenses((visible) => !visible)}
+          >
+            {showExpenses ? 'Скрыть траты' : 'Показать траты'}
+          </button>
+          <div className={showExpenses ? '' : '[&_[id=expenses]]:hidden'}>
+            <ExpenseHistory
             monthExpenses={summary.monthExpenses}
             today={rashody.today}
             filters={rashody.filters}
@@ -79,7 +92,8 @@ function App() {
             onRepeat={rashody.repeatExpense}
             onEdit={rashody.startEdit}
             onDelete={rashody.deleteExpense}
-          />
+            />
+          </div>
         </ExpensesSection>
         <BudgetSection
           hidden={view !== 'budget'}
