@@ -1,3 +1,4 @@
+const dayMonthFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' })
 const MONTHS_IN = [
   'январе', 'феврале', 'марте', 'апреле', 'мае', 'июне',
   'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре',
@@ -54,6 +55,11 @@ export function formatMonthIn(month) {
 // Переводит дату из вида 2026-12-14 в вид 14.12.2026
 export function formatDate(date) {
   return date.split('-').reverse().join('.')
+}
+
+// Возвращает дату словами без года: 21 ноября
+export function formatDayMonth(date) {
+  return dayMonthFormat.format(new Date(`${date}T12:00:00`))
 }
 
 // Возвращает число дней в месяце

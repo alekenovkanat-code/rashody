@@ -7,10 +7,10 @@ import RecentExpenses from './RecentExpenses.jsx'
 const PANEL_CLASS = 'min-w-0 rounded-xl bg-surface-container p-4 sm:p-6'
 
 // Показывает раздел «Обзор»
-function OverviewSection({ hidden, month, summary, budgetReadable, onCategoryOpen }) {
+function OverviewSection({ hidden, month, today, expenses, summary, budgetReadable, onCategoryOpen }) {
   return (
     <section id="overview" aria-label="Обзор месяца" hidden={hidden}>
-      <MonthIndicators month={month} summary={summary} budgetReadable={budgetReadable} />
+      <MonthIndicators month={month} today={today} expenses={expenses} summary={summary} budgetReadable={budgetReadable} />
       <CategoryBlocks categories={summary.categories} total={summary.total} onOpen={onCategoryOpen} />
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
         <RecentExpenses expenses={summary.monthExpenses} categories={summary.categories.map((item) => item.category)} />

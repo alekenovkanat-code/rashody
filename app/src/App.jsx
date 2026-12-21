@@ -78,6 +78,8 @@ function App() {
         <OverviewSection
           hidden={view !== 'overview'}
           month={month}
+          today={rashody.today}
+          expenses={data.expenses}
           summary={summary}
           budgetReadable={data.budgetReadable}
           onCategoryOpen={openCategory}

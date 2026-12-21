@@ -1,5 +1,6 @@
 import { getShare } from '../lib/blocks.js'
-import { formatMonthIn } from '../lib/dates.js'
+import { formatDayMonth, formatMonthIn } from '../lib/dates.js'
+import { compareToPrevious, getDailyAllowance } from '../lib/insights.js'
 import { formatTotal } from '../lib/money.js'
 
 // Возвращает среднюю трату с округлением до тиына
@@ -7,12 +8,22 @@ function getAverage(total, count) {
   return formatTotal((total + BigInt(Math.floor(count / 2))) / BigInt(count))
 }
 
+// Возвращает фразу о сравнении с прошлым месяцем
+function getComparisonText({ difference, date }) {
+  if (difference === 0n) return `Столько же, сколько к ${formatDayMonth(date)}`
+  const isMore = difference > 0n
+  return `На ${formatTotal(isMore ? difference : -difference)} ${isMore ? 'больше' : 'меньше'}, чем к ${formatDayMonth(date)}`
+}
+
 // Показывает сумму месяца и полосу бюджета
-function MonthIndicators({ month, summary, budgetReadable }) {
+function MonthIndicators({ month, today, expenses, summary, budgetReadable }) {
   const { total, balance, budgetTotal, limitCount } = summary
   const count = summary.monthExpenses.length
   const hasBudget = budgetReadable && limitCount > 0
   const isOverrun = balance < 0n
+  const isCurrent = month === today.slice(0, 7)
+  const comparison = isCurrent ? compareToPrevious(expenses, today) : null
+  const allowance = isCurrent && hasBudget ? getDailyAllowance(balance, today) : null
   const spentShare = Math.min(getShare(total, budgetTotal), 100)
 
   return (
@@ -26,6 +37,7 @@ function MonthIndicators({ month, summary, budgetReadable }) {
           Записей: <span id="dashboard-count">{count}</span>
           {count ? <span id="dashboard-average">{`, средняя трата ${getAverage(total, count)}`}</span> : null}
         </p>
+        {comparison ? <p id="month-comparison" className="mt-1 mb-0 text-body font-semibold [overflow-wrap:anywhere] tabular-nums">{getComparisonText(comparison)}</p> : null}
       </section>
       <section className="min-w-0 w-full sm:w-96" aria-label="Бюджет">
         {hasBudget ? (
@@ -43,6 +55,11 @@ function MonthIndicators({ month, summary, budgetReadable }) {
                 style={{ '--share': `${spentShare}%` }}
               />
             </div>
+            {allowance ? (
+              <p id="daily-allowance" className="mt-2 mb-0 text-body [overflow-wrap:anywhere]">
+                Можно тратить <strong className="text-title font-bold tabular-nums">{formatTotal(allowance.minor)}</strong> в день
+              </p>
+            ) : null}
             <p id="dashboard-limits" className="mt-2 mb-0 text-body text-on-surface-variant">{`Лимитов задано: ${limitCount} из ${summary.categories.length}`}</p>
           </>
         ) : (
