@@ -32,8 +32,8 @@ function ReportSection({ hidden, month, report }) {
           {isOpen ? 'Свернуть' : 'Развернуть'}
         </button>
       </div>
-      <div id="report-content" hidden={!isOpen} className="grid grid-cols-1 gap-4 items-start">
-        <div className="min-w-0">
+      <div id="report-content" hidden={!isOpen} className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+        <div className="min-w-0 p-4 rounded-lg bg-surface border border-outline-variant">
           <p id="report-month" className="text-body text-on-surface-variant mt-0 mb-2 capitalize">{formatMonth(month)}</p>
           <p
             id="report-total"
@@ -42,7 +42,7 @@ function ReportSection({ hidden, month, report }) {
           >
             {report.total}
           </p>
-          <h3 className="text-body font-semibold mt-2 mb-0">Самые затратные категории</h3>
+          <h3 className="text-body font-semibold mt-4 mb-0">Самые затратные категории</h3>
           <p
             id="report-empty"
             hidden={report.topCategories.length > 0}
@@ -57,7 +57,7 @@ function ReportSection({ hidden, month, report }) {
           </ol>
           <p
             id="report-comparison"
-            className="bg-surface-container-high rounded-lg p-2 text-body mt-2 mb-0 [overflow-wrap:anywhere]"
+            className="bg-surface-container-high rounded-lg p-4 text-body mt-4 mb-0 [overflow-wrap:anywhere]"
             aria-live="polite"
           >
             {report.comparison}
@@ -72,7 +72,7 @@ function ReportSection({ hidden, month, report }) {
             value={report.text}
             className={`${FIELD} px-4 py-2 resize-none field-sizing-content`}
           />
-          <button id="copy-report" type="button" onClick={copyReport} className={`${BUTTON_PRIMARY} block w-full sm:w-auto mt-2 text-body`}>
+          <button id="copy-report" type="button" onClick={copyReport} className={`${BUTTON_PRIMARY} block w-full sm:w-auto mt-4 text-body`}>
             Скопировать отчёт
           </button>
           <p id="report-copy-status" role="status" className="mt-2 mb-0 text-body empty:hidden">{copyStatus}</p>

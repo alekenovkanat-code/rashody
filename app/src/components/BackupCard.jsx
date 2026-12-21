@@ -46,7 +46,7 @@ function BackupCard({ data, metaError, status, pendingImport, onExport, onFileCh
       >
         {reminder}
       </p>
-      <div className="grid grid-cols-1 items-end gap-4">
+      <div className="grid grid-cols-1 items-end gap-4 mt-4 pt-4 border-t border-outline-variant">
         <button id="export-data" type="button" onClick={onExport} className={`${BUTTON_SECONDARY} w-full sm:w-auto m-0 text-body`}>
           Скачать копию
         </button>

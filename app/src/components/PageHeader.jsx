@@ -11,7 +11,7 @@ function PageHeader({ title, month, onMonthChange, onMonthMove, theme, themeStat
           <h1 id="page-title" className="m-0 text-headline font-bold">{title}</h1>
           <p id="month-label" className="text-on-surface-variant text-body mt-2 mb-0 capitalize">{formatMonth(month)}</p>
         </div>
-        <div className="flex flex-wrap items-end gap-4 min-w-0">
+        <div className="flex flex-wrap items-end gap-4 min-w-0 p-4 rounded-lg border border-outline-variant bg-surface-container">
           <nav
             className="min-w-0 grid grid-cols-1 sm:grid-cols-[minmax(0,180px)_auto_auto] gap-2 items-end"
             aria-label="Период"

@@ -36,7 +36,7 @@ function LimitForm({ id, category, spent, limit, disabled, onSave }) {
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="min-w-0 p-2 bg-surface rounded-lg border border-outline-variant">
+    <form noValidate onSubmit={handleSubmit} className="min-w-0 p-4 bg-surface rounded-lg border border-outline-variant">
       <h3 className="flex flex-wrap items-center justify-between gap-2 mt-0 mb-2 text-body font-semibold [&_.category-icon]:w-8 [&_.category-icon]:h-8">
         {name}
         <CategoryIcon category={category} />
