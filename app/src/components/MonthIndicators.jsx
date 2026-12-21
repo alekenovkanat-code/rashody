@@ -37,7 +37,7 @@ function MonthIndicators({ summary, budgetReadable }) {
       aria-label="Показатели месяца"
     >
       <section
-        className="relative isolate min-w-0 col-span-full lg:col-span-1 overflow-hidden rounded-lg bg-primary text-on-primary p-4 shadow-level-2"
+        className="relative isolate min-w-0 col-span-full lg:col-span-1 overflow-hidden rounded-lg bg-month-gradient text-on-primary p-4 shadow-level-2"
         aria-labelledby="month-title"
       >
         <span
