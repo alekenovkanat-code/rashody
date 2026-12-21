@@ -61,10 +61,10 @@ function QuickEntry({ hidden, expenses, categories, added, onAdd, onUndo, onDeta
   }
 
   return (
-    <section hidden={hidden} aria-labelledby="quick-entry-label" className="min-w-0 mb-6 p-4 sm:p-6 rounded-xl bg-surface-container">
+    <section hidden={hidden} aria-labelledby="quick-entry-label" className="min-w-0 mb-4 sm:mb-6 p-4 sm:p-6 rounded-xl bg-surface-container">
       <form id="quick-entry-form" noValidate onSubmit={handleSubmit}>
-        <label id="quick-entry-label" htmlFor="quick-entry" className="block mb-4 text-title font-semibold">На что потратили?</label>
-        <div className="flex flex-col sm:flex-row gap-2">
+        <label id="quick-entry-label" htmlFor="quick-entry" className="block mb-2 sm:mb-4 text-title font-semibold">На что потратили?</label>
+        <div className="grid grid-cols-2 sm:flex gap-2">
           <input
             ref={input}
             id="quick-entry"
@@ -76,7 +76,7 @@ function QuickEntry({ hidden, expenses, categories, added, onAdd, onUndo, onDeta
             onChange={handleChange}
             aria-invalid={error !== ''}
             aria-describedby="quick-entry-error quick-entry-preview"
-            className={`${FIELD} sm:flex-1 min-h-12 px-4 py-2 text-title!`}
+            className={`${FIELD} col-span-2 sm:flex-1 min-h-12 px-4 py-2 text-title!`}
           />
           <button id="quick-entry-save" type="submit" className={`${BUTTON_PRIMARY} min-h-12 px-6! text-body`}>Записать</button>
           <button id="quick-entry-details" type="button" aria-controls="add-expense" onClick={handleDetails} className={`${BUTTON_SECONDARY} min-h-12 px-6! text-body`}>Подробнее</button>

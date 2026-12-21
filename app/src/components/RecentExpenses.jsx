@@ -21,8 +21,11 @@ function RecentExpenses({ expenses, categories }) {
           <li key={index} className="flex items-center gap-4 py-4 border-b border-outline-variant last:border-0">
             <CategoryIcon category={expense.category} color={getCategoryColor(expense.category, categories)} />
             <div className="min-w-0 flex-1">
-              <p className="m-0 text-body font-medium [overflow-wrap:anywhere]">{categoryName(expense.category)}</p>
-              <time dateTime={expense.date} className="text-caption text-on-surface-variant">{formatDate(expense.date)}</time>
+              <p className="m-0 text-body font-medium [overflow-wrap:anywhere] line-clamp-2">{expense.comment || categoryName(expense.category)}</p>
+              <p className="m-0 text-caption text-on-surface-variant [overflow-wrap:anywhere]">
+                {expense.comment ? `${categoryName(expense.category)}, ` : ''}
+                <time dateTime={expense.date}>{formatDate(expense.date)}</time>
+              </p>
             </div>
             <strong className="min-w-0 max-w-[50%] text-body font-semibold tabular-nums [overflow-wrap:anywhere] text-right">{formatTotal(expense.minor)}</strong>
           </li>

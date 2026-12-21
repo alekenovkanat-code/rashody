@@ -16,7 +16,7 @@ function MonthIndicators({ month, summary, budgetReadable }) {
   const spentShare = Math.min(getShare(total, budgetTotal), 100)
 
   return (
-    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6 mb-6" role="group" aria-label="Показатели месяца">
+    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 sm:gap-y-6 mb-4 sm:mb-6" role="group" aria-label="Показатели месяца">
       <section className="min-w-0" aria-labelledby="month-title">
         <h2 id="month-title" className="m-0 text-title-small font-semibold">{`Потрачено в ${formatMonthIn(month)}`}</h2>
         <p id="total" className="my-2 text-total leading-none font-extrabold tracking-[-0.04em] tabular-nums [overflow-wrap:anywhere]" aria-live="polite">

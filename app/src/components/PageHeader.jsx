@@ -6,9 +6,15 @@ const ARROW_CLASS = `${BUTTON_SECONDARY} w-11 px-0! m-0 shrink-0 text-title`
 
 // Показывает название раздела, выбор месяца и темы
 function PageHeader({ title, month, onMonthChange, onMonthMove, theme, themeStatus, onThemeChoose }) {
+  // Возвращает текущий месяц; кнопка после этого скрывается, поэтому фокус переходит в поле месяца
+  function returnToCurrentMonth() {
+    onMonthChange(currentMonth())
+    document.getElementById('selected-month').focus()
+  }
+
   return (
-    <header className="mb-6">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-4">
+    <header className="mb-4 sm:mb-6">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-y-4">
         <div className="min-w-0 flex-1">
           <h1 id="page-title" className="m-0 text-headline font-bold">{title}</h1>
           <p id="month-label" className="text-on-surface-variant text-body m-0 first-letter:uppercase">{formatMonth(month)}</p>
@@ -52,7 +58,8 @@ function PageHeader({ title, month, onMonthChange, onMonthMove, theme, themeStat
           <button
             id="current-month"
             type="button"
-            onClick={() => onMonthChange(currentMonth())}
+            hidden={month === currentMonth()}
+            onClick={returnToCurrentMonth}
             className={`${BUTTON_SECONDARY} w-full sm:w-auto m-0 text-body`}
           >
             Текущий месяц
