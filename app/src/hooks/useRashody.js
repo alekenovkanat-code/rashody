@@ -293,7 +293,7 @@ export function useRashody({ focusField, openExpenseForm }) {
     }
     const source = data.budgets[shiftMonth(month, -1)] || {}
     const limits = { ...data.budgets[month] }
-    const missing = CATEGORIES.filter((category) => limits[category] === undefined && source[category] !== undefined)
+    const missing = data.categories.filter((category) => limits[category] === undefined && source[category] !== undefined)
     if (missing.length === 0) {
       setBudgetStatus('Нет лимитов для переноса. Заданные лимиты не меняются.')
       return

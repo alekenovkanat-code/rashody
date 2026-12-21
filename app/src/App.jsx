@@ -31,7 +31,7 @@ function App() {
   const rashody = useRashody(navigation)
   const { view } = navigation
   const { data, month } = rashody
-  const summary = summarizeMonth(data.expenses, data.budgets, month)
+  const summary = summarizeMonth(data.expenses, data.budgets, month, data.categories)
 
   // Скрытые разделы остаются на странице, чтобы введённое не терялось
   return (
@@ -84,6 +84,7 @@ function App() {
           </button>
           <div className={showExpenses ? '' : '[&_[id=expenses]]:hidden'}>
             <ExpenseHistory
+            categories={data.categories}
             monthExpenses={summary.monthExpenses}
             today={rashody.today}
             filters={rashody.filters}

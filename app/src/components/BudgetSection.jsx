@@ -21,7 +21,7 @@ function BudgetSection({ hidden, month, summary, budgetReadable, limitsVersion, 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-lg bg-surface-container-high" aria-live="polite">
         <p id="budget-total" className="font-[650] text-body m-0 [overflow-wrap:anywhere]">{getBudgetText(summary, budgetReadable)}</p>
         <p id="budget-count" hidden={!budgetReadable} className="text-on-surface-variant text-body m-0 [overflow-wrap:anywhere]">
-          {`Лимиты заданы: ${limitCount} из 4`}
+          {`Лимиты заданы: ${limitCount} из ${categories.length}`}
         </p>
         <p id="budget-spent" className="text-body m-0 [overflow-wrap:anywhere]">{`Потрачено: ${formatTotal(total)}`}</p>
         {budgetReadable && limitCount > 0 ? (

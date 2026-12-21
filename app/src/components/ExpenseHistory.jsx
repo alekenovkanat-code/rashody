@@ -29,7 +29,7 @@ function getDayTitle(date, today) {
 }
 
 // Показывает поиск, фильтр и список трат месяца по дням
-function ExpenseHistory({ monthExpenses, today, filters, onFiltersChange, disabled, showUndo, onUndo, onRepeat, onEdit, onDelete }) {
+function ExpenseHistory({ monthExpenses, categories, today, filters, onFiltersChange, disabled, showUndo, onUndo, onRepeat, onEdit, onDelete }) {
   const visible = filterExpenses(monthExpenses, filters.search, filters.category)
   const hasFilters = filters.search.trim() !== '' || filters.category !== ''
 
@@ -74,7 +74,7 @@ function ExpenseHistory({ monthExpenses, today, filters, onFiltersChange, disabl
             className={SELECT}
           >
             <option value="">Все категории</option>
-            <CategoryOptions />
+            <CategoryOptions categories={categories} />
           </select>
         </div>
       </div>

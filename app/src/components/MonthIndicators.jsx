@@ -6,10 +6,10 @@ const VALUE_CLASS = 'kpi-value min-w-0 text-kpi leading-tight tracking-[-0.6px] 
 const ICON_CLASS = 'inline-flex items-center justify-center w-8 h-8 rounded-sm bg-surface-container-high text-secondary shrink-0'
 
 // Возвращает пояснение к остатку бюджета
-function getBalanceNote(limitCount, budgetReadable) {
+function getBalanceNote(limitCount, budgetReadable, categoryCount) {
   if (!budgetReadable) return 'Проверьте хранилище'
   if (limitCount === 0) return 'Задайте лимиты категорий'
-  return limitCount < 4 ? 'Бюджет задан частично' : 'По всем категориям'
+  return limitCount < categoryCount ? 'Бюджет задан частично' : 'По всем категориям'
 }
 
 // Возвращает текст с общим бюджетом
@@ -73,7 +73,7 @@ function MonthIndicators({ summary, budgetReadable }) {
         </div>
         <p id="dashboard-budget" className={VALUE_CLASS}>{getBudgetText(summary, budgetReadable)}</p>
         <p id="dashboard-limits" className="text-caption text-on-surface-variant m-0 [overflow-wrap:anywhere]">
-          {budgetReadable ? `Лимитов задано: ${limitCount} из 4` : 'Проверьте хранилище'}
+          {budgetReadable ? `Лимитов задано: ${limitCount} из ${summary.categories.length}` : 'Проверьте хранилище'}
         </p>
       </section>
       <section className={`${CARD_CLASS}${hasBudget && isOverrun ? ' border-error' : ''}`}>
@@ -92,7 +92,7 @@ function MonthIndicators({ summary, budgetReadable }) {
           {hasBudget ? formatTotal(isOverrun ? -balance : balance) : '—'}
         </p>
         <p id="dashboard-balance-note" className="text-caption text-on-surface-variant m-0 [overflow-wrap:anywhere]">
-          {getBalanceNote(limitCount, budgetReadable)}
+          {getBalanceNote(limitCount, budgetReadable, summary.categories.length)}
         </p>
       </section>
     </div>

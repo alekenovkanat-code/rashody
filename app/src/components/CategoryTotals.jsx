@@ -34,7 +34,7 @@ function CategoryTotals({ categories, total }) {
           <div className="col-span-full h-2 bg-surface-container-high rounded-full overflow-hidden" aria-hidden="true">
             <span
               className="h-full block w-[var(--share)] bg-[var(--category-color)] rounded-full"
-              style={{ '--share': `${getShare(amount, total)}%`, '--category-color': COLORS[category] }}
+              style={{ '--share': `${getShare(amount, total)}%`, '--category-color': Object.hasOwn(COLORS, category) ? COLORS[category] : COLORS.Другое }}
             />
           </div>
         </div>

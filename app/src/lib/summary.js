@@ -1,4 +1,5 @@
-import { CATEGORIES, categoryName } from './constants.js'
+import { categoryName } from './constants.js'
+import { mergeCategories } from './categories.js'
 import { daysInMonth, formatMonth, shiftMonth } from './dates.js'
 import { formatTotal } from './money.js'
 
@@ -13,7 +14,7 @@ export function sumExpenses(expenses) {
 }
 
 // Считает итоги месяца: траты, категории, лимиты и суммы по дням
-export function summarizeMonth(expenses, budgets, month) {
+export function summarizeMonth(expenses, budgets, month, categories = []) {
   const monthExpenses = expensesOfMonth(expenses, month)
   const limits = budgets[month] || {}
   const daily = Array.from({ length: daysInMonth(month) }, () => 0n)
@@ -28,7 +29,8 @@ export function summarizeMonth(expenses, budgets, month) {
     limitCount: Object.keys(limits).length,
     budgetTotal,
     balance: budgetTotal - total,
-    categories: CATEGORIES.map((category) => ({
+    categories: mergeCategories([...categories, ...expenses.map((expense) => expense.category),
+      ...Object.values(budgets).flatMap((monthLimits) => Object.keys(monthLimits))]).map((category) => ({
       category,
       amount: sumExpenses(monthExpenses.filter((expense) => expense.category === category)),
     })),
