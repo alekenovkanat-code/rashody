@@ -4,8 +4,8 @@ import { formatTotal } from '../lib/money.js'
 function ExpensesSection({ hidden, total, count, children }) {
   return (
     <section id="expenses-view" aria-label="Траты" hidden={hidden}>
-      <div className="min-w-0 bg-surface-container rounded-lg p-4 shadow-level-1">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 pb-4 border-b border-outline-variant">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 p-4 sm:p-6 mb-4 rounded-lg bg-surface-container border border-outline-variant">
           <p className="m-0 min-w-0 text-body text-on-surface-variant">
             Сумма за месяц:{' '}
             <strong

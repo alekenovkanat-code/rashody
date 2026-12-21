@@ -12,15 +12,15 @@ function ExpenseForm({ draft, errors, isEditing, status, categories, onCategoryA
   }
 
   return (
-    <section className="min-w-0 py-4 scroll-mt-6" id="add-expense" aria-labelledby="form-title">
+    <section className="min-w-0 p-4 sm:p-6 rounded-lg bg-surface-container border border-outline-variant scroll-mt-6" id="add-expense" aria-labelledby="form-title">
       <h2 id="form-title" className="mt-0 mb-4 text-title font-semibold">{isEditing ? 'Изменить трату' : 'Добавить трату'}</h2>
       <form
         id="expense-form"
         noValidate
         onSubmit={handleSubmit}
-        className="xl:grid xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-x-2 xl:items-start"
+        className="min-w-0"
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.6fr] gap-2 items-start [&>div]:min-w-0">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start [&>div]:min-w-0">
           <div>
             <label htmlFor="amount" className={LABEL}>Сумма, ₸</label>
             <MoneyInput
@@ -83,8 +83,8 @@ function ExpenseForm({ draft, errors, isEditing, status, categories, onCategoryA
             <p id="comment-error" className={ERROR_TEXT} aria-live="polite">{errors.comment}</p>
           </div>
         </div>
-        <div className="xl:flex xl:flex-col xl:pt-[21px]">
-          <button id="save-expense" type="submit" className={`${BUTTON_PRIMARY} w-full mt-2 text-body`}>
+        <div className="flex flex-col sm:flex-row gap-2 mt-4">
+          <button id="save-expense" type="submit" className={`${BUTTON_PRIMARY} w-full sm:w-auto sm:min-w-44 text-body`}>
             {isEditing ? 'Сохранить изменения' : 'Добавить'}
           </button>
           <button
@@ -92,7 +92,7 @@ function ExpenseForm({ draft, errors, isEditing, status, categories, onCategoryA
             type="button"
             hidden={!isEditing}
             onClick={onCancel}
-            className={`${BUTTON_SECONDARY} w-full mt-2 text-body`}
+            className={`${BUTTON_SECONDARY} w-full sm:w-auto text-body`}
           >
             Отменить изменение
           </button>

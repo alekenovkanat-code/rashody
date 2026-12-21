@@ -5,13 +5,13 @@ import { formatTotal } from '../lib/money.js'
 import CategoryIcon from './CategoryIcon.jsx'
 
 const ACTION = `${BUTTON} px-2 border-transparent text-caption`
-const ACTION_USUAL = `${ACTION} bg-surface-container-high text-on-surface enabled:active:bg-primary enabled:active:text-on-primary`
-const ACTION_DELETE = `${ACTION} bg-on-error text-error enabled:active:bg-on-error enabled:active:text-error`
+const ACTION_USUAL = `${ACTION} bg-surface-container text-on-surface-variant enabled:active:bg-primary enabled:active:text-on-primary`
+const ACTION_DELETE = `${ACTION} bg-surface-container text-error enabled:active:bg-on-error enabled:active:text-error`
 
 // Показывает одну трату с кнопками действий; amount — сумма в тиынах
 function SpendCard({ category, amount, date, comment, disabled, onRepeat, onEdit, onDelete }) {
   return (
-    <li className="grid grid-cols-[44px_minmax(0,1fr)] min-[1280px]:grid-cols-[44px_minmax(0,1fr)_auto] items-start gap-2 py-2 border-b border-outline-variant last:border-0">
+    <li className="grid grid-cols-[44px_minmax(0,1fr)] items-start gap-x-4 gap-y-2 py-4 border-b border-outline-variant last:border-0">
       <CategoryIcon category={category} />
       <div className="min-w-0">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 text-body">
@@ -22,10 +22,10 @@ function SpendCard({ category, amount, date, comment, disabled, onRepeat, onEdit
         </div>
         <time className="sr-only" dateTime={date}>{formatDate(date)}</time>
         {comment ? (
-          <p className="mt-2 mb-0 text-body text-on-surface [overflow-wrap:anywhere] whitespace-pre-wrap">{comment}</p>
+          <p className="mt-2 mb-0 text-body text-on-surface-variant [overflow-wrap:anywhere] whitespace-pre-wrap">{comment}</p>
         ) : null}
       </div>
-      <div className="col-span-full min-[1280px]:col-span-1 grid grid-cols-3 gap-2 min-[1280px]:self-center">
+      <div className="col-span-full grid grid-cols-3 sm:flex sm:justify-end gap-2">
         <button type="button" disabled={disabled} onClick={onRepeat} className={ACTION_USUAL}>Повторить</button>
         <button type="button" disabled={disabled} onClick={onEdit} className={ACTION_USUAL}>Изменить</button>
         <button type="button" disabled={disabled} onClick={onDelete} className={ACTION_DELETE}>Удалить</button>

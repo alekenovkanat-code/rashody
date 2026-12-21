@@ -35,12 +35,12 @@ function ExpenseHistory({ monthExpenses, today, filters, onFiltersChange, disabl
 
   return (
     <section
-      className="min-w-0 pt-4 border-t border-outline-variant scroll-mt-6"
+      className="min-w-0 p-4 sm:p-6 rounded-lg border border-outline-variant bg-surface-container scroll-mt-6"
       id="history-section"
       aria-labelledby="list-title"
     >
-      <h2 id="list-title" className="mt-0 mb-4 text-title font-semibold">Траты за месяц</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-[1.3fr_1fr] max-w-3xl gap-4 [&>div]:min-w-0">
+      <h2 id="list-title" className="mt-0 mb-4 text-title font-semibold">Дневник расходов</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-[1.3fr_1fr] gap-4 [&>div]:min-w-0">
         <div>
           <label htmlFor="search-expenses" className={LABEL}>Поиск по комментарию</label>
           <div className="relative">
@@ -78,7 +78,7 @@ function ExpenseHistory({ monthExpenses, today, filters, onFiltersChange, disabl
           </select>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mt-4 pb-4 border-b border-outline-variant">
         <button
           id="reset-filters"
           type="button"

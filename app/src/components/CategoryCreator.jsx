@@ -23,7 +23,7 @@ function CategoryCreator({ onAdd }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mt-4 min-w-0">
+    <form onSubmit={handleSubmit} noValidate className="mt-6 pt-4 border-t border-outline-variant min-w-0">
       <label htmlFor="new-category" className={LABEL}>Новая категория</label>
       <div className="flex flex-col sm:flex-row gap-2 items-start">
         <input
