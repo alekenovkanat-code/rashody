@@ -9,7 +9,7 @@ const ICONS = {
 
 // Показывает цветной значок категории
 function CategoryIcon({ category }) {
-  const { color, path } = ICONS[category]
+  const { color, path } = Object.hasOwn(ICONS, category) ? ICONS[category] : ICONS.Другое
   return (
     <span
       className="category-icon inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-surface-container-high text-[var(--category-color)]"
