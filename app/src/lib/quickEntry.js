@@ -15,7 +15,7 @@ const WORDS = {
 }
 
 // Приводит текст к словам в нижнем регистре, чтобы искать целые слова
-function normalize(text) {
+export function normalize(text) {
   return ` ${text.toLocaleLowerCase('ru-RU').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `
 }
 

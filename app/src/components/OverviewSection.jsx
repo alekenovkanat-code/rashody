@@ -2,14 +2,16 @@ import CategoryBlocks from './CategoryBlocks.jsx'
 import DailyChart from './DailyChart.jsx'
 import Greeting from './Greeting.jsx'
 import MonthIndicators from './MonthIndicators.jsx'
+import MonthlyExpenses from './MonthlyExpenses.jsx'
 import RecentExpenses from './RecentExpenses.jsx'
 
 const PANEL_CLASS = 'min-w-0 rounded-xl bg-surface-container p-4 sm:p-6'
 
 // Показывает раздел «Обзор»
-function OverviewSection({ hidden, month, today, expenses, summary, budgetReadable, onCategoryOpen }) {
+function OverviewSection({ hidden, month, today, expenses, summary, budgetReadable, onCategoryOpen, onExpenseAdd }) {
   return (
     <section id="overview" aria-label="Обзор месяца" hidden={hidden}>
+      {month === today.slice(0, 7) ? <MonthlyExpenses expenses={expenses} today={today} onAdd={onExpenseAdd} /> : null}
       <MonthIndicators month={month} today={today} expenses={expenses} summary={summary} budgetReadable={budgetReadable} />
       <CategoryBlocks categories={summary.categories} total={summary.total} onOpen={onCategoryOpen} />
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">

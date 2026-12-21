@@ -1,5 +1,8 @@
 import { daysInMonth, shiftMonth } from './dates.js'
+import { normalize } from './quickEntry.js'
 import { sumExpenses } from './summary.js'
+
+const MAX_MONTHLY = 4
 
 // Делит остаток бюджета на оставшиеся дни месяца вместе с сегодняшним; без копеек
 export function getDailyAllowance(balance, today) {
@@ -20,4 +23,24 @@ export function compareToPrevious(expenses, today) {
   if (previous === 0n) return null
   const current = sumExpenses(expenses.filter(({ date }) => date.slice(0, 7) === month && date <= today))
   return { difference: current - previous, date: previousDate }
+}
+
+// Находит траты, которые были ровно по разу в двух прошлых месяцах, а в этом ещё нет
+export function findMonthlyExpenses(expenses, today) {
+  const month = today.slice(0, 7)
+  const groups = new Map()
+  for (const expense of expenses) {
+    const name = normalize(expense.comment).trim()
+    if (name === '') continue
+    const key = JSON.stringify([name, expense.category])
+    groups.set(key, [...(groups.get(key) ?? []), expense])
+  }
+  // Возвращает траты группы за указанный месяц
+  const pick = (group, target) => group.filter(({ date }) => date.slice(0, 7) === target)
+  const [previous, earlier] = [shiftMonth(month, -1), shiftMonth(month, -2)]
+  return [...groups.values()]
+    .filter((group) => pick(group, previous).length === 1 && pick(group, earlier).length === 1 && pick(group, month).length === 0)
+    .map((group) => pick(group, previous)[0])
+    .sort((first, second) => second.minor - first.minor)
+    .slice(0, MAX_MONTHLY)
 }

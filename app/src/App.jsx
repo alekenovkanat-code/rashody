@@ -84,6 +84,7 @@ function App() {
           summary={summary}
           budgetReadable={data.budgetReadable}
           onCategoryOpen={openCategory}
+          onExpenseAdd={rashody.addQuickExpense}
         />
         <ExpensesSection hidden={view !== 'expenses'} total={summary.total} count={summary.monthExpenses.length}>
           <ExpenseForm
