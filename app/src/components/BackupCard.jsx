@@ -1,4 +1,5 @@
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, CARD, FIELD, LABEL } from '../lib/classes.js'
+import { CATEGORIES } from '../lib/constants.js'
 
 const dateTimeFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short', timeStyle: 'short' })
 
@@ -17,6 +18,7 @@ function getReminder(data, metaError) {
     return 'Не удалось прочитать все данные. Состояние копии неизвестно; восстановите данные перед подготовкой копии.'
   }
   const hasData = data.expenses.length > 0 || Object.values(data.budgets).some((limits) => Object.keys(limits).length > 0)
+    || data.categories.length > CATEGORIES.length
   if (!hasData) return ''
   if (!data.backupMeta) return 'Скачайте копию, чтобы сохранить историю вне браузера'
   return data.backupMeta.revision === data.revision ? '' : 'Есть изменения после последней копии'
@@ -36,7 +38,7 @@ function BackupCard({ data, metaError, status, pendingImport, onExport, onFileCh
   return (
     <section className={CARD} id="backup-section" aria-labelledby="backup-title">
       <h2 id="backup-title" className="mt-0 mb-2 text-title font-semibold">Резервная копия</h2>
-      <p className="text-on-surface-variant text-body my-2">Расходы и бюджеты всех месяцев в одном файле.</p>
+      <p className="text-on-surface-variant text-body my-2">Расходы, категории и бюджеты всех месяцев в одном файле.</p>
       <p id="backup-last" className="text-on-surface-variant text-body mt-0 mb-2">{getLastBackupText(data)}</p>
       <p
         id="backup-reminder"
@@ -68,10 +70,10 @@ function BackupCard({ data, metaError, status, pendingImport, onExport, onFileCh
       >
         <p id="import-description" className="text-on-surface-variant text-body">
           {pendingImport
-            ? `В копии: трат — ${pendingImport.expenses.length}, месяцев бюджета — ${Object.keys(pendingImport.budgets).length}.`
+            ? `В копии: трат — ${pendingImport.expenses.length}, категорий — ${pendingImport.categories.length}, месяцев бюджета — ${Object.keys(pendingImport.budgets).length}.`
             : ''}
         </p>
-        <p className="text-on-surface-variant text-body my-2">Все текущие траты и бюджеты будут заменены.</p>
+        <p className="text-on-surface-variant text-body my-2">Все текущие траты, категории и бюджеты будут заменены.</p>
         <button id="confirm-import" type="button" onClick={onImportConfirm} className={`${BUTTON_PRIMARY} w-full mt-4 text-body`}>
           Заменить данные из копии
         </button>

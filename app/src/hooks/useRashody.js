@@ -82,7 +82,8 @@ export function useRashody({ focusField, openExpenseForm }) {
       setStatus('Хранилище изменилось, но прочитать его не удалось. Сохранение отключено; восстановите корректную копию.')
       return
     }
-    resetForm()
+    resetForm({ category: CATEGORIES[0] })
+    setFilters(NO_FILTERS)
     setDeleted(null)
     cancelImport()
     setBudgetStatus('')
@@ -310,12 +311,12 @@ export function useRashody({ focusField, openExpenseForm }) {
   // Готовит и скачивает резервную копию
   function exportBackup() {
     syncStorage()
-    const { expenses, budgets, storageReadable, budgetReadable } = store.getState()
+    const { expenses, budgets, categories, storageReadable, budgetReadable } = store.getState()
     if (!storageReadable || !budgetReadable) {
       setBackupStatus('Не удалось прочитать все данные. Неполная копия не создана.')
       return
     }
-    downloadJson(JSON.stringify({ version: 1, expenses, budgets }, null, 2), `rashody-${localDate(new Date())}.json`)
+    downloadJson(JSON.stringify({ version: 1, expenses, budgets, categories }, null, 2), `rashody-${localDate(new Date())}.json`)
     setBackupStatus('Копия подготовлена. Проверьте папку загрузок.')
     try {
       store.markBackup()
@@ -347,18 +348,19 @@ export function useRashody({ focusField, openExpenseForm }) {
   function confirmImport() {
     if (!pendingImport) return
     try {
-      store.replaceAll(pendingImport.expenses, pendingImport.budgets)
+      store.replaceAll(pendingImport.expenses, pendingImport.budgets, pendingImport.categories)
     } catch {
       setBackupStatus('Не удалось восстановить копию. Текущие данные не изменены.')
       return
     }
-    resetForm()
+    resetForm({ category: CATEGORIES[0] })
+    setFilters(NO_FILTERS)
     setDeleted(null)
     cancelImport()
     resetLimits()
     setStatus('')
     setBudgetStatus('')
-    setBackupStatus('Расходы и бюджеты восстановлены.')
+    setBackupStatus('Расходы, категории и бюджеты восстановлены.')
   }
 
   return {

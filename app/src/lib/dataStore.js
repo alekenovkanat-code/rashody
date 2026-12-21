@@ -52,6 +52,7 @@ export function parseBackup(text) {
   const data = JSON.parse(text)
   if (!validBackup(data)) throw new Error('Invalid backup')
   return {
+    categories: snapshotCategories(data),
     expenses: data.expenses.map(({ minor, category, date, comment }) => ({ minor, category, date, comment })),
     budgets: Object.fromEntries(Object.entries(data.budgets).map(([month, limits]) => [month, { ...limits }])),
   }
