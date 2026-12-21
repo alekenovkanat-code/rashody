@@ -43,7 +43,7 @@ function Sidebar({ view }) {
             href={link.href}
             aria-controls={link.section}
             aria-current={link.view === view ? 'location' : undefined}
-            className="min-w-0 min-h-11 flex flex-col md:flex-row items-center justify-center lg:justify-start gap-1 md:gap-2 px-2 lg:px-4 py-2 rounded-sm text-on-surface-variant no-underline text-caption md:text-body font-medium aria-[current=location]:text-secondary aria-[current=location]:bg-surface-container-high hover:bg-primary-container hover:text-on-primary-container! focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2"
+            className="min-w-0 min-h-11 flex flex-col md:flex-row items-center justify-center lg:justify-start gap-1 md:gap-2 px-2 lg:px-4 py-2 rounded-lg text-on-surface-variant no-underline text-caption md:text-body font-medium aria-[current=location]:text-secondary aria-[current=location]:bg-surface-container-high hover:bg-primary-container hover:text-on-primary-container! focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2"
           >
             <Icon>{link.icon}</Icon>
             <span>{VIEW_TITLES[link.view]}</span>

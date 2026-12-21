@@ -1,9 +1,7 @@
 import { formatTotal } from '../lib/money.js'
-import Icon from './Icon.jsx'
 
-const CARD_CLASS = 'min-w-0 rounded-lg bg-surface-container p-4 sm:p-6 border border-outline-variant'
+const CARD_CLASS = 'min-w-0 py-4'
 const VALUE_CLASS = 'kpi-value min-w-0 text-kpi leading-tight tracking-[-0.6px] font-bold my-4 [overflow-wrap:anywhere] tabular-nums'
-const ICON_CLASS = 'inline-flex items-center justify-center w-8 h-8 rounded-sm bg-surface-container-high text-secondary shrink-0'
 
 // Возвращает пояснение к остатку бюджета
 function getBalanceNote(limitCount, budgetReadable, categoryCount) {
@@ -32,23 +30,23 @@ function MonthIndicators({ summary, budgetReadable }) {
 
   return (
     <div
-      className="grid grid-cols-1 min-[375px]:grid-cols-2 gap-4 mb-4 [&_.kpi-value]:my-2"
+      className="relative isolate overflow-hidden grid grid-cols-1 sm:grid-cols-[1.25fr_1fr] gap-x-8 gap-y-0 mb-6 px-6 py-4 sm:p-8 rounded-xl bg-month-gradient text-on-month [&_.kpi-value]:my-2"
       role="group"
       aria-label="Показатели месяца"
     >
       <section
-        className="relative isolate min-w-0 col-span-full overflow-hidden rounded-xl bg-month-gradient text-on-primary p-6 sm:p-8 shadow-level-2"
+        className="min-w-0 sm:row-span-2 py-4 flex flex-col justify-center"
         aria-labelledby="month-title"
       >
         <span
-          className="pointer-events-none absolute -right-12 -bottom-28 w-64 h-64 rounded-full bg-on-primary opacity-5 -z-10"
+          className="pointer-events-none absolute -right-12 -bottom-28 w-64 h-64 rounded-full bg-on-month opacity-5 -z-10"
           aria-hidden="true"
         />
         <span
-          className="pointer-events-none absolute right-24 -bottom-36 w-64 h-64 rounded-full bg-on-primary opacity-5 -z-10"
+          className="pointer-events-none absolute right-24 -bottom-36 w-64 h-64 rounded-full bg-on-month opacity-5 -z-10"
           aria-hidden="true"
         />
-        <h2 id="month-title" className="text-body font-medium m-0">Расходы за месяц</h2>
+        <h2 id="month-title" className="text-body font-medium m-0">Потрачено за месяц</h2>
         <p
           id="total"
           className="kpi-value text-display font-bold leading-tight tracking-[-0.8px] my-4 [overflow-wrap:anywhere] tabular-nums"
@@ -56,7 +54,7 @@ function MonthIndicators({ summary, budgetReadable }) {
         >
           {formatTotal(total)}
         </p>
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-body mt-4 pt-4 border-t border-on-primary/20">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-label mt-4">
           <p className="m-0">
             Записей:{' '}
             <strong id="dashboard-count" className="font-bold tabular-nums">{count}</strong>
@@ -65,33 +63,24 @@ function MonthIndicators({ summary, budgetReadable }) {
         </div>
       </section>
       <section className={CARD_CLASS}>
-        <div className="flex flex-wrap items-center gap-2 mb-2">
-          <span className={ICON_CLASS} aria-hidden="true">
-            <Icon className="w-6 h-6"><path d="M5 20v-6m7 6V8m7 12V3" /></Icon>
-          </span>
-          <h2 className="text-body text-on-surface-variant font-medium m-0">Бюджет</h2>
+        <div className="mb-2">
+          <h2 className="text-body font-medium m-0">Бюджет</h2>
         </div>
         <p id="dashboard-budget" className={VALUE_CLASS}>{getBudgetText(summary, budgetReadable)}</p>
-        <p id="dashboard-limits" className="text-caption text-on-surface-variant m-0 [overflow-wrap:anywhere]">
+        <p id="dashboard-limits" className="text-caption m-0 [overflow-wrap:anywhere]">
           {budgetReadable ? `Лимитов задано: ${limitCount} из ${summary.categories.length}` : 'Проверьте хранилище'}
         </p>
       </section>
-      <section className={`${CARD_CLASS}${hasBudget && isOverrun ? ' border-error' : ''}`}>
-        <div className="flex flex-wrap items-center gap-2 mb-2">
-          <span className={ICON_CLASS} aria-hidden="true">
-            <Icon className="w-6 h-6">
-              <path d="M21 12h-9V3a9 9 0 1 0 9 9Z" />
-              <path d="M15 3.5A9 9 0 0 1 20.5 9H15Z" />
-            </Icon>
-          </span>
-          <h2 id="dashboard-balance-title" className="text-body text-on-surface-variant font-medium m-0">
+      <section className={`${CARD_CLASS} border-t border-on-month/20`}>
+        <div className="mb-2">
+          <h2 id="dashboard-balance-title" className="text-body font-medium m-0">
             {isOverrun ? 'Перерасход бюджета' : 'Остаток бюджета'}
           </h2>
         </div>
-        <p id="dashboard-balance" className={`${VALUE_CLASS}${hasBudget && isOverrun ? ' text-error' : ''}`}>
+        <p id="dashboard-balance" className={`${VALUE_CLASS}${hasBudget && isOverrun ? ' underline decoration-2 underline-offset-4' : ''}`}>
           {hasBudget ? formatTotal(isOverrun ? -balance : balance) : '—'}
         </p>
-        <p id="dashboard-balance-note" className="text-caption text-on-surface-variant m-0 [overflow-wrap:anywhere]">
+        <p id="dashboard-balance-note" className="text-caption m-0 [overflow-wrap:anywhere]">
           {getBalanceNote(limitCount, budgetReadable, summary.categories.length)}
         </p>
       </section>

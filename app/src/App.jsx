@@ -58,6 +58,7 @@ function App() {
           theme={theme}
           themeStatus={themeStatus}
           onThemeChoose={chooseTheme}
+          onAddClick={navigation.handleQuickAdd}
         />
         <OverviewSection hidden={view !== 'overview'} summary={summary} budgetReadable={data.budgetReadable} />
         <ExpensesSection hidden={view !== 'expenses'} total={summary.total} count={summary.monthExpenses.length}>
