@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { CATEGORIES, categoryName } from '../lib/constants.js'
 import { BACKUP_META_KEY, STORAGE_KEYS, createDataStore, parseBackup } from '../lib/dataStore.js'
 import { currentMonth, expenseDateError, localDate, shiftMonth, validMonth } from '../lib/dates.js'
+import { filterExpenses } from '../lib/summary.js'
 import { amountError, formatForInput, newExpenseAmountError, newExpenseCommentError, parseAmount } from '../lib/money.js'
 
 const store = createDataStore()
@@ -158,7 +159,14 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     const isCurrent = nextMonth === now.slice(0, 7)
     setToday(now)
     setChosenMonth(isCurrent ? null : nextMonth)
-    resetForm({ date: isCurrent ? now : `${nextMonth}-01` })
+    // Начатая в открытой форме трата остаётся при смене месяца
+    if (isFormOpen && (editing || draft.amount.trim() !== '' || draft.comment.trim() !== '')) {
+      setStatus('Показан выбранный месяц. Введённое в форме осталось, проверьте дату.')
+      return
+    }
+    const date = isCurrent ? now : `${nextMonth}-01`
+    if (isFormOpen) setDraft((current) => ({ ...current, date }))
+    else resetForm({ date })
     setStatus('Показан выбранный месяц.')
   }
 
@@ -199,6 +207,13 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     }
   }
 
+  // Сбрасывает фильтры, если они скрывают новую трату; возвращает пояснение
+  function revealExpense(expense) {
+    if (filterExpenses([expense], filters.search, filters.category).length > 0) return ''
+    setFilters(NO_FILTERS)
+    return ' Фильтры сброшены, чтобы трату было видно.'
+  }
+
   // Проверяет форму и сохраняет новую или изменённую трату
   function submitExpense() {
     const nextErrors = {
@@ -221,7 +236,7 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     if (!saveExpenses(next)) return
     setDeleted(null)
     resetForm()
-    setStatus((editing ? 'Трата изменена.' : 'Трата добавлена.') + (updated.date.slice(0, 7) === month ? '' : ' Она относится к другому месяцу.'))
+    setStatus((editing ? 'Трата изменена.' : 'Трата добавлена.') + (updated.date.slice(0, 7) === month ? '' : ' Она относится к другому месяцу.') + (editing ? '' : revealExpense(updated)))
     focusField('quick-entry')
   }
 
@@ -235,7 +250,7 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     setChosenMonth(null)
     if (!editing) setDraft((current) => ({ ...current, date: now }))
     setDeleted(null)
-    setStatus('')
+    setStatus(revealExpense(expense).trim())
     setQuickAdded(expense)
     return ''
   }
@@ -262,9 +277,11 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
       return
     }
     const now = localDate(new Date())
+    // В прошедшем месяце форма остаётся в нём, в будущем — возвращает к сегодняшнему дню
+    const isPast = month < now.slice(0, 7)
     setToday(now)
-    setChosenMonth(null)
-    resetForm({ ...changes, date: now })
+    if (!isPast) setChosenMonth(null)
+    resetForm({ ...changes, date: isPast ? `${month}-01` : now })
     setStatus('')
     showForm()
   }

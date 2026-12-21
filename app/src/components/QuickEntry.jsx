@@ -16,6 +16,9 @@ function QuickEntry({ hidden, expenses, categories, added, onAdd, onUndo, onDeta
   const isEmpty = text.trim() === ''
   const category = categories.includes(picked) ? picked : suggestCategory(entry.comment, expenses, categories)
 
+  // Пока видна ошибка новой записи, прежнее «Записано» не показывается
+  const shownAdded = error !== '' && !isEmpty ? null : added
+
   // Очищает строку и выбранную категорию
   function clear() {
     setText('')
@@ -96,12 +99,12 @@ function QuickEntry({ hidden, expenses, categories, added, onAdd, onUndo, onDeta
           </button>
         ))}
       </div>
-      <div hidden={!added && !undone} className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div hidden={!shownAdded && !undone} className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <p id="quick-entry-status" role="status" className="m-0 min-w-0 text-body [overflow-wrap:anywhere]">
-          {added ? `Записано: ${categoryName(added.category)}, ${formatTotal(added.minor)}` : ''}
+          {shownAdded ? `Записано: ${categoryName(shownAdded.category)}, ${formatTotal(shownAdded.minor)}` : ''}
           {!added && undone ? 'Запись отменена' : ''}
         </p>
-        <button id="quick-entry-undo" type="button" hidden={!added} onClick={handleUndo} className={`${BUTTON_SECONDARY} text-body`}>Отменить</button>
+        <button id="quick-entry-undo" type="button" hidden={!shownAdded} onClick={handleUndo} className={`${BUTTON_SECONDARY} text-body`}>Отменить</button>
       </div>
     </section>
   )
