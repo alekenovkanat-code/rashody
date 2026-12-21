@@ -1,18 +1,24 @@
 import { useRef, useState } from 'react'
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, ERROR_TEXT, FIELD } from '../lib/classes.js'
 import { categoryName } from '../lib/constants.js'
+import { formatDate } from '../lib/dates.js'
 import { formatTotal, parseAmount } from '../lib/money.js'
 import { parseQuickEntry, suggestCategory } from '../lib/quickEntry.js'
 
+// Возвращает «сегодня» или дату
+function getDateText(date, today) {
+  return !date || date === today ? 'сегодня' : formatDate(date)
+}
+
 // Записывает трату одной строкой: «Кофе 1 200»
-function QuickEntry({ hidden, expenses, categories, added, onAdd, onUndo, onDetails }) {
+function QuickEntry({ hidden, today, expenses, categories, added, onAdd, onUndo, onDetails }) {
   const [text, setText] = useState('')
   const [picked, setPicked] = useState('')
   const [error, setError] = useState('')
   const [undone, setUndone] = useState(false)
   const input = useRef(null)
 
-  const entry = parseQuickEntry(text)
+  const entry = parseQuickEntry(text, today)
   const isEmpty = text.trim() === ''
   const category = categories.includes(picked) ? picked : suggestCategory(entry.comment, expenses, categories)
 
@@ -37,7 +43,7 @@ function QuickEntry({ hidden, expenses, categories, added, onAdd, onUndo, onDeta
   // Проверяет строку и сохраняет трату
   function handleSubmit(event) {
     event.preventDefault()
-    const message = entry.error || onAdd({ minor: parseAmount(entry.amount), category, comment: entry.comment })
+    const message = entry.error || onAdd({ minor: parseAmount(entry.amount), category, comment: entry.comment, date: entry.date })
     if (message) setError(message)
     else {
       clear()
@@ -56,7 +62,7 @@ function QuickEntry({ hidden, expenses, categories, added, onAdd, onUndo, onDeta
 
   // Переносит введённое в полную форму
   function handleDetails() {
-    onDetails(isEmpty ? null : { amount: entry.amount, comment: entry.comment, category })
+    onDetails(isEmpty ? null : { amount: entry.amount, comment: entry.comment, category, date: entry.date })
     clear()
   }
 
@@ -84,7 +90,7 @@ function QuickEntry({ hidden, expenses, categories, added, onAdd, onUndo, onDeta
         <p id="quick-entry-error" className={ERROR_TEXT} aria-live="polite">{error}</p>
       </form>
       <p id="quick-entry-preview" className="mt-2 mb-0 text-body text-on-surface-variant [overflow-wrap:anywhere] empty:hidden">
-        {entry.error === '' ? `Запишем: ${categoryName(category)}, ${formatTotal(parseAmount(entry.amount))}, сегодня` : ''}
+        {entry.error === '' ? `Запишем: ${categoryName(category)}, ${formatTotal(parseAmount(entry.amount))}, ${getDateText(entry.date, today)}` : ''}
       </p>
       <div hidden={isEmpty} className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Категория траты">
         {categories.map((item) => (
@@ -101,7 +107,7 @@ function QuickEntry({ hidden, expenses, categories, added, onAdd, onUndo, onDeta
       </div>
       <div hidden={!shownAdded && !undone} className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <p id="quick-entry-status" role="status" className="m-0 min-w-0 text-body [overflow-wrap:anywhere]">
-          {shownAdded ? `Записано: ${categoryName(shownAdded.category)}, ${formatTotal(shownAdded.minor)}` : ''}
+          {shownAdded ? `Записано: ${categoryName(shownAdded.category)}, ${formatTotal(shownAdded.minor)}, ${getDateText(shownAdded.date, today)}` : ''}
           {!added && undone ? 'Запись отменена' : ''}
         </p>
         <button id="quick-entry-undo" type="button" hidden={!shownAdded} onClick={handleUndo} className={`${BUTTON_SECONDARY} text-body`}>Отменить</button>

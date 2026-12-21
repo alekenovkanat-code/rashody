@@ -68,6 +68,7 @@ function App() {
         />
         <QuickEntry
           hidden={view !== 'overview' && view !== 'expenses'}
+          today={rashody.today}
           expenses={data.expenses}
           categories={data.categories}
           added={rashody.quickAdded}

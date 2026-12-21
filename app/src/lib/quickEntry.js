@@ -1,4 +1,5 @@
 import { categoryName } from './constants.js'
+import { extractDate } from './dateWords.js'
 import { newExpenseAmountError, newExpenseCommentError } from './money.js'
 
 const NUMBER = '-?(?:\\d{1,3}(?: \\d{3})+|\\d+)(?:[.,]\\d+)?'
@@ -18,15 +19,16 @@ function normalize(text) {
   return ` ${text.toLocaleLowerCase('ru-RU').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `
 }
 
-// Делит строку «Кофе 1 200» на комментарий и сумму и проверяет их
-export function parseQuickEntry(value) {
-  const text = value.trim().replace(/\s+/g, ' ')
-  if (text === '') return { amount: '', comment: '', error: 'Напишите, на что и сколько потратили' }
+// Делит строку «вчера кофе 1 200» на дату, комментарий и сумму и проверяет их
+export function parseQuickEntry(value, today) {
+  const { date, rest: text } = extractDate(value.trim().replace(/\s+/g, ' '), today)
+  if (text === '') return { amount: '', comment: '', date, error: 'Напишите, на что и сколько потратили' }
   const match = text.match(AMOUNT_AT_END) ?? text.match(AMOUNT_AT_START)
-  if (!match) return { amount: '', comment: text, error: 'Добавьте сумму, например: Кофе 1 200' }
+  if (!match) return { amount: '', comment: text, date, error: 'Добавьте сумму, например: Кофе 1 200' }
   const amount = match[1]
   const comment = text.replace(match[0], '').trim()
-  return { amount, comment, error: newExpenseAmountError(amount) || newExpenseCommentError(comment) }
+  const dateError = date && date > today ? 'Дата не должна быть в будущем' : ''
+  return { amount, comment, date, error: newExpenseAmountError(amount) || newExpenseCommentError(comment) || dateError }
 }
 
 // Подбирает категорию: по названию в тексте, по прошлой трате, по частым словам

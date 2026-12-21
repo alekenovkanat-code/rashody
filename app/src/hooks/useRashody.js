@@ -240,14 +240,19 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     focusField('quick-entry')
   }
 
-  // Сохраняет трату из быстрой строки за сегодня; возвращает текст ошибки
-  function addQuickExpense({ minor, category, comment }) {
+  // Показывает месяц указанной даты
+  function showMonthOf(date, now) {
+    setChosenMonth(date.slice(0, 7) === now.slice(0, 7) ? null : date.slice(0, 7))
+  }
+
+  // Сохраняет трату из быстрой строки и показывает её месяц; без даты — за сегодня; возвращает текст ошибки
+  function addQuickExpense({ minor, category, comment, date }) {
     if (!data.storageReadable) return 'Сохранение недоступно: восстановите доступ к данным браузера.'
     const now = localDate(new Date())
-    const expense = { minor, category, date: now, comment }
+    const expense = { minor, category, date: date ?? now, comment }
     if (!saveExpenses([expense, ...data.expenses])) return 'Трата не сохранена. Проверьте хранилище браузера и повторите.'
     setToday(now)
-    setChosenMonth(null)
+    showMonthOf(expense.date, now)
     if (!editing) setDraft((current) => ({ ...current, date: now }))
     setDeleted(null)
     setStatus(revealExpense(expense).trim())
@@ -278,10 +283,10 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     }
     const now = localDate(new Date())
     // В прошедшем месяце форма остаётся в нём, в будущем — возвращает к сегодняшнему дню
-    const isPast = month < now.slice(0, 7)
+    const date = changes?.date ?? (month < now.slice(0, 7) ? `${month}-01` : now)
     setToday(now)
-    if (!isPast) setChosenMonth(null)
-    resetForm({ ...changes, date: isPast ? `${month}-01` : now })
+    showMonthOf(date <= now ? date : now, now)
+    resetForm({ ...changes, date })
     setStatus('')
     showForm()
   }
