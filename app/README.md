@@ -1,16 +1,16 @@
 # React + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Этот шаблон содержит минимальную настройку React для Vite с обновлением модулей без полной перезагрузки страницы и базовыми правилами проверки кода Oxlint.
 
-Currently, two official plugins are available:
+Доступны два официальных плагина:
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) использует [Oxc](https://oxc.rs).
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) использует [SWC](https://swc.rs/).
 
-## React Compiler
+## Компилятор React
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Компилятор React в этом шаблоне отключён, поскольку влияет на скорость разработки и сборки. Подключение описано в [документации](https://react.dev/learn/react-compiler/installation).
 
-## Expanding the Oxlint configuration
+## Расширение настроек Oxlint
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Для приложения, предназначенного для реального использования, авторы шаблона рекомендуют TypeScript с правилами проверки кода, учитывающими типы. Пример подключения TypeScript и соответствующих правил Oxlint приведён в [шаблоне TypeScript](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts).
