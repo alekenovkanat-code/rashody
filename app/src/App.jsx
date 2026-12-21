@@ -34,6 +34,13 @@ function App() {
   const { data, month } = rashody
   const summary = summarizeMonth(data.expenses, data.budgets, month, data.categories)
 
+  // Открывает траты одной категории; пустая строка — все категории
+  function openCategory(category) {
+    rashody.setFilters({ search: '', category })
+    setShowExpenses(true)
+    navigation.openHistory()
+  }
+
   // Скрытые разделы остаются на странице, чтобы введённое не терялось
   return (
     <>
@@ -70,7 +77,13 @@ function App() {
           onUndo={rashody.undoQuickExpense}
           onDetails={rashody.openQuickDetails}
         />
-        <OverviewSection hidden={view !== 'overview'} summary={summary} budgetReadable={data.budgetReadable} />
+        <OverviewSection
+          hidden={view !== 'overview'}
+          month={month}
+          summary={summary}
+          budgetReadable={data.budgetReadable}
+          onCategoryOpen={openCategory}
+        />
         <ExpensesSection hidden={view !== 'expenses'} total={summary.total} count={summary.monthExpenses.length}>
           <ExpenseForm
             categories={data.categories}

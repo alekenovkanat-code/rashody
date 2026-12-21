@@ -1,3 +1,7 @@
+const MONTHS_IN = [
+  'январе', 'феврале', 'марте', 'апреле', 'мае', 'июне',
+  'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре',
+]
 const monthFormat = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' })
 
 // Возвращает местную дату в виде год-месяц-день
@@ -40,6 +44,11 @@ export function shiftMonth(month, direction) {
 // Возвращает название месяца с годом
 export function formatMonth(month) {
   return monthFormat.format(new Date(`${month}-01T12:00:00`))
+}
+
+// Возвращает месяц для фразы «потрачено в декабре»
+export function formatMonthIn(month) {
+  return MONTHS_IN[Number(month.slice(5)) - 1]
 }
 
 // Переводит дату из вида 2026-12-14 в вид 14.12.2026

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const FORM_HASH = '#add-expense'
 
@@ -21,6 +21,8 @@ function scrollToElement(id) {
 export function useNavigation() {
   const [navigation, setNavigation] = useState({ hash: window.location.hash, changed: false })
   const [focusRequest, setFocusRequest] = useState(null)
+  // Куда прокрутить после перехода вместо начала раздела
+  const scrollTarget = useRef(null)
 
   useEffect(() => {
     // Обрабатывает меню, прямые ссылки и кнопки браузера назад и вперёд
@@ -37,7 +39,8 @@ export function useNavigation() {
       if (navigation.hash) scrollToElement(navigation.hash.slice(1))
       return
     }
-    scrollToElement('app-main')
+    scrollToElement(scrollTarget.current ?? 'app-main')
+    scrollTarget.current = null
     if (navigation.hash === FORM_HASH) document.getElementById('amount').focus()
   }, [navigation])
 
@@ -58,6 +61,12 @@ export function useNavigation() {
     else setFocusRequest({ id: 'amount', scrollTo: 'add-expense' })
   }
 
+  // Открывает «Траты» сразу на списке записей
+  function openHistory() {
+    scrollTarget.current = 'history-section'
+    window.location.hash = '#history-section'
+  }
+
   // Возвращает курсор в сумму, если адрес формы уже открыт
   function handleQuickAdd(event) {
     if (window.location.hash === FORM_HASH) {
@@ -66,5 +75,5 @@ export function useNavigation() {
     }
   }
 
-  return { view: VIEW_BY_HASH[navigation.hash] || 'expenses', focusField, openExpenseForm, handleQuickAdd }
+  return { view: VIEW_BY_HASH[navigation.hash] || 'expenses', focusField, openExpenseForm, openHistory, handleQuickAdd }
 }
