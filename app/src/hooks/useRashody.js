@@ -45,6 +45,7 @@ export function useRashody({ focusField, openExpenseForm }) {
   const [status, setStatus] = useState(initialStatus)
   const [filters, setFilters] = useState(NO_FILTERS)
   const [deleted, setDeleted] = useState(null)
+  const [quickAdded, setQuickAdded] = useState(null)
   const [budgetStatus, setBudgetStatus] = useState(initialBudgetStatus)
   // Новый номер пересоздаёт поля лимитов с сохранёнными суммами
   const [limitsVersion, setLimitsVersion] = useState(0)
@@ -220,6 +221,40 @@ export function useRashody({ focusField, openExpenseForm }) {
     focusField('amount')
   }
 
+  // Сохраняет трату из быстрой строки за сегодня; возвращает текст ошибки
+  function addQuickExpense({ minor, category, comment }) {
+    if (!data.storageReadable) return 'Сохранение недоступно: восстановите доступ к данным браузера.'
+    const now = localDate(new Date())
+    const expense = { minor, category, date: now, comment }
+    if (!saveExpenses([expense, ...data.expenses])) return 'Трата не сохранена. Проверьте хранилище браузера и повторите.'
+    setToday(now)
+    setChosenMonth(null)
+    if (!editing) setDraft((current) => ({ ...current, date: now }))
+    setDeleted(null)
+    setStatus('')
+    setQuickAdded(expense)
+    return ''
+  }
+
+  // Убирает последнюю быструю запись; возвращает текст ошибки
+  function undoQuickExpense() {
+    if (!saveExpenses(data.expenses.filter((item) => item !== quickAdded))) return 'Не удалось отменить запись. Повторите ещё раз.'
+    if (editing === quickAdded) resetForm()
+    setDeleted(null)
+    setQuickAdded(null)
+    return ''
+  }
+
+  // Открывает полную форму с данными из быстрой строки
+  function openQuickDetails(changes) {
+    const now = localDate(new Date())
+    setToday(now)
+    setChosenMonth(null)
+    resetForm({ ...changes, date: now })
+    setStatus('')
+    openExpenseForm()
+  }
+
   // Отменяет изменение траты
   function cancelEdit() {
     resetForm()
@@ -367,6 +402,8 @@ export function useRashody({ focusField, openExpenseForm }) {
     data, month, today, changeMonth, moveMonth,
     draft, errors, editing, status, changeDraft, showAmountError, submitExpense, cancelEdit, addCategory,
     filters, setFilters, deleted, startEdit, repeatExpense, deleteExpense, undoDelete,
+    // Изменённую или удалённую запись отменить уже нельзя
+    quickAdded: data.expenses.includes(quickAdded) ? quickAdded : null, addQuickExpense, undoQuickExpense, openQuickDetails,
     budgetStatus, limitsVersion, saveLimit, copyBudget,
     backupStatus, backupMetaError, pendingImport, exportBackup, chooseBackupFile, confirmImport, cancelImport,
   }

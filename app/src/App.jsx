@@ -8,6 +8,7 @@ import MoreSection from './components/MoreSection.jsx'
 import OverviewSection from './components/OverviewSection.jsx'
 import PageHeader from './components/PageHeader.jsx'
 import QuickAdd from './components/QuickAdd.jsx'
+import QuickEntry from './components/QuickEntry.jsx'
 import ReportSection from './components/ReportSection.jsx'
 import Sidebar from './components/Sidebar.jsx'
 import { useNavigation } from './hooks/useNavigation.js'
@@ -59,6 +60,15 @@ function App() {
           themeStatus={themeStatus}
           onThemeChoose={chooseTheme}
           onAddClick={navigation.handleQuickAdd}
+        />
+        <QuickEntry
+          hidden={view !== 'overview' && view !== 'expenses'}
+          expenses={data.expenses}
+          categories={data.categories}
+          added={rashody.quickAdded}
+          onAdd={rashody.addQuickExpense}
+          onUndo={rashody.undoQuickExpense}
+          onDetails={rashody.openQuickDetails}
         />
         <OverviewSection hidden={view !== 'overview'} summary={summary} budgetReadable={data.budgetReadable} />
         <ExpensesSection hidden={view !== 'expenses'} total={summary.total} count={summary.monthExpenses.length}>
