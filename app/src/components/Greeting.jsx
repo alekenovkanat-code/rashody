@@ -29,12 +29,12 @@ function Greeting() {
   const [tipIndex, setTipIndex] = useState(() => Math.floor(Math.random() * TIPS.length))
 
   return (
-    <div className="mt-4 p-4 rounded-lg grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:gap-4 bg-surface-container-high border-l-4 border-secondary shadow-level-1">
+    <div className="mt-4 p-4 rounded-lg grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:gap-4 bg-surface-container border border-outline-variant">
       <div className="flex items-center gap-2">
-        <span className="text-secondary text-title shrink-0" aria-hidden="true">☀</span>
-        <p id="greeting" className="text-secondary text-title font-bold m-0">{greeting}</p>
+        <span className="text-on-surface-variant text-body shrink-0" aria-hidden="true">☀</span>
+        <p id="greeting" className="text-on-surface text-body font-medium m-0">{greeting}</p>
       </div>
-      <p id="daily-tip" className="text-on-surface text-body font-medium m-0">{`Совет дня: ${TIPS[tipIndex]}`}</p>
+      <p id="daily-tip" className="text-on-surface-variant text-body m-0">{`Совет дня: ${TIPS[tipIndex]}`}</p>
       <button
         id="next-tip"
         type="button"

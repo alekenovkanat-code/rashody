@@ -1,7 +1,7 @@
 import { formatTotal } from '../lib/money.js'
 import Icon from './Icon.jsx'
 
-const CARD_CLASS = 'min-w-0 rounded-lg bg-surface-container p-4 shadow-level-1'
+const CARD_CLASS = 'min-w-0 rounded-lg bg-surface-container p-4 sm:p-6 border border-outline-variant'
 const VALUE_CLASS = 'kpi-value min-w-0 text-kpi leading-tight tracking-[-0.6px] font-bold my-4 [overflow-wrap:anywhere] tabular-nums'
 const ICON_CLASS = 'inline-flex items-center justify-center w-8 h-8 rounded-sm bg-surface-container-high text-secondary shrink-0'
 
@@ -32,12 +32,12 @@ function MonthIndicators({ summary, budgetReadable }) {
 
   return (
     <div
-      className="grid grid-cols-2 lg:grid-cols-3 gap-4 my-4 [&_.kpi-value]:my-2"
+      className="grid grid-cols-1 min-[375px]:grid-cols-2 gap-4 mb-4 [&_.kpi-value]:my-2"
       role="group"
       aria-label="Показатели месяца"
     >
       <section
-        className="relative isolate min-w-0 col-span-full lg:col-span-1 overflow-hidden rounded-lg bg-month-gradient text-on-primary p-4 shadow-level-2"
+        className="relative isolate min-w-0 col-span-full overflow-hidden rounded-xl bg-month-gradient text-on-primary p-6 sm:p-8 shadow-level-2"
         aria-labelledby="month-title"
       >
         <span
@@ -51,12 +51,12 @@ function MonthIndicators({ summary, budgetReadable }) {
         <h2 id="month-title" className="text-body font-medium m-0">Расходы за месяц</h2>
         <p
           id="total"
-          className="kpi-value text-display sm:text-headline font-bold leading-tight tracking-[-0.8px] my-4 [overflow-wrap:anywhere] tabular-nums"
+          className="kpi-value text-display font-bold leading-tight tracking-[-0.8px] my-4 [overflow-wrap:anywhere] tabular-nums"
           aria-live="polite"
         >
           {formatTotal(total)}
         </p>
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-body-small">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-body mt-4 pt-4 border-t border-on-primary/20">
           <p className="m-0">
             Записей:{' '}
             <strong id="dashboard-count" className="font-bold tabular-nums">{count}</strong>
@@ -76,7 +76,7 @@ function MonthIndicators({ summary, budgetReadable }) {
           {budgetReadable ? `Лимитов задано: ${limitCount} из 4` : 'Проверьте хранилище'}
         </p>
       </section>
-      <section className={CARD_CLASS}>
+      <section className={`${CARD_CLASS}${hasBudget && isOverrun ? ' border-error' : ''}`}>
         <div className="flex flex-wrap items-center gap-2 mb-2">
           <span className={ICON_CLASS} aria-hidden="true">
             <Icon className="w-6 h-6">
