@@ -53,7 +53,7 @@ function QuickEntry({ hidden, expenses, categories, added, onAdd, onUndo, onDeta
 
   // Переносит введённое в полную форму
   function handleDetails() {
-    onDetails({ amount: entry.amount, comment: entry.comment, category })
+    onDetails(isEmpty ? null : { amount: entry.amount, comment: entry.comment, category })
     clear()
   }
 
@@ -76,6 +76,7 @@ function QuickEntry({ hidden, expenses, categories, added, onAdd, onUndo, onDeta
             className={`${FIELD} sm:flex-1 min-h-12 px-4 py-2 text-title!`}
           />
           <button id="quick-entry-save" type="submit" className={`${BUTTON_PRIMARY} min-h-12 px-6! text-body`}>Записать</button>
+          <button id="quick-entry-details" type="button" aria-controls="add-expense" onClick={handleDetails} className={`${BUTTON_SECONDARY} min-h-12 px-6! text-body`}>Подробнее</button>
         </div>
         <p id="quick-entry-error" className={ERROR_TEXT} aria-live="polite">{error}</p>
       </form>
@@ -94,14 +95,6 @@ function QuickEntry({ hidden, expenses, categories, added, onAdd, onUndo, onDeta
             {categoryName(item)}
           </button>
         ))}
-        <button
-          id="quick-entry-details"
-          type="button"
-          onClick={handleDetails}
-          className="min-h-11 min-w-11 px-4 py-2 rounded-full bg-transparent text-secondary text-body font-semibold underline underline-offset-4 cursor-pointer focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2"
-        >
-          Подробнее
-        </button>
       </div>
       <div hidden={!added && !undone} className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <p id="quick-entry-status" role="status" className="m-0 min-w-0 text-body [overflow-wrap:anywhere]">

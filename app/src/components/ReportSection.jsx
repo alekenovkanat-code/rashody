@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BUTTON_PRIMARY, CARD, FIELD, LABEL } from '../lib/classes.js'
+import { BUTTON_PRIMARY, BUTTON_SECONDARY, CARD, FIELD, LABEL } from '../lib/classes.js'
 import { formatMonth } from '../lib/dates.js'
 
 // Показывает раздел «Отчёт»: итоги месяца и текст для копирования
@@ -27,14 +27,14 @@ function ReportSection({ hidden, month, report }) {
           aria-expanded={isOpen}
           aria-controls="report-content"
           onClick={() => setIsOpen(!isOpen)}
-          className="min-h-11 min-w-11 px-4 py-2 rounded-sm border border-solid border-outline bg-surface-container-high text-on-surface text-body font-semibold cursor-pointer hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2"
+          className={`${BUTTON_SECONDARY} text-body`}
         >
           {isOpen ? 'Свернуть' : 'Развернуть'}
         </button>
       </div>
       <div id="report-content" hidden={!isOpen} className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
-        <div className="min-w-0 p-4 rounded-lg bg-surface border border-outline-variant">
-          <p id="report-month" className="text-body text-on-surface-variant mt-0 mb-2 capitalize">{formatMonth(month)}</p>
+        <div className="min-w-0 p-4 rounded-lg bg-surface">
+          <p id="report-month" className="text-body text-on-surface-variant mt-0 mb-2 first-letter:uppercase">{formatMonth(month)}</p>
           <p
             id="report-total"
             className="text-headline font-bold my-2 tabular-nums [overflow-wrap:anywhere]"

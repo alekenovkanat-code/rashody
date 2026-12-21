@@ -14,7 +14,7 @@ function AboutCard() {
         <li className="border-0 py-0">Две темы, локальное хранение и резервные копии.</li>
       </ul>
       <a
-        className="transition-[transform,filter,background-color] duration-150 active:scale-[0.98] active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 justify-self-start no-underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 inline-flex items-center justify-center min-h-11 min-w-11 max-w-full font-sans leading-normal font-[650] rounded-sm border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-secondary disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed bg-primary text-on-primary border-primary hover:bg-primary-container active:bg-primary text-center text-body"
+        className="transition-[transform,filter,background-color] duration-150 active:scale-[0.98] active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 justify-self-start no-underline focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 inline-flex items-center justify-center min-h-11 min-w-11 max-w-full font-sans leading-normal font-semibold rounded-full border border-solid px-4 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-secondary disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed bg-primary text-on-primary border-primary hover:bg-primary-container active:bg-primary text-center text-body"
         href="https://github.com/alekenovkanat-code/rashody.git"
         target="_blank"
         rel="noopener noreferrer"
@@ -33,7 +33,7 @@ function AboutCard() {
           <img
             className="block w-28 shrink-0 h-auto max-h-16 object-contain border border-solid border-outline-variant rounded-lg"
             src="/images/project-dark.png"
-            alt="Раздел «Траты» в тёмной теме: сумма за месяц 19 500 ₸, форма добавления и три примера трат"
+            alt="Раздел «Обзор» в тёмной теме: строка быстрого ввода, итог 19 500 ₸ и цветные блоки категорий"
             width="1280"
             height="860"
             loading="lazy"

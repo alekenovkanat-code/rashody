@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import { BUTTON_SECONDARY, FIELD, LABEL, SELECT } from '../lib/classes.js'
+import { BUTTON_SECONDARY, CARD, FIELD, LABEL, SELECT } from '../lib/classes.js'
 import { getCategoryColor } from '../lib/colors.js'
 import { formatDate, localDate } from '../lib/dates.js'
 import { formatTotal } from '../lib/money.js'
@@ -36,7 +36,7 @@ function ExpenseHistory({ monthExpenses, categories, today, filters, onFiltersCh
 
   return (
     <section
-      className="min-w-0 p-4 sm:p-6 rounded-lg border border-outline-variant bg-surface-container scroll-mt-6"
+      className={CARD}
       id="history-section"
       aria-labelledby="list-title"
     >
@@ -102,7 +102,7 @@ function ExpenseHistory({ monthExpenses, categories, today, filters, onFiltersCh
       <div
         id="undo-panel"
         hidden={!showUndo}
-        className="bg-surface-container-high border border-outline-variant p-4 my-4 rounded-lg text-body"
+        className="bg-surface-container-high p-4 my-4 rounded-lg text-body"
       >
         <p className="mt-0 mb-4">Трата удалена.</p>
         <button id="undo-delete" type="button" onClick={onUndo} className={`${BUTTON_SECONDARY} w-auto m-0 text-body`}>

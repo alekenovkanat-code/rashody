@@ -5,7 +5,7 @@ function ExpensesSection({ hidden, total, count, children }) {
   return (
     <section id="expenses-view" aria-label="Траты" hidden={hidden}>
       <div className="min-w-0">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 p-4 sm:p-6 mb-4 rounded-lg bg-surface-container border border-outline-variant">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 p-4 sm:p-6 mb-4 rounded-xl bg-surface-container">
           <p className="m-0 min-w-0 text-body text-on-surface-variant">
             Сумма за месяц:{' '}
             <strong

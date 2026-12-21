@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ERROR_TEXT } from '../lib/classes.js'
+import { BUTTON_PRIMARY, CARD, ERROR_TEXT } from '../lib/classes.js'
 import { getFeedbackError } from '../lib/feedback.js'
 
 const FIELDS = [
@@ -55,7 +55,7 @@ function FeedbackForm() {
     <section
       id="feedback-section"
       aria-labelledby="feedback-title"
-      className="min-w-0 p-4 rounded-lg bg-surface-container shadow-level-1"
+      className={CARD}
     >
       <h2 id="feedback-title" className="m-0 mb-2 text-title-small font-bold">Обратная связь</h2>
       <form id="feedback-form" noValidate onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
@@ -72,7 +72,7 @@ function FeedbackForm() {
         ))}
         <button
           type="submit"
-          className="min-h-11 min-w-11 px-4 py-2 rounded-sm bg-primary text-on-primary text-body font-semibold cursor-pointer hover:bg-primary-container focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2 sm:justify-self-start"
+          className={`${BUTTON_PRIMARY} text-body sm:justify-self-start`}
         >
           Отправить
         </button>

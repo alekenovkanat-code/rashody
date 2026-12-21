@@ -59,14 +59,14 @@ function BackupCard({ data, metaError, status, pendingImport, onExport, onFileCh
             type="file"
             accept=".json,application/json"
             onChange={handleFileChange}
-            className={`${FIELD} px-2 py-0 overflow-hidden file:min-h-11 file:min-w-11 file:font-sans file:text-body file:font-semibold file:bg-primary file:text-on-primary file:border-0 file:rounded-sm file:px-2 file:py-2 file:mr-2 file:cursor-pointer hover:file:bg-primary-container`}
+            className={`${FIELD} px-2 py-0 overflow-hidden file:min-h-11 file:min-w-11 file:font-sans file:text-body file:font-semibold file:bg-primary file:text-on-primary file:border-0 file:rounded-lg file:px-4 file:py-2 file:mr-2 file:cursor-pointer hover:file:bg-primary-container`}
           />
         </div>
       </div>
       <div
         id="import-preview"
         hidden={!pendingImport}
-        className="max-w-[600px] mt-6 p-4 rounded-lg bg-surface-container-high border border-outline-variant text-body [overflow-wrap:anywhere]"
+        className="max-w-[600px] mt-6 p-4 rounded-lg bg-surface-container-high text-body [overflow-wrap:anywhere]"
       >
         <p id="import-description" className="text-on-surface-variant text-body">
           {pendingImport

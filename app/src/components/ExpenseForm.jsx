@@ -1,10 +1,10 @@
-import { BUTTON_PRIMARY, BUTTON_SECONDARY, ERROR_TEXT, FIELD, LABEL, SELECT } from '../lib/classes.js'
+import { BUTTON_PRIMARY, BUTTON_SECONDARY, CARD, ERROR_TEXT, FIELD, LABEL, SELECT } from '../lib/classes.js'
 import CategoryOptions from './CategoryOptions.jsx'
 import MoneyInput from './MoneyInput.jsx'
 import CategoryCreator from './CategoryCreator.jsx'
 
 // Показывает форму новой или изменяемой траты
-function ExpenseForm({ draft, errors, isEditing, status, categories, onCategoryAdd, onChange, onAmountError, onSubmit, onCancel }) {
+function ExpenseForm({ draft, errors, isEditing, hidden, categories, onCategoryAdd, onChange, onAmountError, onSubmit, onCancel }) {
   // Проверяет и сохраняет трату без перезагрузки страницы
   function handleSubmit(event) {
     event.preventDefault()
@@ -12,7 +12,7 @@ function ExpenseForm({ draft, errors, isEditing, status, categories, onCategoryA
   }
 
   return (
-    <section className="min-w-0 p-4 sm:p-6 rounded-lg bg-surface-container border border-outline-variant scroll-mt-6" id="add-expense" aria-labelledby="form-title">
+    <section className={CARD} id="add-expense" hidden={hidden} aria-labelledby="form-title">
       <h2 id="form-title" className="mt-0 mb-4 text-title font-semibold">{isEditing ? 'Изменить трату' : 'Добавить трату'}</h2>
       <form
         id="expense-form"
@@ -90,20 +90,12 @@ function ExpenseForm({ draft, errors, isEditing, status, categories, onCategoryA
           <button
             id="cancel-edit"
             type="button"
-            hidden={!isEditing}
             onClick={onCancel}
             className={`${BUTTON_SECONDARY} w-full sm:w-auto text-body`}
           >
-            Отменить изменение
+            {isEditing ? 'Отменить изменение' : 'Закрыть'}
           </button>
         </div>
-        <p
-          id="status"
-          role="status"
-          className="mt-2 mb-0 xl:col-span-full text-body text-on-surface-variant [overflow-wrap:anywhere] empty:hidden"
-        >
-          {status}
-        </p>
       </form>
       <CategoryCreator onAdd={onCategoryAdd} />
     </section>

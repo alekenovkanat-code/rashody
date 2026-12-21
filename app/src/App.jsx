@@ -89,12 +89,15 @@ function App() {
             draft={rashody.draft}
             errors={rashody.errors}
             isEditing={rashody.editing !== null}
-            status={rashody.status}
+            hidden={!rashody.isFormOpen}
             onChange={rashody.changeDraft}
             onAmountError={rashody.showAmountError}
             onSubmit={rashody.submitExpense}
             onCancel={rashody.cancelEdit}
           />
+          <p id="status" role="status" className="mt-4 mb-0 text-body text-on-surface-variant [overflow-wrap:anywhere] empty:hidden">
+            {rashody.status}
+          </p>
           <button
             type="button"
             className={`${BUTTON_SECONDARY} my-4 text-body`}
@@ -106,17 +109,17 @@ function App() {
           </button>
           <div className={showExpenses ? '' : '[&_[id=expenses]]:hidden'}>
             <ExpenseHistory
-            categories={data.categories}
-            monthExpenses={summary.monthExpenses}
-            today={rashody.today}
-            filters={rashody.filters}
-            onFiltersChange={rashody.setFilters}
-            disabled={!data.storageReadable}
-            showUndo={rashody.deleted !== null}
-            onUndo={rashody.undoDelete}
-            onRepeat={rashody.repeatExpense}
-            onEdit={rashody.startEdit}
-            onDelete={rashody.deleteExpense}
+              categories={data.categories}
+              monthExpenses={summary.monthExpenses}
+              today={rashody.today}
+              filters={rashody.filters}
+              onFiltersChange={rashody.setFilters}
+              disabled={!data.storageReadable}
+              showUndo={rashody.deleted !== null}
+              onUndo={rashody.undoDelete}
+              onRepeat={rashody.repeatExpense}
+              onEdit={rashody.startEdit}
+              onDelete={rashody.deleteExpense}
             />
           </div>
         </ExpensesSection>

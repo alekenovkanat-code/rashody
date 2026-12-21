@@ -18,7 +18,7 @@ function BudgetSection({ hidden, month, summary, budgetReadable, limitsVersion, 
   return (
     <section id="budget-section" hidden={hidden} aria-labelledby="budget-title" className={CARD}>
       <h2 id="budget-title" className="mt-0 mb-2 text-title font-semibold">Бюджет месяца</h2>
-      <p id="budget-month" className="text-on-surface-variant text-body mt-0 mb-4 capitalize">{formatMonth(month)}</p>
+      <p id="budget-month" className="text-on-surface-variant text-body mt-0 mb-4 first-letter:uppercase">{formatMonth(month)}</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-lg bg-surface-container-high" aria-live="polite">
         <p id="budget-total" className="font-[650] text-body m-0 [overflow-wrap:anywhere]">{getBudgetText(summary, budgetReadable)}</p>
         <p id="budget-count" hidden={!budgetReadable} className="text-on-surface-variant text-body m-0 [overflow-wrap:anywhere]">

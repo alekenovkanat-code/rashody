@@ -12,6 +12,9 @@ const VIEW_BY_HASH = {
   '#feedback-section': 'more',
 }
 
+// Ссылки на целый раздел: страница открывается с начала, чтобы была видна строка быстрого ввода
+const SECTION_HASHES = ['#overview', '#history-section', '#budget-section', '#report-section', '#more-section']
+
 // Прокручивает страницу к элементу без анимации
 function scrollToElement(id) {
   document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' })
@@ -36,10 +39,18 @@ export function useNavigation() {
   // Прокрутка и фокус — после того, как нужный раздел появился на экране
   useEffect(() => {
     if (!navigation.changed) {
-      if (navigation.hash) scrollToElement(navigation.hash.slice(1))
-      return
+      if (!SECTION_HASHES.includes(navigation.hash)) {
+        if (navigation.hash) scrollToElement(navigation.hash.slice(1))
+        return
+      }
+      // Браузер сам прокручивает к адресу после загрузки, поэтому возвращаемся к началу после него
+      const showTop = () => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+      showTop()
+      if (document.readyState === 'complete') return
+      window.addEventListener('load', showTop, { once: true })
+      return () => window.removeEventListener('load', showTop)
     }
-    scrollToElement(scrollTarget.current ?? 'app-main')
+    scrollToElement(scrollTarget.current ?? (navigation.hash === FORM_HASH ? 'add-expense' : 'app-main'))
     scrollTarget.current = null
     if (navigation.hash === FORM_HASH) document.getElementById('amount').focus()
   }, [navigation])
@@ -61,11 +72,16 @@ export function useNavigation() {
     else setFocusRequest({ id: 'amount', scrollTo: 'add-expense' })
   }
 
+  // Убирает адрес закрытой формы, чтобы она не открылась после F5
+  function leaveExpenseForm() {
+    if (window.location.hash === FORM_HASH) window.history.replaceState(null, '', '#history-section')
+  }
+
   // Открывает «Траты» сразу на списке записей
   function openHistory() {
     scrollTarget.current = 'history-section'
     window.location.hash = '#history-section'
   }
 
-  return { view: VIEW_BY_HASH[navigation.hash] || 'expenses', focusField, openExpenseForm, openHistory }
+  return { view: VIEW_BY_HASH[navigation.hash] || 'expenses', focusField, openExpenseForm, leaveExpenseForm, openHistory }
 }
