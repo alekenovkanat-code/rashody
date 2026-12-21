@@ -67,13 +67,5 @@ export function useNavigation() {
     window.location.hash = '#history-section'
   }
 
-  // Возвращает курсор в сумму, если адрес формы уже открыт
-  function handleQuickAdd(event) {
-    if (window.location.hash === FORM_HASH) {
-      event.preventDefault()
-      openExpenseForm()
-    }
-  }
-
-  return { view: VIEW_BY_HASH[navigation.hash] || 'expenses', focusField, openExpenseForm, openHistory, handleQuickAdd }
+  return { view: VIEW_BY_HASH[navigation.hash] || 'expenses', focusField, openExpenseForm, openHistory }
 }

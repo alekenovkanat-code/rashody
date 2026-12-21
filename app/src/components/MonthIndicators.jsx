@@ -49,7 +49,7 @@ function MonthIndicators({ month, summary, budgetReadable }) {
           <p id="dashboard-balance-note" className="m-0 text-body text-on-surface-variant">
             {budgetReadable ? 'Бюджет на месяц не задан. ' : 'Бюджет недоступен: проверьте хранилище браузера.'}
             {budgetReadable ? (
-              <a href="#budget-section" className="min-h-11 inline-flex items-center text-secondary font-semibold rounded-sm focus-visible:outline-2 focus-visible:outline-secondary">Задать лимиты</a>
+              <a href="#budget-section" className="min-h-11 inline-flex items-center text-secondary font-semibold underline underline-offset-4 rounded-sm focus-visible:outline-2 focus-visible:outline-secondary">Задать лимиты</a>
             ) : null}
           </p>
         )}

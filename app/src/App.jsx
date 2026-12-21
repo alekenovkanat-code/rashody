@@ -7,10 +7,9 @@ import ExpensesSection from './components/ExpensesSection.jsx'
 import MoreSection from './components/MoreSection.jsx'
 import OverviewSection from './components/OverviewSection.jsx'
 import PageHeader from './components/PageHeader.jsx'
-import QuickAdd from './components/QuickAdd.jsx'
 import QuickEntry from './components/QuickEntry.jsx'
 import ReportSection from './components/ReportSection.jsx'
-import Sidebar from './components/Sidebar.jsx'
+import SectionNav from './components/SectionNav.jsx'
 import { useNavigation } from './hooks/useNavigation.js'
 import { useRashody } from './hooks/useRashody.js'
 import { useTheme } from './hooks/useTheme.js'
@@ -52,11 +51,11 @@ function App() {
       >
         К содержимому
       </a>
-      <Sidebar view={view} />
+      <SectionNav view={view} />
       <main
         id="app-main"
         tabIndex={-1}
-        className="focus:outline-none min-w-0 ml-0 px-4 py-4 sm:px-6 lg:ml-56 lg:p-6 pb-[calc(152px+env(safe-area-inset-bottom))]! md:pb-20!"
+        className="focus:outline-none min-w-0 px-4 pt-4 sm:px-6 md:pt-6 pb-[calc(96px+env(safe-area-inset-bottom))] md:pb-8"
       >
         <PageHeader
           title={VIEW_TITLES[view]}
@@ -66,7 +65,6 @@ function App() {
           theme={theme}
           themeStatus={themeStatus}
           onThemeChoose={chooseTheme}
-          onAddClick={navigation.handleQuickAdd}
         />
         <QuickEntry
           hidden={view !== 'overview' && view !== 'expenses'}
@@ -145,7 +143,6 @@ function App() {
             onImportCancel={rashody.cancelImport}
           />
         </MoreSection>
-        <QuickAdd onClick={navigation.handleQuickAdd} />
         <footer className="flex justify-between gap-4 flex-wrap text-on-surface-variant mt-4 pt-4 border-t border-outline-variant text-caption">
           Учет расходов{' '}
           <span>Локальное хранение · Без отправки данных</span>

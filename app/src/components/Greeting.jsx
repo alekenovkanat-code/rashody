@@ -29,7 +29,7 @@ function Greeting() {
   const [tipIndex, setTipIndex] = useState(() => Math.floor(Math.random() * TIPS.length))
 
   return (
-    <div className="mt-4 p-4 rounded-lg grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:gap-4 bg-surface-container border border-outline-variant">
+    <div className="mt-6 p-4 sm:px-6 rounded-xl grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:gap-4 bg-surface-container">
       <div className="flex items-center gap-2">
         <span className="text-on-surface-variant text-body shrink-0" aria-hidden="true">☀</span>
         <p id="greeting" className="text-on-surface text-body font-medium m-0">{greeting}</p>
@@ -39,7 +39,7 @@ function Greeting() {
         id="next-tip"
         type="button"
         onClick={() => setTipIndex((index) => (index + 1) % TIPS.length)}
-        className="min-h-11 min-w-11 max-w-full px-4 py-2 rounded-sm border border-solid border-outline bg-surface-container-high text-on-surface text-body font-semibold cursor-pointer hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2"
+        className="min-h-11 min-w-11 max-w-full px-4 py-2 rounded-full border border-solid border-transparent bg-surface-container-high text-on-surface text-body font-semibold cursor-pointer hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2"
       >
         Ещё совет
       </button>

@@ -1,5 +1,6 @@
 import { Fragment } from 'react'
 import { BUTTON_SECONDARY, FIELD, LABEL, SELECT } from '../lib/classes.js'
+import { getCategoryColor } from '../lib/colors.js'
 import { formatDate, localDate } from '../lib/dates.js'
 import { formatTotal } from '../lib/money.js'
 import { filterExpenses, sumExpenses } from '../lib/summary.js'
@@ -121,6 +122,7 @@ function ExpenseHistory({ monthExpenses, categories, today, filters, onFiltersCh
             ) : null}
             <SpendCard
               category={expense.category}
+              color={getCategoryColor(expense.category, categories)}
               amount={expense.minor}
               date={expense.date}
               comment={expense.comment}

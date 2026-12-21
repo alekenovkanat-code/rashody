@@ -9,10 +9,10 @@ const ACTION_USUAL = `${ACTION} bg-surface-container text-on-surface-variant ena
 const ACTION_DELETE = `${ACTION} bg-surface-container text-error enabled:active:bg-on-error enabled:active:text-error`
 
 // Показывает одну трату с кнопками действий; amount — сумма в тиынах
-function SpendCard({ category, amount, date, comment, disabled, onRepeat, onEdit, onDelete }) {
+function SpendCard({ category, color, amount, date, comment, disabled, onRepeat, onEdit, onDelete }) {
   return (
     <li className="grid grid-cols-[44px_minmax(0,1fr)] items-start gap-x-4 gap-y-2 py-4 border-b border-outline-variant last:border-0">
-      <CategoryIcon category={category} />
+      <CategoryIcon category={category} color={color} />
       <div className="min-w-0">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 text-body">
           <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{categoryName(category)}</span>

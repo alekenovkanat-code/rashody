@@ -1,10 +1,11 @@
 import CategoryIcon from './CategoryIcon.jsx'
+import { getCategoryColor } from '../lib/colors.js'
 import { categoryName } from '../lib/constants.js'
 import { formatDate } from '../lib/dates.js'
 import { formatTotal } from '../lib/money.js'
 
 // Показывает пять последних трат выбранного месяца без действий редактирования.
-function RecentExpenses({ expenses }) {
+function RecentExpenses({ expenses, categories }) {
   // Новые записи хранятся первыми, поэтому внутри одного дня порядок не меняется
   const recent = [...expenses].sort((first, second) => second.date.localeCompare(first.date)).slice(0, 5)
 
@@ -18,7 +19,7 @@ function RecentExpenses({ expenses }) {
       <ul className="list-none m-0 p-0">
         {recent.map((expense, index) => (
           <li key={index} className="flex items-center gap-4 py-4 border-b border-outline-variant last:border-0">
-            <CategoryIcon category={expense.category} />
+            <CategoryIcon category={expense.category} color={getCategoryColor(expense.category, categories)} />
             <div className="min-w-0 flex-1">
               <p className="m-0 text-body font-medium [overflow-wrap:anywhere]">{categoryName(expense.category)}</p>
               <time dateTime={expense.date} className="text-caption text-on-surface-variant">{formatDate(expense.date)}</time>

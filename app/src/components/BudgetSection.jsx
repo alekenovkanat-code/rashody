@@ -1,4 +1,5 @@
 import { BUTTON_SECONDARY, CARD } from '../lib/classes.js'
+import { getCategoryColor } from '../lib/colors.js'
 import { formatMonth } from '../lib/dates.js'
 import { formatTotal } from '../lib/money.js'
 import LimitForm from './LimitForm.jsx'
@@ -39,6 +40,7 @@ function BudgetSection({ hidden, month, summary, budgetReadable, limitsVersion, 
             key={`${month}-${limitsVersion}-${category}`}
             id={`limit-${index}`}
             category={category}
+            color={getCategoryColor(category, categories.map((item) => item.category))}
             spent={amount}
             limit={limits[category]}
             disabled={!budgetReadable}

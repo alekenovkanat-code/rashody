@@ -9,7 +9,7 @@ import MoneyInput from './MoneyInput.jsx'
 const BUTTON_REMOVE = `${BUTTON} px-4 bg-on-error text-error border-error enabled:active:bg-on-error enabled:active:text-error`
 
 // Показывает лимит категории и его настройку
-function LimitForm({ id, category, spent, limit, disabled, onSave }) {
+function LimitForm({ id, category, color, spent, limit, disabled, onSave }) {
   const name = categoryName(category)
   const hasLimit = limit !== undefined
   const [value, setValue] = useState(hasLimit ? formatForInput(limit) : '')
@@ -39,7 +39,7 @@ function LimitForm({ id, category, spent, limit, disabled, onSave }) {
     <form noValidate onSubmit={handleSubmit} className="min-w-0 p-4 bg-surface rounded-lg border border-outline-variant">
       <h3 className="flex flex-wrap items-center justify-between gap-2 mt-0 mb-2 text-body font-semibold [&_.category-icon]:w-8 [&_.category-icon]:h-8">
         {name}
-        <CategoryIcon category={category} />
+        <CategoryIcon category={category} color={color} />
       </h3>
       <p className="text-body my-2 [overflow-wrap:anywhere] text-on-surface-variant">
         {hasLimit ? `Лимит: ${formatTotal(limit)}` : 'Лимит не задан'}

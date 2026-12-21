@@ -39,7 +39,7 @@ export const CARD = 'min-w-0 bg-surface-container rounded-lg p-4 sm:p-6 scroll-m
 export const BUTTON = [
   'transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98]',
   'enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 min-h-11 min-w-11',
-  'max-w-full font-sans leading-normal font-semibold rounded-sm border border-solid py-2 cursor-pointer',
+  'max-w-full font-sans leading-normal font-semibold rounded-full border border-solid py-2 cursor-pointer',
   'whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid',
   'focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high',
   'disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed',
@@ -50,4 +50,4 @@ export const BUTTON = [
 export const BUTTON_PRIMARY = `${BUTTON} px-4 bg-primary text-on-primary border-primary enabled:active:bg-primary enabled:active:text-on-primary`
 
 // Второстепенная кнопка
-export const BUTTON_SECONDARY = `${BUTTON} px-4 bg-surface-container-high text-on-surface border-outline enabled:active:bg-primary enabled:active:text-on-primary`
+export const BUTTON_SECONDARY = `${BUTTON} px-4 bg-surface-container-high text-on-surface border-transparent enabled:active:bg-primary enabled:active:text-on-primary`

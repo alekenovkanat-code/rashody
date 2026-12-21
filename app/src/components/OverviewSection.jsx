@@ -13,7 +13,7 @@ function OverviewSection({ hidden, month, summary, budgetReadable, onCategoryOpe
       <MonthIndicators month={month} summary={summary} budgetReadable={budgetReadable} />
       <CategoryBlocks categories={summary.categories} total={summary.total} onOpen={onCategoryOpen} />
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
-        <RecentExpenses expenses={summary.monthExpenses} />
+        <RecentExpenses expenses={summary.monthExpenses} categories={summary.categories.map((item) => item.category)} />
         <section className={PANEL_CLASS} aria-labelledby="daily-title">
           <div className="flex justify-between items-start gap-4 mb-4">
             <div>
