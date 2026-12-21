@@ -1,9 +1,10 @@
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, ERROR_TEXT, FIELD, LABEL, SELECT } from '../lib/classes.js'
 import CategoryOptions from './CategoryOptions.jsx'
 import MoneyInput from './MoneyInput.jsx'
+import CategoryCreator from './CategoryCreator.jsx'
 
 // Показывает форму новой или изменяемой траты
-function ExpenseForm({ draft, errors, isEditing, status, onChange, onAmountError, onSubmit, onCancel }) {
+function ExpenseForm({ draft, errors, isEditing, status, categories, onCategoryAdd, onChange, onAmountError, onSubmit, onCancel }) {
   // Проверяет и сохраняет трату без перезагрузки страницы
   function handleSubmit(event) {
     event.preventDefault()
@@ -43,7 +44,7 @@ function ExpenseForm({ draft, errors, isEditing, status, onChange, onAmountError
               onChange={(event) => onChange('category', event.target.value)}
               className={SELECT}
             >
-              <CategoryOptions />
+              <CategoryOptions categories={categories} />
             </select>
           </div>
           <div>
@@ -104,6 +105,7 @@ function ExpenseForm({ draft, errors, isEditing, status, onChange, onAmountError
           {status}
         </p>
       </form>
+      <CategoryCreator onAdd={onCategoryAdd} />
     </section>
   )
 }

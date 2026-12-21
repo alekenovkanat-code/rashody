@@ -62,6 +62,8 @@ function App() {
         <OverviewSection hidden={view !== 'overview'} summary={summary} budgetReadable={data.budgetReadable} />
         <ExpensesSection hidden={view !== 'expenses'} total={summary.total} count={summary.monthExpenses.length}>
           <ExpenseForm
+            categories={data.categories}
+            onCategoryAdd={rashody.addCategory}
             draft={rashody.draft}
             errors={rashody.errors}
             isEditing={rashody.editing !== null}

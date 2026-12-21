@@ -1,4 +1,4 @@
-import { CATEGORIES } from './constants.js'
+import { mergeCategories, validCategory } from './categories.js'
 import { validDate, validMonth } from './dates.js'
 
 // Ключи и формат данных те же, что у старой страницы
@@ -20,19 +20,26 @@ function validMinor(minor) {
 
 // Проверяет список трат
 function validExpenses(items) {
-  return Array.isArray(items) && items.every((item) => item && validMinor(item.minor) && CATEGORIES.includes(item.category)
+  return Array.isArray(items) && items.every((item) => item && validMinor(item.minor) && validCategory(item.category)
     && typeof item.date === 'string' && validDate(item.date) && typeof item.comment === 'string')
 }
 
 // Проверяет месяцы и суммы лимитов
 function validBudgets(items) {
   return isObject(items) && Object.entries(items).every(([month, limits]) => validMonth(month) && isObject(limits)
-    && Object.entries(limits).every(([category, minor]) => CATEGORIES.includes(category) && validMinor(minor)))
+    && Object.entries(limits).every(([category, minor]) => validCategory(category) && validMinor(minor)))
 }
 
 // Проверяет версию и содержимое резервной копии
 function validBackup(data) {
   return isObject(data) && data.version === 1 && validExpenses(data.expenses) && validBudgets(data.budgets)
+    && (data.categories === undefined || (Array.isArray(data.categories) && data.categories.every(validCategory)))
+}
+
+// Собирает категории из списка, трат и лимитов, включая старые снимки без списка.
+function snapshotCategories(data) {
+  return mergeCategories([...(data.categories ?? []), ...data.expenses.map((expense) => expense.category),
+    ...Object.values(data.budgets).flatMap((limits) => Object.keys(limits))])
 }
 
 // Возвращает отметку изменения данных или null
@@ -104,12 +111,12 @@ function loadState() {
   const { snapshot, broken } = readSnapshot()
   const meta = readBackupMeta()
   if (snapshot) {
-    return { expenses: snapshot.expenses, budgets: snapshot.budgets, revision: getRevision(snapshot), storageReadable: true, budgetReadable: true, ...meta }
+    return { expenses: snapshot.expenses, budgets: snapshot.budgets, categories: snapshotCategories(snapshot), revision: getRevision(snapshot), storageReadable: true, budgetReadable: true, ...meta }
   }
-  if (broken) return { expenses: [], budgets: {}, revision: null, storageReadable: false, budgetReadable: false, ...meta }
+  if (broken) return { expenses: [], budgets: {}, categories: mergeCategories([]), revision: null, storageReadable: false, budgetReadable: false, ...meta }
   const expenses = readLegacy(EXPENSES_KEY, validExpenses, [])
   const budgets = readLegacy(BUDGETS_KEY, validBudgets, {})
-  return { expenses: expenses.value, budgets: budgets.value, revision: null, storageReadable: expenses.readable, budgetReadable: budgets.readable, ...meta }
+  return { expenses: expenses.value, budgets: budgets.value, categories: snapshotCategories({ expenses: expenses.value, budgets: budgets.value }), revision: null, storageReadable: expenses.readable, budgetReadable: budgets.readable, ...meta }
 }
 
 // Создаёт хранилище трат и лимитов поверх localStorage
@@ -146,7 +153,7 @@ export function createDataStore() {
         : { version: 1, expenses: JSON.parse(oldExpenses || '[]'), budgets: JSON.parse(oldBudgets || '{}') }
       if (!validBackup(data)) throw new Error('Invalid storage')
       version = nextVersion
-      setState({ expenses: data.expenses, budgets: data.budgets, revision: getRevision(data), storageReadable: true, budgetReadable: true, ...readBackupMeta() })
+      setState({ expenses: data.expenses, budgets: data.budgets, categories: snapshotCategories(data), revision: getRevision(data), storageReadable: true, budgetReadable: true, ...readBackupMeta() })
       return 'updated'
     } catch {
       setState({ storageReadable: false, budgetReadable: false, ...readBackupMeta() })
@@ -177,11 +184,19 @@ export function createDataStore() {
   }
 
   // Записывает общий снимок данных с новой отметкой изменения
-  function writeSnapshot(expenses, budgets) {
+  function writeSnapshot(expenses, budgets, categories = state.categories) {
     const revision = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`
-    localStorage.setItem(DATA_KEY, JSON.stringify({ version: 1, expenses, budgets, revision }))
+    localStorage.setItem(DATA_KEY, JSON.stringify({ version: 1, expenses, budgets, categories, revision }))
     version = readVersion()
-    setState({ expenses, budgets, revision, storageReadable: true, budgetReadable: true })
+    setState({ expenses, budgets, categories, revision, storageReadable: true, budgetReadable: true })
+  }
+
+  // Добавляет категорию одним снимком, не меняя траты и лимиты.
+  function addCategory(name) {
+    if (!validCategory(name) || !state.storageReadable || !state.budgetReadable || isOutdated()) {
+      throw new Error('Categories unavailable')
+    }
+    writeSnapshot(state.expenses, state.budgets, mergeCategories([...state.categories, name]))
   }
 
   // Запоминает, что копия текущих данных подготовлена
@@ -190,5 +205,5 @@ export function createDataStore() {
     setState(readBackupMeta())
   }
 
-  return { getState: () => state, subscribe, sync, isOutdated, save, replaceAll: writeSnapshot, markBackup }
+  return { getState: () => state, subscribe, sync, isOutdated, save, replaceAll: writeSnapshot, markBackup, addCategory }
 }

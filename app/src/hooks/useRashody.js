@@ -176,6 +176,23 @@ export function useRashody({ focusField, openExpenseForm }) {
     setErrors((current) => ({ ...current, amount: message }))
   }
 
+  // Добавляет категорию и выбирает её, сохраняя остальные поля траты.
+  function addCategory(name) {
+    const existing = data.categories.find((category) => category.toLocaleLowerCase('ru-RU') === name.toLocaleLowerCase('ru-RU')
+      || categoryName(category).toLocaleLowerCase('ru-RU') === name.toLocaleLowerCase('ru-RU'))
+    if (existing) {
+      changeDraft('category', existing)
+      return ''
+    }
+    try {
+      store.addCategory(name)
+      changeDraft('category', name)
+      return ''
+    } catch {
+      return 'Не удалось сохранить категорию. Проверьте хранилище и обновите страницу; сохранённые данные не изменены.'
+    }
+  }
+
   // Проверяет форму и сохраняет новую или изменённую трату
   function submitExpense() {
     const nextErrors = {
@@ -346,7 +363,7 @@ export function useRashody({ focusField, openExpenseForm }) {
 
   return {
     data, month, today, changeMonth, moveMonth,
-    draft, errors, editing, status, changeDraft, showAmountError, submitExpense, cancelEdit,
+    draft, errors, editing, status, changeDraft, showAmountError, submitExpense, cancelEdit, addCategory,
     filters, setFilters, deleted, startEdit, repeatExpense, deleteExpense, undoDelete,
     budgetStatus, limitsVersion, saveLimit, copyBudget,
     backupStatus, backupMetaError, pendingImport, exportBackup, chooseBackupFile, confirmImport, cancelImport,
