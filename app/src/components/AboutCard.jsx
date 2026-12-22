@@ -1,13 +1,23 @@
+import { useState } from 'react'
 import { CARD } from '../lib/classes.js'
 
 // Фото лежит в public/images; путь учитывает папку сайта на GitHub Pages
 const PHOTO_URL = `${import.meta.env.BASE_URL}images/project-dark.png`
+// Заголовок-кнопка, которая раскрывает и сворачивает текст карточки
+const TOGGLE = 'flex w-full min-h-11 items-center justify-between gap-2 p-0 bg-transparent border-0 rounded-sm text-left font-sans text-title-small font-semibold text-on-surface cursor-pointer focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2'
 
-// Рассказывает о проекте и показывает его фото
+// Рассказывает о проекте и показывает его фото; текст раскрывается по нажатию на заголовок
 function AboutCard() {
+  const [isOpen, setIsOpen] = useState(false)
   return (
     <section className={CARD} aria-labelledby="about-title">
-      <h2 id="about-title" className="mt-0 mb-2 text-title-small font-semibold">О проекте</h2>
+      <h2 id="about-title" className="m-0">
+        <button id="about-toggle" type="button" aria-expanded={isOpen} aria-controls="about-text" onClick={() => setIsOpen(!isOpen)} className={TOGGLE}>
+          О проекте
+          <span aria-hidden="true" className={`shrink-0 text-on-surface-variant transition-transform motion-reduce:transition-none${isOpen ? ' rotate-180' : ''}`}>▾</span>
+        </button>
+      </h2>
+      <div id="about-text" hidden={!isOpen} className="mt-2">
       <p className="text-on-surface-variant text-body mt-0 mb-2 leading-normal">
         «Расходы» — личный учёт трат и бюджета в вашем браузере.
       </p>
@@ -46,6 +56,7 @@ function AboutCard() {
           Текущий вид проекта. Нажмите на фото, чтобы увеличить.
         </figcaption>
       </figure>
+      </div>
     </section>
   )
 }
