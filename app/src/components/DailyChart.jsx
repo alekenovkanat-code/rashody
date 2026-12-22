@@ -27,6 +27,15 @@ function DailyChart({ daily, expenses, count, hidden, month, today }) {
     setSelectedMonth(month)
     setSelected(0)
   }
+  // Сумма выбранного дня при прошлом показе: если все траты дня удалили, выбор снимается
+  const selectedAmount = selected ? daily[selected - 1] : 0n
+  const [shown, setShown] = useState({ day: selected, amount: selectedAmount })
+  if (shown.day !== selected || shown.amount !== selectedAmount) {
+    setShown({ day: selected, amount: selectedAmount })
+    if (selected && shown.day === selected && shown.amount > 0n && selectedAmount === 0n) setSelected(0)
+  }
+  // Выбранный день для прокрутки: при новой трате полоса остаётся на нём
+  const selectedRef = useRef(0)
   const max = daily.reduce((a, b) => (a > b ? a : b), 0n)
   const peakDay = daily.indexOf(max) + 1
   const activeDays = daily.filter((amount) => amount > 0n).length
@@ -42,10 +51,20 @@ function DailyChart({ daily, expenses, count, hidden, month, today }) {
     setEdges((current) => (current.start === start && current.end === end ? current : { start, end }))
   }, [])
 
-  // При открытии месяца или раздела прокручивает полосу так, чтобы нужный день был виден справа
+  // Запоминает выбранный день для прокрутки
+  useLayoutEffect(() => {
+    selectedRef.current = selected
+  }, [selected])
+
+  // При открытии месяца или раздела прокручивает полосу так, чтобы нужный день был виден справа; выбранный день остаётся на экране
   useLayoutEffect(() => {
     const element = scroller.current
     if (hidden || !element || !element.clientWidth) return
+    if (selectedRef.current) {
+      document.getElementById(`daily-day-${selectedRef.current}`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+      updateEdges()
+      return
+    }
     element.scrollLeft = Math.max(0, startDay * DAY_WIDTH - element.clientWidth + DAY_WIDTH / 2)
     updateEdges()
   }, [hidden, month, count, startDay, updateEdges])
