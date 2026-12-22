@@ -34,9 +34,10 @@ function GoalsCard({ hidden, today, goals, readable, status, canUndo, onAdd, onM
     requestAnimationFrame(() => document.getElementById('goal-name')?.focus())
   }
 
-  // Сворачивает форму, убирает подсказки и возвращает курсор на кнопку «Добавить цель»
+  // Сворачивает и очищает форму, убирает подсказки и возвращает курсор на кнопку «Добавить цель»
   function closeForm() {
     setIsFormOpen(false)
+    setDraft(EMPTY_DRAFT)
     setErrors(NO_ERRORS)
     requestAnimationFrame(() => document.getElementById('open-goal-form')?.focus())
   }

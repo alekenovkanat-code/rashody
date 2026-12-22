@@ -24,7 +24,7 @@ function SpendCard({ category, color, amount, date, comment, disabled, onRepeat,
         <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{categoryName(category)}</span>
         <time className="sr-only" dateTime={date}>{formatDate(date)}</time>
         {comment ? (
-          <p className="m-0 min-w-0 text-on-surface-variant [overflow-wrap:anywhere] whitespace-pre-wrap">
+          <p title={comment} className="m-0 min-w-0 text-on-surface-variant [overflow-wrap:anywhere] whitespace-pre-wrap line-clamp-1">
             {splitComment(comment).map((part, index) => (part.tag ? (
               <button
                 key={index}

@@ -47,9 +47,10 @@ function SubscriptionsCard({ hidden, categories, subscriptions, readable, status
     requestAnimationFrame(() => document.getElementById('subscription-name')?.focus())
   }
 
-  // Сворачивает форму новой подписки и возвращает курсор на кнопку «Добавить подписку»
+  // Сворачивает и очищает форму новой подписки и возвращает курсор на кнопку «Добавить подписку»
   function closeForm() {
     setIsFormOpen(false)
+    setDraft(emptyDraft(categories))
     setErrors(NO_ERRORS)
     requestAnimationFrame(() => document.getElementById('open-subscription-form')?.focus())
   }

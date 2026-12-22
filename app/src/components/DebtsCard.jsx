@@ -41,9 +41,10 @@ function DebtsCard({ hidden, today, debts, readable, status, canUndo, onAdd, onR
     requestAnimationFrame(() => document.getElementById('debt-person')?.focus())
   }
 
-  // Сворачивает форму, убирает подсказки и возвращает курсор на кнопку «Добавить долг»
+  // Сворачивает и очищает форму, убирает подсказки и возвращает курсор на кнопку «Добавить долг»
   function closeForm() {
     setIsFormOpen(false)
+    setDraft(emptyDraft(today))
     setErrors(NO_ERRORS)
     requestAnimationFrame(() => document.getElementById('open-debt-form')?.focus())
   }

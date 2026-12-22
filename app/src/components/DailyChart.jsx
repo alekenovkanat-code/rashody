@@ -124,7 +124,7 @@ function DailyChart({ daily, expenses, count, hidden, month, today }) {
             <div
               ref={scroller}
               onScroll={updateEdges}
-              className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain [scrollbar-width:thin] [scrollbar-color:var(--color-outline)_transparent]"
+              className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain [scrollbar-width:none]"
             >
               <ChartBars
                 daily={daily}
