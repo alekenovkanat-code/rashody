@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, CARD, FIELD, LABEL } from '../lib/classes.js'
 import { CATEGORIES } from '../lib/constants.js'
+import { backupMissing, joinWords } from '../lib/dataStore.js'
 import { canShareFiles } from '../lib/share.js'
 import ExcelExport from './ExcelExport.jsx'
 
@@ -27,6 +28,15 @@ function getReminder(data, metaError) {
   return data.backupMeta.revision === data.revision ? '' : 'Есть изменения после последней копии'
 }
 
+// Возвращает, что будет заменено из копии и что останется прежним
+function getReplaceText(backup) {
+  if (!backup) return ''
+  const missing = backupMissing(backup)
+  const replaced = joinWords(['траты', 'категории', 'бюджеты', ...['цели копилки', 'долги'].filter((item) => !missing.includes(item))])
+  const kept = missing.length ? ` ${joinWords(missing).replace(/^./, (letter) => letter.toUpperCase())} останутся прежними: в этой копии их нет.` : ''
+  return `Все текущие ${replaced} будут заменены.${kept}`
+}
+
 // Показывает скачивание и восстановление резервной копии
 function BackupCard({ data, month, metaError, status, pendingImport, onExport, onShare, onFileChoose, onImportConfirm, onImportCancel }) {
   const reminder = getReminder(data, metaError)
@@ -43,7 +53,7 @@ function BackupCard({ data, month, metaError, status, pendingImport, onExport, o
   return (
     <section className={CARD} id="backup-section" aria-labelledby="backup-title">
       <h2 id="backup-title" className="mt-0 mb-2 text-title font-semibold">Резервная копия</h2>
-      <p className="text-on-surface-variant text-body my-2">Расходы, категории, бюджеты всех месяцев и цели копилки в одном файле.</p>
+      <p className="text-on-surface-variant text-body my-2">Расходы, категории, бюджеты всех месяцев, цели копилки и долги в одном файле.</p>
       <p id="backup-last" className="text-on-surface-variant text-body mt-0 mb-2">{getLastBackupText(data)}</p>
       <p
         id="backup-reminder"
@@ -82,13 +92,11 @@ function BackupCard({ data, month, metaError, status, pendingImport, onExport, o
       >
         <p id="import-description" className="text-on-surface-variant text-body">
           {pendingImport
-            ? `В копии: трат — ${pendingImport.expenses.length}, категорий — ${pendingImport.categories.length}, месяцев бюджета — ${Object.keys(pendingImport.budgets).length}${pendingImport.goals === null ? '' : `, целей копилки — ${pendingImport.goals.length}`}.`
+            ? `В копии: трат — ${pendingImport.expenses.length}, категорий — ${pendingImport.categories.length}, месяцев бюджета — ${Object.keys(pendingImport.budgets).length}${pendingImport.goals === null ? '' : `, целей копилки — ${pendingImport.goals.length}`}${pendingImport.debts === null ? '' : `, долгов — ${pendingImport.debts.length}`}.`
             : ''}
         </p>
         <p className="text-on-surface-variant text-body my-2">
-          {pendingImport?.goals === null
-            ? 'Все текущие траты, категории и бюджеты будут заменены. Цели копилки останутся прежними: в этой копии их нет.'
-            : 'Все текущие траты, категории, бюджеты и цели копилки будут заменены.'}
+          {getReplaceText(pendingImport)}
         </p>
         <button id="confirm-import" type="button" onClick={onImportConfirm} className={`${BUTTON_PRIMARY} w-full mt-4 text-body`}>
           Заменить данные из копии

@@ -1,5 +1,6 @@
 import { mergeCategories, validCategory } from './categories.js'
 import { validDate, validMonth } from './dates.js'
+import { validDebts } from './debts.js'
 import { validGoals } from './goals.js'
 
 // Ключи и формат данных те же, что у старой страницы
@@ -53,9 +54,12 @@ export function parseBackup(text) {
   const data = JSON.parse(text)
   if (!validBackup(data)) throw new Error('Invalid backup')
   if (data.goals !== undefined && !validGoals(data.goals)) throw new Error('Invalid goals')
+  if (data.debts !== undefined && !validDebts(data.debts)) throw new Error('Invalid debts')
   return {
     // null — в копии нет целей (старая копия): текущие цели не меняются
     goals: data.goals === undefined ? null : data.goals,
+    // null — в копии нет долгов (старая копия): текущие долги не меняются
+    debts: data.debts === undefined ? null : data.debts,
     categories: snapshotCategories(data),
     expenses: data.expenses.map(({ minor, category, date, comment }) => ({ minor, category, date, comment })),
     budgets: Object.fromEntries(Object.entries(data.budgets).map(([month, limits]) => [month, { ...limits }])),
@@ -211,4 +215,19 @@ export function createDataStore() {
   }
 
   return { getState: () => state, subscribe, sync, isOutdated, save, replaceAll: writeSnapshot, markBackup, addCategory }
+}
+
+// Соединяет слова через запятую и «и» перед последним: «траты, категории и бюджеты»
+export function joinWords(words) {
+  return words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} и ${words.at(-1)}`
+}
+
+// Перечисляет, что кроме трат есть в копии: цели копилки и долги
+export function backupExtras(backup) {
+  return [backup.goals === null ? '' : 'цели копилки', backup.debts === null ? '' : 'долги'].filter(Boolean)
+}
+
+// Перечисляет, чего нет в старой копии: эти данные останутся прежними
+export function backupMissing(backup) {
+  return [backup.goals === null ? 'цели копилки' : '', backup.debts === null ? 'долги' : ''].filter(Boolean)
 }
