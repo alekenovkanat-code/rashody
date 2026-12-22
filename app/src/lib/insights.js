@@ -1,5 +1,5 @@
 import { getShare } from './blocks.js'
-import { daysInMonth, shiftMonth } from './dates.js'
+import { daysInMonth, localDate, shiftMonth } from './dates.js'
 import { normalize } from './quickEntry.js'
 import { sumExpenses, summarizeMonth } from './summary.js'
 
@@ -65,4 +65,34 @@ export function getMonthResult(expenses, budgets, today) {
     comparison: earlierTotal > 0n ? { month: earlierMonth, difference: summary.total - earlierTotal } : null,
     balance: summary.limitCount > 0 ? summary.balance : null,
   }
+}
+
+const WEEK_DAYS_TO = ['понедельнику', 'вторнику', 'среде', 'четвергу', 'пятнице', 'субботе', 'воскресенью']
+const PAST_WEEKS = 4
+
+// Сдвигает дату вида 2026-12-24 на заданное число дней
+function shiftDate(date, days) {
+  const next = new Date(`${date}T12:00:00`)
+  next.setDate(next.getDate() + days)
+  return localDate(next)
+}
+
+// Складывает траты с первой по последнюю дату включительно
+function sumBetween(expenses, from, to) {
+  return sumExpenses(expenses.filter((expense) => expense.date >= from && expense.date <= to))
+}
+
+// Сравнивает траты с понедельника по сегодня со средним за 4 прошлые недели к тому же дню; null — раньше трат не было
+export function getWeekPace(expenses, today) {
+  const dayIndex = (new Date(`${today}T12:00:00`).getDay() + 6) % 7
+  const monday = shiftDate(today, -dayIndex)
+  const current = sumBetween(expenses, monday, today)
+  let pastTotal = 0n
+  for (let week = 1; week <= PAST_WEEKS; week += 1) {
+    pastTotal += sumBetween(expenses, shiftDate(monday, -7 * week), shiftDate(today, -7 * week))
+  }
+  if (pastTotal === 0n) return null
+  // Среднее округляется до целых тенге: 100 тиын в тенге
+  const usual = ((pastTotal + BigInt(PAST_WEEKS) * 50n) / (BigInt(PAST_WEEKS) * 100n)) * 100n
+  return { current, usual, dayTo: WEEK_DAYS_TO[dayIndex], isOver: current * 100n >= usual * 120n && current > 0n }
 }

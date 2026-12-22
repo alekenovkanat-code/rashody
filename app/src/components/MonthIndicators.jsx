@@ -1,6 +1,6 @@
 import { getShare } from '../lib/blocks.js'
 import { formatDayMonth, formatMonthIn } from '../lib/dates.js'
-import { compareToPrevious, getDailyAllowance } from '../lib/insights.js'
+import { compareToPrevious, getDailyAllowance, getWeekPace } from '../lib/insights.js'
 import { formatTotal } from '../lib/money.js'
 
 // Возвращает среднюю трату с округлением до тиына
@@ -23,6 +23,7 @@ function MonthIndicators({ month, today, expenses, summary, budgetReadable }) {
   const isOverrun = balance < 0n
   const isCurrent = month === today.slice(0, 7)
   const comparison = isCurrent ? compareToPrevious(expenses, today) : null
+  const week = isCurrent ? getWeekPace(expenses, today) : null
   const allowance = isCurrent && hasBudget ? getDailyAllowance(balance, today) : null
   const spentShare = Math.min(getShare(total, budgetTotal), 100)
 
@@ -38,6 +39,11 @@ function MonthIndicators({ month, today, expenses, summary, budgetReadable }) {
           {count ? <span id="dashboard-average">{`, средняя трата ${getAverage(total, count)}`}</span> : null}
         </p>
         {comparison ? <p id="month-comparison" className="mt-1 mb-0 text-body font-semibold [overflow-wrap:anywhere] tabular-nums">{getComparisonText(comparison)}</p> : null}
+        {week ? (
+          <p id="week-pace" className={`mt-1 mb-0 text-body [overflow-wrap:anywhere] tabular-nums ${week.isOver ? 'text-error font-semibold' : 'text-on-surface-variant'}`}>
+            {`На этой неделе ${formatTotal(week.current)} — обычно ${formatTotal(week.usual)} к ${week.dayTo}${week.isOver ? ' · больше обычного' : ''}`}
+          </p>
+        ) : null}
       </section>
       <section className="min-w-0 w-full sm:w-96" aria-label="Бюджет">
         {hasBudget ? (
