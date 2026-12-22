@@ -97,6 +97,7 @@ function App() {
         <OverviewSection
           hidden={view !== 'overview'}
           debts={debts.debts}
+          subscriptions={subscriptions.subscriptions}
           month={month}
           today={rashody.today}
           expenses={data.expenses}

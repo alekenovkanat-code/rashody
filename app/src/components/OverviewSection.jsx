@@ -11,12 +11,12 @@ import { getMonthResult } from '../lib/insights.js'
 const PANEL_CLASS = 'min-w-0 rounded-xl bg-surface-container p-4 sm:p-6'
 
 // Показывает раздел «Обзор»
-function OverviewSection({ hidden, month, today, expenses, budgets, summary, budgetReadable, debts, onCategoryOpen, onExpenseAdd, onReportOpen }) {
+function OverviewSection({ hidden, month, today, expenses, budgets, summary, budgetReadable, debts, subscriptions, onCategoryOpen, onExpenseAdd, onReportOpen }) {
   const isCurrent = month === today.slice(0, 7)
   return (
     <section id="overview" aria-label="Обзор месяца" hidden={hidden}>
       {isCurrent ? <MonthResult result={getMonthResult(expenses, budgets, today)} budgetReadable={budgetReadable} onReportOpen={onReportOpen} /> : null}
-      {isCurrent ? <MonthlyExpenses expenses={expenses} today={today} onAdd={onExpenseAdd} /> : null}
+      {isCurrent ? <MonthlyExpenses expenses={expenses} subscriptions={subscriptions} today={today} onAdd={onExpenseAdd} /> : null}
       <MonthIndicators month={month} today={today} expenses={expenses} summary={summary} budgetReadable={budgetReadable} />
       <DebtsSummary debts={debts} />
       <CategoryBlocks categories={summary.categories} total={summary.total} onOpen={onCategoryOpen} />

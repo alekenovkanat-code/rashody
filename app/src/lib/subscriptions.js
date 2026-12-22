@@ -1,5 +1,7 @@
 import { validCategory } from './categories.js'
+import { daysInMonth, localDate } from './dates.js'
 import { formatForInput, newExpenseAmountError, wholeAmountToMinor } from './money.js'
+import { normalize } from './quickEntry.js'
 
 // Подписки хранятся отдельно от трат: трата появляется только по нажатию, а старая страница работает как раньше
 export const SUBSCRIPTIONS_KEY = 'rashody.subscriptions.v1'
@@ -100,4 +102,40 @@ export function sortSubscriptions(subscriptions) {
 // Складывает суммы всех подписок за месяц
 export function monthlyTotal(subscriptions) {
   return subscriptions.reduce((sum, item) => sum + item.minor, 0)
+}
+
+// Возвращает ключ траты для сравнения: название без регистра и знаков плюс категория
+export function expenseKey(name, category) {
+  return JSON.stringify([normalize(name).trim(), category])
+}
+
+// Возвращает день списания в месяце: 31 в 30-дневном месяце — последний день
+function chargeDay(day, month) {
+  return Math.min(day, daysInMonth(month))
+}
+
+// Возвращает следующий день после даты год-месяц-день
+function nextDay(date) {
+  const next = new Date(`${date}T12:00:00`)
+  next.setDate(next.getDate() + 1)
+  return localDate(next)
+}
+
+// Проверяет, есть ли в месяце трата с названием и категорией подписки
+function isRecorded(item, expenses, month) {
+  const key = expenseKey(item.name, item.category)
+  return expenses.some((expense) => expense.date.slice(0, 7) === month && expenseKey(expense.comment, expense.category) === key)
+}
+
+// Находит подписки на завтра (напоминание) и уже наступившие, но не записанные в этом месяце (кнопка)
+export function findSubscriptionsDue(subscriptions, expenses, today) {
+  const month = today.slice(0, 7)
+  const day = Number(today.slice(8))
+  const tomorrow = nextDay(today)
+  const tomorrowMonth = tomorrow.slice(0, 7)
+  const sorted = sortSubscriptions(subscriptions)
+  return {
+    tomorrow: sorted.filter((item) => chargeDay(item.day, tomorrowMonth) === Number(tomorrow.slice(8)) && !isRecorded(item, expenses, tomorrowMonth)),
+    due: sorted.filter((item) => chargeDay(item.day, month) <= day && !isRecorded(item, expenses, month)),
+  }
 }
