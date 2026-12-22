@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { BUTTON_SECONDARY, ERROR_TEXT } from '../lib/classes.js'
 import { formatTotal } from '../lib/money.js'
 import { findMonthlyExpenses } from '../lib/insights.js'
-import { expenseKey, findSubscriptionsDue } from '../lib/subscriptions.js'
+import { expenseKey } from '../lib/sameExpense.js'
+import { findSubscriptionsDue } from '../lib/subscriptions.js'
 
 // Сколько кнопок показывать сразу, чтобы итог месяца оставался на первом экране
 const MAX_BUTTONS = 4

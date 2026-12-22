@@ -1,7 +1,7 @@
 import { validCategory } from './categories.js'
 import { daysInMonth, localDate } from './dates.js'
 import { formatForInput, newExpenseAmountError, wholeAmountToMinor } from './money.js'
-import { normalize } from './quickEntry.js'
+import { expenseKey } from './sameExpense.js'
 
 // Подписки хранятся отдельно от трат: трата появляется только по нажатию, а старая страница работает как раньше
 export const SUBSCRIPTIONS_KEY = 'rashody.subscriptions.v1'
@@ -102,13 +102,6 @@ export function sortSubscriptions(subscriptions) {
 // Складывает суммы всех подписок за месяц
 export function monthlyTotal(subscriptions) {
   return subscriptions.reduce((sum, item) => sum + item.minor, 0)
-}
-
-// Возвращает ключ траты для сравнения: название без регистра и знаков плюс категория.
-// Название только из знаков или эмодзи («🎬», «+++») сравнивается как есть, чтобы не совпасть с тратой без комментария
-export function expenseKey(name, category) {
-  const words = normalize(name).trim()
-  return JSON.stringify([words || name.trim().toLocaleLowerCase('ru-RU'), category])
 }
 
 // Проверяет, есть ли уже точно такая подписка: то же название, сумма, категория и день; exceptId — подписка, которую меняют
