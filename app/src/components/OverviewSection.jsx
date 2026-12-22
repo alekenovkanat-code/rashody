@@ -7,7 +7,7 @@ import MonthlyExpenses from './MonthlyExpenses.jsx'
 import RecentExpenses from './RecentExpenses.jsx'
 import { getMonthResult } from '../lib/insights.js'
 
-const PANEL_CLASS = 'min-w-0 rounded-xl bg-surface-container p-4 sm:p-6'
+const PANEL_CLASS = 'min-w-0 rounded-xl bg-surface-container p-4'
 
 // Показывает раздел «Обзор»
 function OverviewSection({ hidden, month, today, expenses, budgets, summary, budgetReadable, debts, subscriptions, onCategoryOpen, onExpenseAdd, onReportOpen }) {
@@ -19,12 +19,12 @@ function OverviewSection({ hidden, month, today, expenses, budgets, summary, bud
       <MonthIndicators month={month} today={today} expenses={expenses} summary={summary} budgetReadable={budgetReadable} />
       <DebtsSummary debts={debts} />
       <CategoryBlocks categories={summary.categories} total={summary.total} onOpen={onCategoryOpen} />
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
         <RecentExpenses expenses={summary.monthExpenses} categories={summary.categories.map((item) => item.category)} />
         <section className={PANEL_CLASS} aria-labelledby="daily-title">
-          <div className="flex justify-between items-start gap-4 mb-4">
+          <div className="flex justify-between items-start gap-4 mb-2">
             <div>
-              <h2 id="daily-title" className="mt-0 mb-2 text-title font-semibold">Расходы по дням</h2>
+              <h2 id="daily-title" className="mt-0 mb-1 text-title-small font-semibold">Расходы по дням</h2>
               <p className="text-on-surface-variant text-label m-0">По дням выбранного месяца</p>
             </div>
             <span className="text-caption text-on-surface-variant whitespace-nowrap pt-0 max-[520px]:hidden">

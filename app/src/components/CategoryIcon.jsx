@@ -7,16 +7,16 @@ const ICONS = {
   Другое: 'M4 4h6v6H4Zm10 0h6v6h-6ZM4 14h6v6H4Zm10 0h6v6h-6Z',
 }
 
-// Показывает цветной значок категории
-function CategoryIcon({ category, color }) {
+// Показывает цветной значок категории; small — 32 px для плотных списков
+function CategoryIcon({ category, color, small = false }) {
   const path = Object.hasOwn(ICONS, category) ? ICONS[category] : ICONS.Другое
   return (
     <span
-      className="category-icon inline-flex items-center justify-center w-11 h-11 shrink-0 rounded-full bg-[var(--category-color)] text-on-block"
+      className={`category-icon inline-flex items-center justify-center ${small ? 'w-8 h-8' : 'w-11 h-11'} shrink-0 rounded-full bg-[var(--category-color)] text-on-block`}
       style={{ '--category-color': color }}
       aria-hidden="true"
     >
-      <Icon className="w-6 h-6"><path d={path} /></Icon>
+      <Icon className={small ? 'w-5 h-5' : 'w-6 h-6'}><path d={path} /></Icon>
     </span>
   )
 }

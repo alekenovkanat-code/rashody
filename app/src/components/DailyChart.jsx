@@ -46,7 +46,7 @@ function DailyChart({ daily, count, hidden }) {
           </div>
         )}
       </div>
-      <p id="daily-description" className="text-on-surface-variant text-label mt-4 mb-0">
+      <p id="daily-description" className="text-on-surface-variant text-label mt-2 mb-0">
         {count
           ? `Максимум за день: ${formatTotal(max)} · ${peakDay} число. Дней с тратами: ${activeDays}.`
           : 'Добавьте трату, чтобы увидеть динамику.'}

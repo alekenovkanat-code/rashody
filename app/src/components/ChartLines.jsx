@@ -1,7 +1,9 @@
 import { formatNumber, formatTotal } from '../lib/money.js'
 
 const TOP = 16
-const BOTTOM = 192
+const BOTTOM = 128
+// Высота рисунка: линия, подписи дней под ней
+const HEIGHT = 156
 const TEXT = { fill: 'var(--color-on-surface-variant)', fontSize: 'var(--text-caption)' }
 
 // Сокращает сумму для подписи оси: 12 тыс., 1,5 млн
@@ -28,7 +30,7 @@ function ChartLines({ daily, max, peakDay, width, compact }) {
   return (
     <svg
       className="w-full h-auto block overflow-visible"
-      viewBox={`0 0 ${width} 224`}
+      viewBox={`0 0 ${width} ${HEIGHT}`}
       role="img"
       aria-labelledby="daily-svg-title daily-svg-description"
     >
@@ -46,7 +48,7 @@ function ChartLines({ daily, max, peakDay, width, compact }) {
       <path d={`${line} L${right},${BOTTOM} L${left},${BOTTOM} Z`} fill="var(--color-chart-line)" fillOpacity="0.12" />
       <path d={line} fill="none" stroke="var(--color-chart-line)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
       {[1, 5, 10, 15, 20, 25, daily.length].map((day) => (
-        <text key={day} x={points[day - 1][0]} y="214" textAnchor="middle" {...TEXT}>{day}</text>
+        <text key={day} x={points[day - 1][0]} y={HEIGHT - 6} textAnchor="middle" {...TEXT}>{day}</text>
       ))}
       <circle cx={peakX} cy={peakY} r="4" fill="var(--color-chart-line)" stroke="var(--color-surface-container)" strokeWidth="2" />
     </svg>
