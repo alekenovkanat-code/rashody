@@ -10,6 +10,7 @@ import OverviewSection from './components/OverviewSection.jsx'
 import PageHeader from './components/PageHeader.jsx'
 import QuickEntry from './components/QuickEntry.jsx'
 import ReportSection from './components/ReportSection.jsx'
+import { buildYearReport } from './lib/yearReport.js'
 import SectionNav from './components/SectionNav.jsx'
 import { useNavigation } from './hooks/useNavigation.js'
 import { useRashody } from './hooks/useRashody.js'
@@ -160,7 +161,9 @@ function App() {
           onDelete={goals.deleteGoal}
           onUndo={goals.undoDelete}
         />
-        <ReportSection hidden={view !== 'report'} month={month} report={buildReport(data.expenses, summary, month)} />
+        <ReportSection hidden={view !== 'report'} month={month} report={buildReport(data.expenses, summary, month)}
+          yearReport={buildYearReport(data.expenses, goals.goals, month.slice(0, 4))}
+        />
         <MoreSection hidden={view !== 'more'}>
           <BackupCard
             data={data}

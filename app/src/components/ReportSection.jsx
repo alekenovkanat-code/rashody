@@ -1,11 +1,39 @@
 import { useState } from 'react'
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, CARD, FIELD, LABEL } from '../lib/classes.js'
 import { formatMonth } from '../lib/dates.js'
+import YearReport from './YearReport.jsx'
+
+const MODE_KEY = 'rashody.report-mode.v1'
+const MODES = [
+  { mode: 'month', label: 'Месяц' },
+  { mode: 'year', label: 'Год' },
+]
+
+// Читает сохранённый выбор «Месяц» или «Год»
+function readMode() {
+  try {
+    return localStorage.getItem(MODE_KEY) === 'year' ? 'year' : 'month'
+  } catch {
+    return 'month'
+  }
+}
 
 // Показывает раздел «Отчёт»: итоги месяца и текст для копирования
-function ReportSection({ hidden, month, report }) {
+function ReportSection({ hidden, month, report, yearReport }) {
   const [isOpen, setIsOpen] = useState(true)
   const [copyStatus, setCopyStatus] = useState('')
+  const [mode, setMode] = useState(readMode)
+
+  // Переключает отчёт на месяц или год и запоминает выбор
+  function chooseMode(nextMode) {
+    setMode(nextMode)
+    setCopyStatus('')
+    try {
+      localStorage.setItem(MODE_KEY, nextMode)
+    } catch {
+      // Без хранилища выбор работает до перезагрузки
+    }
+  }
 
   // Копирует текст отчёта в буфер обмена
   async function copyReport() {
@@ -20,7 +48,7 @@ function ReportSection({ hidden, month, report }) {
   return (
     <section id="report-section" hidden={hidden} className={CARD} aria-labelledby="report-title">
       <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-        <h2 id="report-title" className="m-0 text-title font-semibold">Отчёт за месяц</h2>
+        <h2 id="report-title" className="m-0 text-title font-semibold">{mode === 'year' ? 'Итоги года' : 'Отчёт за месяц'}</h2>
         <button
           id="toggle-report"
           type="button"
@@ -32,7 +60,23 @@ function ReportSection({ hidden, month, report }) {
           {isOpen ? 'Свернуть' : 'Развернуть'}
         </button>
       </div>
-      <div id="report-content" hidden={!isOpen} className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+      <div id="report-content" hidden={!isOpen}>
+      <div role="group" aria-label="Период отчёта" className="inline-flex p-1 mb-4 rounded-full bg-surface-container-high gap-1">
+        {MODES.map((item) => (
+          <button
+            key={item.mode}
+            id={`report-mode-${item.mode}`}
+            type="button"
+            aria-pressed={item.mode === mode}
+            onClick={() => chooseMode(item.mode)}
+            className="min-w-11 min-h-11 px-6 rounded-full text-body font-semibold text-on-surface-variant cursor-pointer aria-pressed:bg-primary aria-pressed:text-on-primary hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2 transition-colors motion-reduce:transition-none"
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+      {mode === 'year' && <YearReport report={yearReport} />}
+      <div hidden={mode === 'year'} className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
         <div className="min-w-0 p-4 rounded-lg bg-surface">
           <p id="report-month" className="text-body text-on-surface-variant mt-0 mb-2 first-letter:uppercase">{formatMonth(month)}</p>
           <p
@@ -77,6 +121,7 @@ function ReportSection({ hidden, month, report }) {
           </button>
           <p id="report-copy-status" role="status" className="mt-2 mb-0 text-body empty:hidden">{copyStatus}</p>
         </div>
+      </div>
       </div>
     </section>
   )
