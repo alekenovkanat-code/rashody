@@ -156,6 +156,7 @@ function App() {
           status={goals.status}
           canUndo={goals.canUndo}
           onAdd={goals.addGoal}
+          onMove={goals.moveMoney}
           onDelete={goals.deleteGoal}
           onUndo={goals.undoDelete}
         />

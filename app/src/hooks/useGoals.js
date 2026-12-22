@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createGoal, GOALS_KEY, readGoals, writeGoals } from '../lib/goals.js'
+import { formatTotal } from '../lib/money.js'
 
 // Хранит цели копилки, сохраняет их и умеет отменить удаление
 export function useGoals(today) {
@@ -42,6 +43,17 @@ export function useGoals(today) {
     return true
   }
 
+  // Кладёт сумму в копилку цели или берёт из неё (minor со знаком минус); false — не сохранилось
+  function moveMoney(id, minor) {
+    const goal = stored.goals.find((item) => item.id === id)
+    if (!goal) return false
+    const changed = { ...goal, deposits: [...goal.deposits, { date: today, minor }] }
+    if (!save(stored.goals.map((item) => (item.id === id ? changed : item)))) return false
+    setRemoved(null)
+    setStatus(minor > 0 ? `Отложено ${formatTotal(minor)} на «${goal.name}».` : `Взято ${formatTotal(-minor)} из «${goal.name}».`)
+    return true
+  }
+
   // Удаляет цель и запоминает её для отмены
   function deleteGoal(id) {
     const index = stored.goals.findIndex((goal) => goal.id === id)
@@ -67,5 +79,5 @@ export function useGoals(today) {
     setRemoved(null)
   }
 
-  return { goals: stored.goals, readable: stored.readable, status, canUndo: removed !== null, addGoal, deleteGoal, undoDelete }
+  return { goals: stored.goals, readable: stored.readable, status, canUndo: removed !== null, addGoal, moveMoney, deleteGoal, undoDelete }
 }

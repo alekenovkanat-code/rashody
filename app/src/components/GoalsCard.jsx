@@ -10,7 +10,7 @@ const NO_ERRORS = { name: '', amount: '', deadline: '' }
 const FIELD_IDS = { name: 'goal-name', amount: 'goal-amount', deadline: 'goal-deadline' }
 
 // Показывает копилку: цели и форму новой цели
-function GoalsCard({ hidden, today, goals, readable, status, canUndo, onAdd, onDelete, onUndo }) {
+function GoalsCard({ hidden, today, goals, readable, status, canUndo, onAdd, onMove, onDelete, onUndo }) {
   const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [errors, setErrors] = useState(NO_ERRORS)
   const currentMonth = today.slice(0, 7)
@@ -52,7 +52,9 @@ function GoalsCard({ hidden, today, goals, readable, status, canUndo, onAdd, onD
       ) : null}
       {goals.length > 0 ? (
         <ul id="goals-list" className="list-none m-0 mb-4 p-0 grid grid-cols-1 gap-2">
-          {goals.map((goal) => <GoalItem key={goal.id} goal={goal} onDelete={onDelete} />)}
+          {goals.map((goal, index) => (
+            <GoalItem key={goal.id} goal={goal} index={index} currentMonth={currentMonth} onMove={onMove} onDelete={onDelete} />
+          ))}
         </ul>
       ) : null}
       {readable && goals.length === 0 ? <p id="goals-empty" className="text-body mt-0 mb-4">Целей пока нет. Добавьте первую.</p> : null}
