@@ -1,8 +1,11 @@
+import { getShare } from './blocks.js'
 import { daysInMonth, shiftMonth } from './dates.js'
 import { normalize } from './quickEntry.js'
-import { sumExpenses } from './summary.js'
+import { sumExpenses, summarizeMonth } from './summary.js'
 
 const MAX_MONTHLY = 4
+// Сколько первых дней месяца видны итоги прошлого
+const RESULT_DAYS = 7
 
 // Делит остаток бюджета на оставшиеся дни месяца вместе с сегодняшним; без копеек
 export function getDailyAllowance(balance, today) {
@@ -43,4 +46,23 @@ export function findMonthlyExpenses(expenses, today) {
     .map((group) => pick(group, previous)[0])
     .sort((first, second) => second.minor - first.minor)
     .slice(0, MAX_MONTHLY)
+}
+
+// Готовит итоги прошлого месяца для первых дней нового; null — показывать нечего
+export function getMonthResult(expenses, budgets, today) {
+  if (Number(today.slice(8)) > RESULT_DAYS) return null
+  const month = shiftMonth(today.slice(0, 7), -1)
+  if (!month) return null
+  const summary = summarizeMonth(expenses, budgets, month)
+  if (summary.total === 0n) return null
+  const top = summary.categories.reduce((best, item) => (item.amount > best.amount ? item : best))
+  const earlierMonth = shiftMonth(month, -1)
+  const earlierTotal = earlierMonth ? sumExpenses(expenses.filter(({ date }) => date.slice(0, 7) === earlierMonth)) : 0n
+  return {
+    month,
+    total: summary.total,
+    top: { category: top.category, amount: top.amount, share: Math.round(getShare(top.amount, summary.total)) },
+    comparison: earlierTotal > 0n ? { month: earlierMonth, difference: summary.total - earlierTotal } : null,
+    balance: summary.limitCount > 0 ? summary.balance : null,
+  }
 }

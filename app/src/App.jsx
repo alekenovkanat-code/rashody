@@ -40,6 +40,12 @@ function App() {
     navigation.openHistory()
   }
 
+  // Открывает «Отчёт» за указанный месяц
+  function openReport(reportMonth) {
+    rashody.changeMonth(reportMonth)
+    window.location.hash = '#report-section'
+  }
+
   // Скрытые разделы остаются на странице, чтобы введённое не терялось
   return (
     <>
@@ -81,10 +87,12 @@ function App() {
           month={month}
           today={rashody.today}
           expenses={data.expenses}
+          budgets={data.budgets}
           summary={summary}
           budgetReadable={data.budgetReadable}
           onCategoryOpen={openCategory}
           onExpenseAdd={rashody.addQuickExpense}
+          onReportOpen={openReport}
         />
         <ExpensesSection hidden={view !== 'expenses'} total={summary.total} count={summary.monthExpenses.length}>
           <ExpenseForm
