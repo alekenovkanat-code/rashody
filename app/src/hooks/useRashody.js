@@ -381,23 +381,51 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     setBudgetStatus(`Лимитов перенесено: ${missing.length}. Уже заданные суммы сохранены.`)
   }
 
-  // Готовит и скачивает резервную копию
-  function exportBackup() {
+  // Собирает текст резервной копии и имя файла; null — данные не прочитались, неполная копия не создаётся
+  function prepareBackup() {
     syncStorage()
     const { expenses, budgets, categories, storageReadable, budgetReadable } = store.getState()
     const { goals, readable: goalsReadable } = readGoals()
     if (!storageReadable || !budgetReadable || !goalsReadable) {
       setBackupStatus('Не удалось прочитать все данные. Неполная копия не создана.')
-      return
+      return null
     }
-    downloadJson(JSON.stringify({ version: 1, expenses, budgets, categories, goals }, null, 2), `rashody-${localDate(new Date())}.json`)
-    setBackupStatus('Копия подготовлена. Проверьте папку загрузок.')
+    return { text: JSON.stringify({ version: 1, expenses, budgets, categories, goals }, null, 2), fileName: `rashody-${localDate(new Date())}.json` }
+  }
+
+  // Запоминает дату и состояние данных последней копии
+  function markBackupDone(errorText) {
     try {
       store.markBackup()
       setBackupMetaError('')
     } catch {
-      setBackupMetaError('Не удалось сохранить отметку копии. Состояние копии неизвестно; проверьте папку загрузок.')
+      setBackupMetaError(errorText)
     }
+  }
+
+  // Готовит и скачивает резервную копию
+  function exportBackup() {
+    const backup = prepareBackup()
+    if (!backup) return
+    downloadJson(backup.text, backup.fileName)
+    setBackupStatus('Копия подготовлена. Проверьте папку загрузок.')
+    markBackupDone('Не удалось сохранить отметку копии. Состояние копии неизвестно; проверьте папку загрузок.')
+  }
+
+  // Отправляет ту же копию через системное окно «Поделиться»; закрытое без выбора окно — не ошибка
+  async function shareBackup() {
+    const backup = prepareBackup()
+    if (!backup) return
+    setBackupStatus('')
+    try {
+      const file = new File([backup.text], backup.fileName, { type: 'application/json' })
+      await navigator.share({ files: [file], title: 'Копия «Расходы»' })
+    } catch (error) {
+      if (error?.name !== 'AbortError') setBackupStatus('Не получилось поделиться. Скачайте копию файлом.')
+      return
+    }
+    setBackupStatus('Копия отправлена.')
+    markBackupDone('Не удалось сохранить отметку копии. Состояние копии неизвестно; проверьте, дошёл ли файл.')
   }
 
   // Читает выбранный файл и показывает, что в нём
@@ -460,6 +488,6 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     // Изменённую или удалённую запись отменить уже нельзя
     quickAdded: data.expenses.includes(quickAdded) ? quickAdded : null, addQuickExpense, undoQuickExpense, openQuickDetails,
     budgetStatus, limitsVersion, saveLimit, copyBudget,
-    backupStatus, backupMetaError, pendingImport, exportBackup, chooseBackupFile, confirmImport, cancelImport,
+    backupStatus, backupMetaError, pendingImport, exportBackup, shareBackup, chooseBackupFile, confirmImport, cancelImport,
   }
 }

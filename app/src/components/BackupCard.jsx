@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, CARD, FIELD, LABEL } from '../lib/classes.js'
 import { CATEGORIES } from '../lib/constants.js'
+import { canShareFiles } from '../lib/share.js'
 
 const dateTimeFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short', timeStyle: 'short' })
 
@@ -25,8 +27,10 @@ function getReminder(data, metaError) {
 }
 
 // Показывает скачивание и восстановление резервной копии
-function BackupCard({ data, metaError, status, pendingImport, onExport, onFileChoose, onImportConfirm, onImportCancel }) {
+function BackupCard({ data, metaError, status, pendingImport, onExport, onShare, onFileChoose, onImportConfirm, onImportCancel }) {
   const reminder = getReminder(data, metaError)
+  // Умеет ли браузер отправлять файлы; проверяется один раз
+  const [canShare] = useState(canShareFiles)
 
   // Передаёт выбранный файл и очищает поле, чтобы тот же файл можно было выбрать снова
   function handleFileChange(event) {
@@ -49,9 +53,16 @@ function BackupCard({ data, metaError, status, pendingImport, onExport, onFileCh
         {reminder}
       </p>
       <div className="grid grid-cols-1 items-end gap-4 mt-4 pt-4 border-t border-outline-variant">
-        <button id="export-data" type="button" onClick={onExport} className={`${BUTTON_SECONDARY} w-full sm:w-auto m-0 text-body`}>
-          Скачать копию
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button id="export-data" type="button" onClick={onExport} className={`${BUTTON_SECONDARY} w-full sm:w-auto m-0 text-body`}>
+            Скачать копию
+          </button>
+          {canShare ? (
+            <button id="share-data" type="button" onClick={onShare} className={`${BUTTON_SECONDARY} w-full sm:w-auto m-0 text-body`}>
+              Поделиться копией
+            </button>
+          ) : null}
+        </div>
         <div className="min-w-0">
           <label htmlFor="import-file" className={LABEL}>Восстановить из файла</label>
           <input

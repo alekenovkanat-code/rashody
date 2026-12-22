@@ -168,6 +168,7 @@ function App() {
             status={rashody.backupStatus}
             pendingImport={rashody.pendingImport}
             onExport={rashody.exportBackup}
+            onShare={rashody.shareBackup}
             onFileChoose={rashody.chooseBackupFile}
             onImportConfirm={rashody.confirmImport}
             onImportCancel={rashody.cancelImport}
