@@ -5,9 +5,11 @@ const MONTHS = [
   'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
 ]
 const DAYS_AGO = { сегодня: 0, вчера: 1, позавчера: 2 }
-const WORD = /(?:^| )(сегодня|вчера|позавчера)(?= |$)/i
-const NAMED = new RegExp(`(?:^| )(\\d{1,2}) (${MONTHS.join('|')})(?= |$)`, 'i')
-const NUMERIC = /(?:^| )(\d{1,2})\.(\d{2})(?= |$)/
+// Предлог перед датой убирается вместе с ней: «продукты 10000 на 01.12» → «продукты 10000»
+const PREPOSITION = '(?:(?:на|за) )?'
+const WORD = new RegExp(`(?:^| )${PREPOSITION}(сегодня|вчера|позавчера)(?= |$)`, 'i')
+const NAMED = new RegExp(`(?:^| )${PREPOSITION}(\\d{1,2}) (${MONTHS.join('|')})(?= |$)`, 'i')
+const NUMERIC = new RegExp(`(?:^| )${PREPOSITION}(\\d{1,2})\\.(\\d{2})(?= |$)`)
 
 // Возвращает дату на несколько дней раньше указанной
 function shiftDays(date, days) {
