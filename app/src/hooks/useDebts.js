@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { createDebt, DEBTS_KEY, listenDebtsChanged, MAX_DEBTS, readDebts, writeDebts } from '../lib/debts.js'
+import { formatTotal } from '../lib/money.js'
+import { createDebt, DEBTS_KEY, getRemaining, listenDebtsChanged, MAX_DEBTS, readDebts, writeDebts } from '../lib/debts.js'
 
 // Хранит долги, сохраняет их и умеет отменить удаление
-export function useDebts() {
+export function useDebts(today) {
   const [stored, setStored] = useState(readDebts)
   const [status, setStatus] = useState('')
   // Последний удалённый долг и его место в списке, чтобы вернуть его кнопкой «Отменить»
@@ -56,6 +57,32 @@ export function useDebts() {
     return true
   }
 
+  // Записывает возврат части долга; если вернули всё, закрывает долг; false — не сохранилось
+  function repay(id, minor) {
+    const debt = stored.debts.find((item) => item.id === id)
+    if (!debt) return false
+    const paid = { ...debt, payments: [...debt.payments, { date: today, minor }] }
+    const changed = getRemaining(paid) === 0 ? { ...paid, closed: today } : paid
+    if (!save(stored.debts.map((item) => (item.id === id ? changed : item)))) return false
+    setRemoved(null)
+    setStatus(changed.closed
+      ? `Долг «${debt.person}» закрыт: вернули всё.`
+      : `Записан возврат ${formatTotal(minor)}. Осталось ${formatTotal(getRemaining(changed))}.`)
+    return true
+  }
+
+  // Закрывает долг: он уходит в «Закрытые»
+  function closeDebt(id) {
+    const debt = stored.debts.find((item) => item.id === id)
+    if (!debt) return
+    if (!save(stored.debts.map((item) => (item.id === id ? { ...item, closed: today } : item)))) {
+      setStatus('Не удалось закрыть долг. Попробуйте ещё раз.')
+      return
+    }
+    setRemoved(null)
+    setStatus(`Долг «${debt.person}» закрыт.`)
+  }
+
   // Удаляет долг и запоминает его для отмены
   function deleteDebt(id) {
     const index = stored.debts.findIndex((debt) => debt.id === id)
@@ -81,5 +108,5 @@ export function useDebts() {
     setRemoved(null)
   }
 
-  return { debts: stored.debts, readable: stored.readable, status, canUndo: removed !== null, addDebt, deleteDebt, undoDelete }
+  return { debts: stored.debts, readable: stored.readable, status, canUndo: removed !== null, addDebt, repay, closeDebt, deleteDebt, undoDelete }
 }

@@ -6,11 +6,15 @@ const FORM_HASH = '#add-expense'
 const VIEW_BY_HASH = {
   '#overview': 'overview',
   '#budget-section': 'budget',
+  '#debts-section': 'budget',
   '#report-section': 'report',
   '#more-section': 'more',
   '#backup-section': 'more',
   '#feedback-section': 'more',
 }
+
+// Ссылки на блок внутри раздела: страница прокручивается к самому блоку
+const BLOCK_HASHES = ['#debts-section']
 
 // Ссылки на целый раздел: страница открывается с начала, чтобы была видна строка быстрого ввода
 const SECTION_HASHES = ['#overview', '#history-section', '#budget-section', '#report-section', '#more-section']
@@ -50,7 +54,9 @@ export function useNavigation() {
       window.addEventListener('load', showTop, { once: true })
       return () => window.removeEventListener('load', showTop)
     }
-    scrollToElement(scrollTarget.current ?? (navigation.hash === FORM_HASH ? 'add-expense' : 'app-main'))
+    // Ссылки на блок внутри раздела прокручивают прямо к нему
+    const blockTarget = BLOCK_HASHES.includes(navigation.hash) ? navigation.hash.slice(1) : 'app-main'
+    scrollToElement(scrollTarget.current ?? (navigation.hash === FORM_HASH ? 'add-expense' : blockTarget))
     scrollTarget.current = null
     if (navigation.hash === FORM_HASH) document.getElementById('amount').focus()
   }, [navigation])

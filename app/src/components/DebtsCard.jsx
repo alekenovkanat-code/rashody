@@ -15,9 +15,13 @@ function emptyDraft(today) {
 }
 
 // Показывает долги: список и форму нового долга
-function DebtsCard({ hidden, today, debts, readable, status, canUndo, onAdd, onDelete, onUndo }) {
+function DebtsCard({ hidden, today, debts, readable, status, canUndo, onAdd, onRepay, onClose, onDelete, onUndo }) {
   const [draft, setDraft] = useState(() => emptyDraft(today))
   const [errors, setErrors] = useState(NO_ERRORS)
+  const [showClosed, setShowClosed] = useState(false)
+  const sorted = sortDebts(debts)
+  const open = sorted.filter((debt) => debt.closed === null)
+  const closed = sorted.filter((debt) => debt.closed !== null)
 
   // Меняет поле формы и убирает его подсказку
   function changeField(field, value) {
@@ -53,12 +57,32 @@ function DebtsCard({ hidden, today, debts, readable, status, canUndo, onAdd, onD
           Не удалось прочитать долги. Они не показаны, а добавление отключено, чтобы ничего не стереть.
         </p>
       ) : null}
-      {debts.length > 0 ? (
+      {open.length > 0 ? (
         <ul id="debts-list" className="list-none m-0 mb-4 p-0 grid grid-cols-1 gap-2">
-          {sortDebts(debts).map((debt, index) => (
-            <DebtItem key={debt.id} debt={debt} index={index} onDelete={onDelete} />
+          {open.map((debt, index) => (
+            <DebtItem key={debt.id} debt={debt} index={index} onRepay={onRepay} onClose={onClose} onDelete={onDelete} />
           ))}
         </ul>
+      ) : null}
+      {readable && debts.length > 0 && open.length === 0 ? <p id="debts-none-open" className="text-body mt-0 mb-4">Открытых долгов нет.</p> : null}
+      {closed.length > 0 ? (
+        <div className="mb-4">
+          <button
+            id="debts-closed-toggle"
+            type="button"
+            aria-expanded={showClosed}
+            aria-controls="debts-closed"
+            onClick={() => setShowClosed(!showClosed)}
+            className={`${BUTTON_SECONDARY} text-body`}
+          >
+            {`${showClosed ? 'Скрыть закрытые' : 'Показать закрытые'} (${closed.length})`}
+          </button>
+          <ul id="debts-closed" hidden={!showClosed} className="list-none mt-2 mb-0 p-0 grid grid-cols-1 gap-2">
+            {closed.map((debt, index) => (
+              <DebtItem key={debt.id} debt={debt} index={open.length + index} onRepay={onRepay} onClose={onClose} onDelete={onDelete} />
+            ))}
+          </ul>
+        </div>
       ) : null}
       {readable && debts.length === 0 ? <p id="debts-empty" className="text-body mt-0 mb-4">Долгов нет.</p> : null}
       {readable ? (

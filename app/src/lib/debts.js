@@ -1,5 +1,5 @@
 import { expenseDateError, validDate } from './dates.js'
-import { goalAmountError, wholeAmountToMinor } from './money.js'
+import { formatTotal, goalAmountError, wholeAmountToMinor } from './money.js'
 
 // Долги хранятся отдельно от трат: они не трата и не попадают в итоги, а старая страница работает как раньше
 export const DEBTS_KEY = 'rashody.debts.v1'
@@ -105,4 +105,18 @@ export function sortDebts(debts) {
   return [...debts].sort((a, b) => (a.closed === null) !== (b.closed === null)
     ? (a.closed === null ? -1 : 1)
     : b.date.localeCompare(a.date))
+}
+
+// Проверяет сумму возврата: целые тенге и не больше остатка
+export function paymentAmountError(value, remaining) {
+  const error = goalAmountError(value)
+  if (error) return error
+  return wholeAmountToMinor(value) > remaining ? `Можно не больше ${formatTotal(remaining)}` : ''
+}
+
+// Складывает остатки открытых долгов: сколько должны вам и сколько должны вы
+export function summarizeDebts(debts) {
+  const open = debts.filter((debt) => debt.closed === null)
+  const total = (direction) => open.filter((debt) => debt.direction === direction).reduce((sum, debt) => sum + getRemaining(debt), 0)
+  return { owed: total('owed'), owe: total('owe'), count: open.length }
 }

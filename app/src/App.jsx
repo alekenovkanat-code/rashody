@@ -37,7 +37,7 @@ function App() {
   const { view } = navigation
   const { data, month } = rashody
   const goals = useGoals(rashody.today)
-  const debts = useDebts()
+  const debts = useDebts(rashody.today)
   const summary = summarizeMonth(data.expenses, data.budgets, month, data.categories)
 
   // Открывает траты одной категории; пустая строка — все категории
@@ -93,6 +93,7 @@ function App() {
         />
         <OverviewSection
           hidden={view !== 'overview'}
+          debts={debts.debts}
           month={month}
           today={rashody.today}
           expenses={data.expenses}
@@ -175,6 +176,8 @@ function App() {
           status={debts.status}
           canUndo={debts.canUndo}
           onAdd={debts.addDebt}
+          onRepay={debts.repay}
+          onClose={debts.closeDebt}
           onDelete={debts.deleteDebt}
           onUndo={debts.undoDelete}
         />
