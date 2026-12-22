@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru" data-theme="dark" class="scroll-smooth scroll-pt-6 motion-reduce:scroll-auto bg-surface text-on-surface font-sans [color-scheme:dark] data-[theme=light]:[color-scheme:light] [font-synthesis:none]">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>Учет расходов — дашборд</title>
+    <script>
+      // Включает сохранённую тему до первого показа страницы
+      try {
+        const savedTheme = localStorage.getItem("rashody.theme.v1");
+        document.documentElement.dataset.theme = savedTheme === "light" ? "light" : "dark";
+      } catch {
+        document.documentElement.dataset.themeStorageError = "true";
+      }
+      document.querySelector('meta[name="color-scheme"]').content = document.documentElement.dataset.theme;
+    </script>
+
+    <script type="module" crossorigin src="./assets/index-DZSOep6s.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DQyhlR1n.css">
+  </head>
+  <body class="my-0 mx-auto w-full max-w-[1280px] text-body [overflow-wrap:anywhere]">
+    <div id="root"></div>
+  </body>
+</html>

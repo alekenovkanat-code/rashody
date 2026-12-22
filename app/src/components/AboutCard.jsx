@@ -1,5 +1,8 @@
 import { CARD } from '../lib/classes.js'
 
+// Фото лежит в public/images; путь учитывает папку сайта на GitHub Pages
+const PHOTO_URL = `${import.meta.env.BASE_URL}images/project-dark.png`
+
 // Рассказывает о проекте и показывает его фото
 function AboutCard() {
   return (
@@ -23,7 +26,7 @@ function AboutCard() {
       </a>
       <figure className="mx-0 mt-2 mb-0 flex items-start gap-2">
         <a
-          href="/images/project-dark.png"
+          href={PHOTO_URL}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Открыть фото проекта в новой вкладке"
@@ -32,7 +35,7 @@ function AboutCard() {
         >
           <img
             className="block w-28 shrink-0 h-auto max-h-16 object-contain border border-solid border-outline-variant rounded-lg"
-            src="/images/project-dark.png"
+            src={PHOTO_URL}
             alt="Раздел «Обзор» в тёмной теме: строка быстрого ввода, итог 19 500 ₸ и цветные блоки категорий"
             width="1280"
             height="860"
