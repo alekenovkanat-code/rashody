@@ -39,7 +39,7 @@ function App() {
 
   // Открывает траты одной категории; пустая строка — все категории
   function openCategory(category) {
-    rashody.setFilters({ search: '', category })
+    rashody.setFilters({ search: '', category, tag: '' })
     setShowExpenses(true)
     navigation.openHistory()
   }
@@ -127,6 +127,7 @@ function App() {
             <ExpenseHistory
               categories={data.categories}
               monthExpenses={summary.monthExpenses}
+              allExpenses={data.expenses}
               today={rashody.today}
               filters={rashody.filters}
               onFiltersChange={rashody.setFilters}

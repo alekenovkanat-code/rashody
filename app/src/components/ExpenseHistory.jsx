@@ -4,8 +4,10 @@ import { getCategoryColor } from '../lib/colors.js'
 import { formatDate, localDate } from '../lib/dates.js'
 import { formatTotal } from '../lib/money.js'
 import { filterExpenses, sumExpenses } from '../lib/summary.js'
+import { hasTag, summarizeTags } from '../lib/tags.js'
 import CategoryOptions from './CategoryOptions.jsx'
 import SpendCard from './SpendCard.jsx'
+import TagFilter from './TagFilter.jsx'
 
 // У сохранённых трат нет номера: выдаём его на время работы страницы
 const expenseKeys = new WeakMap()
@@ -30,9 +32,16 @@ function getDayTitle(date, today) {
 }
 
 // Показывает поиск, фильтр и список трат месяца по дням
-function ExpenseHistory({ monthExpenses, categories, today, filters, onFiltersChange, disabled, showUndo, onUndo, onRepeat, onEdit, onDelete }) {
-  const visible = filterExpenses(monthExpenses, filters.search, filters.category)
-  const hasFilters = filters.search.trim() !== '' || filters.category !== ''
+function ExpenseHistory({ monthExpenses, allExpenses, categories, today, filters, onFiltersChange, disabled, showUndo, onUndo, onRepeat, onEdit, onDelete }) {
+  // С выбранной меткой список показывает её траты за всё время, а не только за месяц
+  const visible = filterExpenses(filters.tag ? allExpenses : monthExpenses, filters.search, filters.category, filters.tag)
+  const hasFilters = filters.search.trim() !== '' || filters.category !== '' || filters.tag !== ''
+  const tagTotal = filters.tag ? sumExpenses(allExpenses.filter((expense) => hasTag(expense, filters.tag))) : 0n
+
+  // Показывает траты метки; повторное нажатие на ту же метку снимает фильтр
+  function chooseTag(tag) {
+    onFiltersChange({ ...filters, tag: tag === filters.tag ? '' : tag })
+  }
 
   return (
     <section
@@ -79,11 +88,18 @@ function ExpenseHistory({ monthExpenses, categories, today, filters, onFiltersCh
           </select>
         </div>
       </div>
+      <TagFilter
+        tags={summarizeTags(monthExpenses)}
+        activeTag={filters.tag}
+        activeTotal={tagTotal}
+        onChoose={chooseTag}
+        onClear={() => onFiltersChange({ ...filters, tag: '' })}
+      />
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mt-4 pb-4 border-b border-outline-variant">
         <button
           id="reset-filters"
           type="button"
-          onClick={() => onFiltersChange({ search: '', category: '' })}
+          onClick={() => onFiltersChange({ search: '', category: '', tag: '' })}
           className={`${BUTTON_SECONDARY} w-auto m-0 text-body`}
         >
           Сбросить фильтры
@@ -130,6 +146,8 @@ function ExpenseHistory({ monthExpenses, categories, today, filters, onFiltersCh
               onRepeat={() => onRepeat(expense)}
               onEdit={() => onEdit(expense)}
               onDelete={() => onDelete(expense)}
+              activeTag={filters.tag}
+              onTag={chooseTag}
             />
           </Fragment>
         ))}

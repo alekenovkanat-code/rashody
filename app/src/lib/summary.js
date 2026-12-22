@@ -2,6 +2,7 @@ import { categoryName } from './constants.js'
 import { mergeCategories } from './categories.js'
 import { daysInMonth, formatMonth, shiftMonth } from './dates.js'
 import { formatTotal } from './money.js'
+import { hasTag } from './tags.js'
 
 // Отбирает траты месяца
 function expensesOfMonth(expenses, month) {
@@ -37,11 +38,12 @@ export function summarizeMonth(expenses, budgets, month, categories = []) {
   }
 }
 
-// Отбирает траты по категории и комментарию, новые даты сверху
-export function filterExpenses(expenses, search, category) {
+// Отбирает траты по категории, комментарию и метке, новые даты сверху
+export function filterExpenses(expenses, search, category, tag = '') {
   const query = search.trim().toLocaleLowerCase('ru-RU')
   return expenses
     .filter((expense) => (!category || expense.category === category) && (!query || expense.comment.toLocaleLowerCase('ru-RU').includes(query)))
+    .filter((expense) => !tag || hasTag(expense, tag))
     .sort((a, b) => b.date.localeCompare(a.date))
 }
 

@@ -8,7 +8,7 @@ import { amountError, formatForInput, newExpenseAmountError, newExpenseCommentEr
 
 const store = createDataStore()
 const NO_ERRORS = { amount: '', date: '', comment: '' }
-const NO_FILTERS = { search: '', category: '' }
+const NO_FILTERS = { search: '', category: '', tag: '' }
 
 // Возвращает начальный текст под формой
 function initialStatus() {
@@ -210,7 +210,7 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
 
   // Сбрасывает фильтры, если они скрывают новую трату; возвращает пояснение
   function revealExpense(expense) {
-    if (filterExpenses([expense], filters.search, filters.category).length > 0) return ''
+    if (filterExpenses([expense], filters.search, filters.category, filters.tag).length > 0) return ''
     setFilters(NO_FILTERS)
     return ' Фильтры сброшены, чтобы трату было видно.'
   }
