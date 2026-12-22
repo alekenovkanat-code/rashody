@@ -7,6 +7,7 @@ import ExpensesSection from './components/ExpensesSection.jsx'
 import DebtsCard from './components/DebtsCard.jsx'
 import SubscriptionsCard from './components/SubscriptionsCard.jsx'
 import GoalsCard from './components/GoalsCard.jsx'
+import Greeting from './components/Greeting.jsx'
 import MoreSection from './components/MoreSection.jsx'
 import OverviewSection from './components/OverviewSection.jsx'
 import PageHeader from './components/PageHeader.jsx'
@@ -82,6 +83,7 @@ function App() {
           themeStatus={themeStatus}
           onThemeChoose={chooseTheme}
         />
+        <Greeting hidden={view !== 'overview'} />
         <QuickEntry
           hidden={view !== 'overview' && view !== 'expenses'}
           today={rashody.today}

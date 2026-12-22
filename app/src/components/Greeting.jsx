@@ -23,23 +23,26 @@ function getGreeting() {
   return 'Добрый вечер'
 }
 
-// Показывает приветствие и совет дня
-function Greeting() {
+// Показывает приветствие и совет дня одной строкой вверху «Обзора»
+function Greeting({ hidden }) {
   const [greeting] = useState(getGreeting)
   const [tipIndex, setTipIndex] = useState(() => Math.floor(Math.random() * TIPS.length))
 
   return (
-    <div className="mt-6 p-4 sm:px-6 rounded-xl grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:gap-4 bg-surface-container">
-      <div className="flex items-center gap-2">
-        <span className="text-on-surface-variant text-body shrink-0" aria-hidden="true">☀</span>
-        <p id="greeting" className="text-on-surface text-body font-medium m-0">{greeting}</p>
-      </div>
-      <p id="daily-tip" className="text-on-surface-variant text-body m-0">{`Совет дня: ${TIPS[tipIndex]}`}</p>
+    <div hidden={hidden} className="mb-2 pl-4 pr-2 rounded-lg flex items-center gap-2 bg-surface-container">
+      <span className="text-on-surface-variant text-body shrink-0" aria-hidden="true">☀</span>
+      <p className="m-0 min-w-0 flex-1 py-2 text-body text-on-surface-variant [overflow-wrap:anywhere]">
+        <span className="max-sm:hidden">
+          <span id="greeting" className="text-on-surface font-medium">{greeting}</span>
+          {' · '}
+        </span>
+        <span id="daily-tip">{`Совет: ${TIPS[tipIndex]}`}</span>
+      </p>
       <button
         id="next-tip"
         type="button"
         onClick={() => setTipIndex((index) => (index + 1) % TIPS.length)}
-        className="min-h-11 min-w-11 max-w-full px-4 py-2 rounded-full border border-solid border-transparent bg-surface-container-high text-on-surface text-body font-semibold cursor-pointer hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2"
+        className="shrink-0 min-h-11 min-w-11 px-2 rounded-lg border-0 bg-transparent text-on-surface text-body font-semibold underline underline-offset-4 cursor-pointer hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2"
       >
         Ещё совет
       </button>

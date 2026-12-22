@@ -1,7 +1,7 @@
 import { splitBlocks, sumShares } from '../lib/blocks.js'
 import CategoryBlock from './CategoryBlock.jsx'
 
-// Раскладывает блоки по долям: на телефоне столбиком, шире — плиткой
+// Раскладывает блоки по долям: на телефоне в две колонки, шире — плиткой
 function BlockGroup({ blocks, column = false, onOpen }) {
   if (blocks.length === 1) return <CategoryBlock block={blocks[0]} onOpen={onOpen} />
   return (

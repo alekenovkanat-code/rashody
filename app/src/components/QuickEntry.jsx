@@ -79,10 +79,13 @@ function QuickEntry({ hidden, today, expenses, categories, added, canCreateCateg
   }
 
   return (
-    <section hidden={hidden} aria-labelledby="quick-entry-label" className="min-w-0 mb-4 sm:mb-6 p-4 sm:p-6 rounded-xl bg-surface-container">
+    <section hidden={hidden} aria-labelledby="quick-entry-label" className="min-w-0 mb-4 p-4 rounded-xl bg-surface-container">
       <form id="quick-entry-form" noValidate onSubmit={handleSubmit}>
-        <label id="quick-entry-label" htmlFor="quick-entry" className="block mb-2 sm:mb-4 text-title font-semibold">На что потратили?</label>
-        <div className="grid grid-cols-2 sm:flex gap-2">
+        <div className="flex items-center justify-between gap-2">
+          <label id="quick-entry-label" htmlFor="quick-entry" className="min-w-0 text-title-small font-semibold">На что потратили?</label>
+          <button id="quick-entry-details" type="button" aria-controls="add-expense" onClick={handleDetails} className={`${BUTTON_SECONDARY} shrink-0 bg-transparent! underline underline-offset-4 text-body`}>Подробнее</button>
+        </div>
+        <div className="flex gap-2">
           <input
             ref={input}
             id="quick-entry"
@@ -94,10 +97,9 @@ function QuickEntry({ hidden, today, expenses, categories, added, canCreateCateg
             onChange={handleChange}
             aria-invalid={error !== ''}
             aria-describedby="quick-entry-error quick-entry-preview"
-            className={`${FIELD} col-span-2 sm:flex-1 min-h-12 px-4 py-2 text-title!`}
+            className={`${FIELD} flex-1 px-4 py-2`}
           />
-          <button id="quick-entry-save" type="submit" className={`${BUTTON_PRIMARY} min-h-12 px-6! text-body`}>Записать</button>
-          <button id="quick-entry-details" type="button" aria-controls="add-expense" onClick={handleDetails} className={`${BUTTON_SECONDARY} min-h-12 px-6! text-body`}>Подробнее</button>
+          <button id="quick-entry-save" type="submit" className={`${BUTTON_PRIMARY} shrink-0 text-body`}>Записать</button>
         </div>
         <p id="quick-entry-error" className={ERROR_TEXT} aria-live="polite">{error}</p>
       </form>
@@ -105,14 +107,14 @@ function QuickEntry({ hidden, today, expenses, categories, added, canCreateCateg
         {entry.error === '' ? `Запишем: ${categoryName(category)}, ${formatTotal(parseAmount(entry.amount))}, ${getDateText(entry.date, today)}` : ''}
       </p>
       {missing ? (
-        <div id="quick-entry-new-category" className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 p-4 rounded-lg bg-surface">
+        <div id="quick-entry-new-category" className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 p-4 rounded-lg bg-surface">
           <p className="m-0 min-w-0 text-body [overflow-wrap:anywhere]">{`Похоже на «${missing}». Создать категорию?`}</p>
           <button id="quick-entry-create" type="button" onClick={handleCreate} className={`${BUTTON_SECONDARY} text-body`}>
             {`Создать «${missing}»`}
           </button>
         </div>
       ) : null}
-      <div hidden={isEmpty} className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Категория траты">
+      <div hidden={isEmpty} className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Категория траты">
         {categories.map((item) => (
           <button
             key={item}
@@ -125,7 +127,7 @@ function QuickEntry({ hidden, today, expenses, categories, added, canCreateCateg
           </button>
         ))}
       </div>
-      <div hidden={!shownAdded && !undone} className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div hidden={!shownAdded && !undone} className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
         <p id="quick-entry-status" role="status" className="m-0 min-w-0 text-body [overflow-wrap:anywhere]">
           {shownAdded ? `Записано: ${categoryName(shownAdded.category)}, ${formatTotal(shownAdded.minor)}, ${getDateText(shownAdded.date, today)}` : ''}
           {!added && undone ? 'Запись отменена' : ''}

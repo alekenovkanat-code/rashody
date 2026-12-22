@@ -1,7 +1,6 @@
 import CategoryBlocks from './CategoryBlocks.jsx'
 import DailyChart from './DailyChart.jsx'
 import DebtsSummary from './DebtsSummary.jsx'
-import Greeting from './Greeting.jsx'
 import MonthIndicators from './MonthIndicators.jsx'
 import MonthResult from './MonthResult.jsx'
 import MonthlyExpenses from './MonthlyExpenses.jsx'
@@ -36,7 +35,6 @@ function OverviewSection({ hidden, month, today, expenses, budgets, summary, bud
           <DailyChart daily={summary.daily} count={summary.monthExpenses.length} hidden={hidden} />
         </section>
       </div>
-      <Greeting />
     </section>
   )
 }
