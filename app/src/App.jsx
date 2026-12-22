@@ -5,6 +5,7 @@ import ExpenseForm from './components/ExpenseForm.jsx'
 import ExpenseHistory from './components/ExpenseHistory.jsx'
 import ExpensesSection from './components/ExpensesSection.jsx'
 import DebtsCard from './components/DebtsCard.jsx'
+import SubscriptionsCard from './components/SubscriptionsCard.jsx'
 import GoalsCard from './components/GoalsCard.jsx'
 import MoreSection from './components/MoreSection.jsx'
 import OverviewSection from './components/OverviewSection.jsx'
@@ -16,6 +17,7 @@ import SectionNav from './components/SectionNav.jsx'
 import { useNavigation } from './hooks/useNavigation.js'
 import { useRashody } from './hooks/useRashody.js'
 import { useDebts } from './hooks/useDebts.js'
+import { useSubscriptions } from './hooks/useSubscriptions.js'
 import { useGoals } from './hooks/useGoals.js'
 import { useTheme } from './hooks/useTheme.js'
 import { VIEW_TITLES } from './lib/constants.js'
@@ -38,6 +40,7 @@ function App() {
   const { data, month } = rashody
   const goals = useGoals(rashody.today)
   const debts = useDebts(rashody.today)
+  const subscriptions = useSubscriptions()
   const summary = summarizeMonth(data.expenses, data.budgets, month, data.categories)
 
   // Открывает траты одной категории; пустая строка — все категории
@@ -180,6 +183,18 @@ function App() {
           onClose={debts.closeDebt}
           onDelete={debts.deleteDebt}
           onUndo={debts.undoDelete}
+        />
+        <SubscriptionsCard
+          hidden={view !== 'budget'}
+          categories={data.categories}
+          subscriptions={subscriptions.subscriptions}
+          readable={subscriptions.readable}
+          status={subscriptions.status}
+          canUndo={subscriptions.canUndo}
+          onAdd={subscriptions.addSubscription}
+          onUpdate={subscriptions.updateSubscription}
+          onDelete={subscriptions.deleteSubscription}
+          onUndo={subscriptions.undoDelete}
         />
         <ReportSection hidden={view !== 'report'} month={month} report={buildReport(data.expenses, summary, month)}
           yearReport={buildYearReport(data.expenses, goals.goals, month.slice(0, 4))}
