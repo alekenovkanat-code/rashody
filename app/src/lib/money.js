@@ -47,16 +47,31 @@ export function amountError(value) {
   return ''
 }
 
-// Возвращает подсказку для суммы новой траты в целых тенге
-export function newExpenseAmountError(value) {
+// Возвращает подсказку для суммы в целых тенге не больше указанного предела
+function wholeAmountError(value, maxTenge) {
   const trimmed = value.trim()
   if (trimmed === '') return 'Введите сумму'
   if (!/^-?(?:\d+|\d{1,3}(?:[   ]\d{3})+)$/.test(trimmed)) return 'Введите сумму в целых тенге, например 5 000'
   const amount = Number(removeSpaces(trimmed))
   if (Number.isNaN(amount)) return 'Введите сумму в целых тенге, например 5 000'
   if (amount <= 0) return 'Сумма должна быть больше нуля'
-  if (amount > 10000000) return 'Сумма не должна превышать 10 000 000 ₸'
+  if (amount > maxTenge) return `Сумма не должна превышать ${formatTotal(BigInt(maxTenge) * 100n)}`
   return ''
+}
+
+// Возвращает подсказку для суммы новой траты в целых тенге
+export function newExpenseAmountError(value) {
+  return wholeAmountError(value, 10000000)
+}
+
+// Возвращает подсказку для суммы цели копилки в целых тенге
+export function goalAmountError(value) {
+  return wholeAmountError(value, 1000000000)
+}
+
+// Переводит проверенную сумму в целых тенге в тиыны
+export function wholeAmountToMinor(value) {
+  return Number(removeSpaces(value.trim())) * 100
 }
 
 // Возвращает подсказку для слишком длинного комментария новой траты

@@ -4,6 +4,7 @@ import BudgetSection from './components/BudgetSection.jsx'
 import ExpenseForm from './components/ExpenseForm.jsx'
 import ExpenseHistory from './components/ExpenseHistory.jsx'
 import ExpensesSection from './components/ExpensesSection.jsx'
+import GoalsCard from './components/GoalsCard.jsx'
 import MoreSection from './components/MoreSection.jsx'
 import OverviewSection from './components/OverviewSection.jsx'
 import PageHeader from './components/PageHeader.jsx'
@@ -12,6 +13,7 @@ import ReportSection from './components/ReportSection.jsx'
 import SectionNav from './components/SectionNav.jsx'
 import { useNavigation } from './hooks/useNavigation.js'
 import { useRashody } from './hooks/useRashody.js'
+import { useGoals } from './hooks/useGoals.js'
 import { useTheme } from './hooks/useTheme.js'
 import { VIEW_TITLES } from './lib/constants.js'
 import { BUTTON_SECONDARY } from './lib/classes.js'
@@ -31,6 +33,7 @@ function App() {
   const rashody = useRashody(navigation)
   const { view } = navigation
   const { data, month } = rashody
+  const goals = useGoals(rashody.today)
   const summary = summarizeMonth(data.expenses, data.budgets, month, data.categories)
 
   // Открывает траты одной категории; пустая строка — все категории
@@ -144,6 +147,17 @@ function App() {
           status={rashody.budgetStatus}
           onLimitSave={rashody.saveLimit}
           onCopy={rashody.copyBudget}
+        />
+        <GoalsCard
+          hidden={view !== 'budget'}
+          today={rashody.today}
+          goals={goals.goals}
+          readable={goals.readable}
+          status={goals.status}
+          canUndo={goals.canUndo}
+          onAdd={goals.addGoal}
+          onDelete={goals.deleteGoal}
+          onUndo={goals.undoDelete}
         />
         <ReportSection hidden={view !== 'report'} month={month} report={buildReport(data.expenses, summary, month)} />
         <MoreSection hidden={view !== 'more'}>
