@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BUTTON, BUTTON_PRIMARY, ERROR_TEXT, LABEL } from '../lib/classes.js'
+import { BUTTON, BUTTON_PRIMARY, BUTTON_SECONDARY, ERROR_TEXT, LABEL } from '../lib/classes.js'
 import { categoryName } from '../lib/constants.js'
 import { amountError, formatForInput, formatTotal, parseAmount } from '../lib/money.js'
 import CategoryIcon from './CategoryIcon.jsx'
@@ -8,18 +8,34 @@ import MoneyInput from './MoneyInput.jsx'
 
 const BUTTON_REMOVE = `${BUTTON} px-4 bg-on-error text-error border-error enabled:active:bg-on-error enabled:active:text-error`
 
-// Показывает лимит категории и его настройку
+// Возвращает строку под полосой: остаток или перерасход
+function getBalanceText(spent, limit) {
+  const balance = BigInt(limit) - spent
+  return balance < 0n ? `Перерасход ${formatTotal(-balance)}` : `Осталось ${formatTotal(balance)}`
+}
+
+// Показывает лимит категории одной строкой и раскрываемую настройку
 function LimitForm({ id, category, color, spent, limit, disabled, onSave }) {
   const name = categoryName(category)
   const hasLimit = limit !== undefined
+  const isOverrun = hasLimit && spent > BigInt(limit)
   const [value, setValue] = useState(hasLimit ? formatForInput(limit) : '')
   const [error, setError] = useState('')
+  const [isOpen, setIsOpen] = useState(false)
 
-  // Сохраняет лимит и показывает его в поле; null убирает лимит
+  // Раскрывает или сворачивает настройку; при раскрытии курсор ставится в поле
+  function toggle() {
+    setIsOpen(!isOpen)
+    if (!isOpen) requestAnimationFrame(() => document.getElementById(id)?.focus())
+  }
+
+  // Сохраняет лимит и показывает его в поле; null убирает лимит. После успеха настройка сворачивается
   function saveValue(minor) {
     if (!onSave(category, minor)) return
     setError('')
     setValue(minor === null ? '' : formatForInput(minor))
+    setIsOpen(false)
+    requestAnimationFrame(() => document.getElementById(`${id}-toggle`)?.focus())
   }
 
   // Проверяет и сохраняет введённый лимит
@@ -36,46 +52,57 @@ function LimitForm({ id, category, color, spent, limit, disabled, onSave }) {
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="min-w-0 p-4 bg-surface rounded-lg">
-      <h3 className="flex flex-wrap items-center justify-between gap-2 mt-0 mb-2 text-body font-semibold [&_.category-icon]:w-8 [&_.category-icon]:h-8">
-        {name}
-        <CategoryIcon category={category} color={color} />
-      </h3>
-      <p className="text-body my-2 [overflow-wrap:anywhere] text-on-surface-variant">
-        {hasLimit ? `Лимит: ${formatTotal(limit)}` : 'Лимит не задан'}
-      </p>
-      <div aria-live="polite">
-        <p className="text-body my-2 [overflow-wrap:anywhere]">{`Потрачено: ${formatTotal(spent)}`}</p>
-        {hasLimit ? <LimitProgress category={category} spent={spent} limit={limit} /> : null}
+    <form noValidate onSubmit={handleSubmit} className="min-w-0 px-4 py-2 bg-surface rounded-lg">
+      <div className="flex items-center gap-2 min-h-11" aria-live="polite">
+        <CategoryIcon category={category} color={color} small />
+        <h3 className="flex-1 min-w-0 m-0 text-body font-semibold [overflow-wrap:anywhere]">{name}</h3>
+        <p id={`${id}-amount`} className={`m-0 text-body font-semibold tabular-nums text-right [overflow-wrap:anywhere]${isOverrun ? ' text-error' : ''}`}>
+          {hasLimit ? `${formatForInput(spent)} из ${formatTotal(limit)}` : formatTotal(spent)}
+        </p>
       </div>
-      <details>
-        <summary className="min-h-11 min-w-11 py-2 cursor-pointer text-body text-secondary focus-visible:outline-secondary! focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2">
-          Настроить лимит
-        </summary>
+      {hasLimit ? <LimitProgress category={category} percent={(spent * 100n) / BigInt(limit)} /> : null}
+      <div className="flex flex-wrap items-center justify-between gap-x-2">
+        <p className={`m-0 text-body [overflow-wrap:anywhere]${isOverrun ? ' text-error' : ' text-on-surface-variant'}`}>
+          {hasLimit ? getBalanceText(spent, limit) : 'Лимит не задан'}
+        </p>
+        <button
+          id={`${id}-toggle`}
+          type="button"
+          aria-expanded={isOpen}
+          aria-controls={`${id}-panel`}
+          onClick={toggle}
+          className={`${BUTTON_SECONDARY} -mr-4 bg-transparent! text-secondary! underline underline-offset-4 text-body`}
+        >
+          {isOpen ? 'Свернуть' : 'Настроить лимит'}
+        </button>
+      </div>
+      <div id={`${id}-panel`} hidden={!isOpen} className="pb-2">
         <label htmlFor={id} className={LABEL}>{`Лимит: ${name}, ₸`}</label>
-        <MoneyInput
-          id={id}
-          placeholder="10 000"
-          value={value}
-          error={error}
-          disabled={disabled}
-          onChange={setValue}
-          onError={setError}
-        />
-        <p id={`${id}-error`} className={ERROR_TEXT} aria-live="polite">{error}</p>
         <div className="flex flex-wrap gap-2">
-          <button type="submit" disabled={disabled} className={`${BUTTON_PRIMARY} flex-[1_1_100px] mt-2 text-body`}>Сохранить</button>
+          <div className="flex-[1_1_140px] min-w-0">
+            <MoneyInput
+              id={id}
+              placeholder="10 000"
+              value={value}
+              error={error}
+              disabled={disabled}
+              onChange={setValue}
+              onError={setError}
+            />
+          </div>
+          <button type="submit" disabled={disabled} className={`${BUTTON_PRIMARY} flex-[0_1_auto] text-body`}>Сохранить</button>
           <button
             type="button"
             hidden={!hasLimit}
             disabled={disabled}
             onClick={() => saveValue(null)}
-            className={`${BUTTON_REMOVE} flex-[1_1_100px] mt-2 text-body`}
+            className={`${BUTTON_REMOVE} flex-[0_1_auto] text-body`}
           >
             Убрать лимит
           </button>
         </div>
-      </details>
+        <p id={`${id}-error`} className={ERROR_TEXT} aria-live="polite">{error}</p>
+      </div>
     </form>
   )
 }

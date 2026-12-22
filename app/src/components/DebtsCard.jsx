@@ -18,6 +18,7 @@ function emptyDraft(today) {
 function DebtsCard({ hidden, today, debts, readable, status, canUndo, onAdd, onRepay, onClose, onDelete, onUndo }) {
   const [draft, setDraft] = useState(() => emptyDraft(today))
   const [errors, setErrors] = useState(NO_ERRORS)
+  const [isFormOpen, setIsFormOpen] = useState(false)
   const [showClosed, setShowClosed] = useState(false)
   const sorted = sortDebts(debts)
   const open = sorted.filter((debt) => debt.closed === null)
@@ -34,6 +35,19 @@ function DebtsCard({ hidden, today, debts, readable, status, canUndo, onAdd, onR
     setErrors((current) => ({ ...current, amount: message }))
   }
 
+  // Раскрывает форму и ставит курсор в первое поле
+  function openForm() {
+    setIsFormOpen(true)
+    requestAnimationFrame(() => document.getElementById('debt-person')?.focus())
+  }
+
+  // Сворачивает форму, убирает подсказки и возвращает курсор на кнопку «Добавить долг»
+  function closeForm() {
+    setIsFormOpen(false)
+    setErrors(NO_ERRORS)
+    requestAnimationFrame(() => document.getElementById('open-debt-form')?.focus())
+  }
+
   // Проверяет форму и добавляет долг; при ошибке ставит курсор в первое неверное поле
   function handleSubmit(event) {
     event.preventDefault()
@@ -44,29 +58,29 @@ function DebtsCard({ hidden, today, debts, readable, status, canUndo, onAdd, onR
       document.getElementById(FIELD_IDS[firstError]).focus()
     } else if (onAdd(draft)) {
       setDraft(emptyDraft(today))
-      setErrors(NO_ERRORS)
+      closeForm()
     }
   }
 
   return (
-    <section id="debts-section" hidden={hidden} aria-labelledby="debts-title" className={`${CARD} mt-4 sm:mt-6`}>
-      <h2 id="debts-title" className="mt-0 mb-2 text-title font-semibold">Долги</h2>
-      <p className="text-on-surface-variant text-body mt-0 mb-4">Кто кому должен. Долги не считаются тратами.</p>
+    <section id="debts-section" hidden={hidden} aria-labelledby="debts-title" className={CARD}>
+      <h2 id="debts-title" className="mt-0 mb-1 text-title-small font-semibold">Долги</h2>
+      <p className="text-on-surface-variant text-body mt-0 mb-2">Кто кому должен. Долги не считаются тратами.</p>
       {!readable ? (
         <p id="debts-error" className="text-error text-body m-0" role="alert">
           Не удалось прочитать долги. Они не показаны, а добавление отключено, чтобы ничего не стереть.
         </p>
       ) : null}
       {open.length > 0 ? (
-        <ul id="debts-list" className="list-none m-0 mb-4 p-0 grid grid-cols-1 gap-2">
+        <ul id="debts-list" className="list-none m-0 mb-2 p-0 grid grid-cols-1 gap-2">
           {open.map((debt, index) => (
             <DebtItem key={debt.id} debt={debt} index={index} onRepay={onRepay} onClose={onClose} onDelete={onDelete} />
           ))}
         </ul>
       ) : null}
-      {readable && debts.length > 0 && open.length === 0 ? <p id="debts-none-open" className="text-body mt-0 mb-4">Открытых долгов нет.</p> : null}
+      {readable && debts.length > 0 && open.length === 0 ? <p id="debts-none-open" className="text-body mt-0 mb-2">Открытых долгов нет.</p> : null}
       {closed.length > 0 ? (
-        <div className="mb-4">
+        <div className="mb-2">
           <button
             id="debts-closed-toggle"
             type="button"
@@ -84,9 +98,13 @@ function DebtsCard({ hidden, today, debts, readable, status, canUndo, onAdd, onR
           </ul>
         </div>
       ) : null}
-      {readable && debts.length === 0 ? <p id="debts-empty" className="text-body mt-0 mb-4">Долгов нет.</p> : null}
+      {readable && debts.length === 0 ? <p id="debts-empty" className="text-body mt-0 mb-2">Долгов нет.</p> : null}
       {readable ? (
-        <form id="debt-form" noValidate onSubmit={handleSubmit}>
+        <>
+          <button id="open-debt-form" type="button" hidden={isFormOpen} aria-controls="debt-form" onClick={openForm} className={`${BUTTON_PRIMARY} w-full sm:w-auto text-body`}>
+            Добавить долг
+          </button>
+        <form id="debt-form" hidden={!isFormOpen} noValidate onSubmit={handleSubmit}>
           <h3 className="mt-0 mb-2 text-title-small font-semibold">Новый долг</h3>
           <fieldset className="m-0 mb-2 p-0 border-0 min-w-0">
             <legend className="sr-only">Кто должен</legend>
@@ -110,7 +128,7 @@ function DebtsCard({ hidden, today, debts, readable, status, canUndo, onAdd, onR
               ))}
             </div>
           </fieldset>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-2 gap-x-4 gap-y-2 items-start">
             <div className="min-w-0">
               <label htmlFor="debt-person" className={LABEL}>Кто</label>
               <input
@@ -153,7 +171,7 @@ function DebtsCard({ hidden, today, debts, readable, status, canUndo, onAdd, onR
               <p id="debt-date-error" className={ERROR_TEXT} aria-live="polite">{errors.date}</p>
             </div>
           </div>
-          <div className="min-w-0 mt-4">
+          <div className="min-w-0 mt-2">
             <label htmlFor="debt-comment" className={LABEL}>Комментарий, если нужно</label>
             <input
               id="debt-comment"
@@ -168,10 +186,14 @@ function DebtsCard({ hidden, today, debts, readable, status, canUndo, onAdd, onR
             />
             <p id="debt-comment-error" className={ERROR_TEXT} aria-live="polite">{errors.comment}</p>
           </div>
-          <button id="add-debt" type="submit" className={`${BUTTON_PRIMARY} w-full sm:w-auto mt-4 text-body`}>Добавить долг</button>
+          <div className="flex flex-wrap gap-2 mt-2">
+            <button id="add-debt" type="submit" className={`${BUTTON_PRIMARY} w-full sm:w-auto text-body`}>Добавить долг</button>
+            <button id="cancel-debt" type="button" onClick={closeForm} className={`${BUTTON_SECONDARY} w-full sm:w-auto text-body`}>Отмена</button>
+          </div>
         </form>
+        </>
       ) : null}
-      <div className={`flex flex-wrap items-center gap-x-4 gap-y-2${status || canUndo ? ' mt-4' : ''}`}>
+      <div className={`flex flex-wrap items-center gap-x-4 gap-y-2${status || canUndo ? ' mt-2' : ''}`}>
         <p id="debts-status" role="status" className="m-0 text-body text-on-surface-variant [overflow-wrap:anywhere] empty:hidden">{status}</p>
         {canUndo ? (
           <button id="debt-undo" type="button" onClick={onUndo} className={`${BUTTON_SECONDARY} text-body`}>Отменить</button>

@@ -13,6 +13,7 @@ const FIELD_IDS = { name: 'goal-name', amount: 'goal-amount', deadline: 'goal-de
 function GoalsCard({ hidden, today, goals, readable, status, canUndo, onAdd, onMove, onDelete, onUndo }) {
   const [draft, setDraft] = useState(EMPTY_DRAFT)
   const [errors, setErrors] = useState(NO_ERRORS)
+  const [isFormOpen, setIsFormOpen] = useState(false)
   const currentMonth = today.slice(0, 7)
   const isFull = goals.length >= MAX_GOALS
 
@@ -27,6 +28,19 @@ function GoalsCard({ hidden, today, goals, readable, status, canUndo, onAdd, onM
     setErrors((current) => ({ ...current, amount: message }))
   }
 
+  // Раскрывает форму и ставит курсор в первое поле
+  function openForm() {
+    setIsFormOpen(true)
+    requestAnimationFrame(() => document.getElementById('goal-name')?.focus())
+  }
+
+  // Сворачивает форму, убирает подсказки и возвращает курсор на кнопку «Добавить цель»
+  function closeForm() {
+    setIsFormOpen(false)
+    setErrors(NO_ERRORS)
+    requestAnimationFrame(() => document.getElementById('open-goal-form')?.focus())
+  }
+
   // Проверяет форму и добавляет цель; при ошибке ставит курсор в первое неверное поле
   function handleSubmit(event) {
     event.preventDefault()
@@ -37,34 +51,38 @@ function GoalsCard({ hidden, today, goals, readable, status, canUndo, onAdd, onM
       document.getElementById(FIELD_IDS[firstError]).focus()
     } else if (onAdd(draft)) {
       setDraft(EMPTY_DRAFT)
-      setErrors(NO_ERRORS)
+      closeForm()
     }
   }
 
   return (
-    <section id="goals-section" hidden={hidden} aria-labelledby="goals-title" className={`${CARD} mt-4 sm:mt-6`}>
-      <h2 id="goals-title" className="mt-0 mb-2 text-title font-semibold">Копилка</h2>
-      <p className="text-on-surface-variant text-body mt-0 mb-4">Цели, на которые вы откладываете. Отложенное не считается тратой.</p>
+    <section id="goals-section" hidden={hidden} aria-labelledby="goals-title" className={CARD}>
+      <h2 id="goals-title" className="mt-0 mb-1 text-title-small font-semibold">Копилка</h2>
+      <p className="text-on-surface-variant text-body mt-0 mb-2">Цели, на которые вы откладываете. Отложенное не считается тратой.</p>
       {!readable ? (
         <p id="goals-error" className="text-error text-body m-0" role="alert">
           Не удалось прочитать цели копилки. Они не показаны, а добавление отключено, чтобы ничего не стереть.
         </p>
       ) : null}
       {goals.length > 0 ? (
-        <ul id="goals-list" className="list-none m-0 mb-4 p-0 grid grid-cols-1 gap-2">
+        <ul id="goals-list" className="list-none m-0 mb-2 p-0 grid grid-cols-1 gap-2">
           {goals.map((goal, index) => (
             <GoalItem key={goal.id} goal={goal} index={index} currentMonth={currentMonth} onMove={onMove} onDelete={onDelete} />
           ))}
         </ul>
       ) : null}
-      {readable && goals.length === 0 ? <p id="goals-empty" className="text-body mt-0 mb-4">Целей пока нет. Добавьте первую.</p> : null}
+      {readable && goals.length === 0 ? <p id="goals-empty" className="text-body mt-0 mb-2">Целей пока нет. Добавьте первую.</p> : null}
       {readable && isFull ? (
-        <p id="goals-full" className="text-body text-on-surface-variant mt-0 mb-4">{`Целей уже ${MAX_GOALS} — это максимум. Удалите одну, чтобы добавить новую.`}</p>
+        <p id="goals-full" className="text-body text-on-surface-variant mt-0 mb-2">{`Целей уже ${MAX_GOALS} — это максимум. Удалите одну, чтобы добавить новую.`}</p>
       ) : null}
       {readable && !isFull ? (
-        <form id="goal-form" noValidate onSubmit={handleSubmit}>
+        <>
+          <button id="open-goal-form" type="button" hidden={isFormOpen} aria-controls="goal-form" onClick={openForm} className={`${BUTTON_PRIMARY} w-full sm:w-auto text-body`}>
+            Добавить цель
+          </button>
+        <form id="goal-form" hidden={!isFormOpen} noValidate onSubmit={handleSubmit}>
           <h3 className="mt-0 mb-2 text-title-small font-semibold">Новая цель</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-2 gap-x-4 gap-y-2 items-start">
             <div className="min-w-0">
               <label htmlFor="goal-name" className={LABEL}>Название</label>
               <input
@@ -108,10 +126,14 @@ function GoalsCard({ hidden, today, goals, readable, status, canUndo, onAdd, onM
               <p id="goal-deadline-error" className={ERROR_TEXT} aria-live="polite">{errors.deadline}</p>
             </div>
           </div>
-          <button id="add-goal" type="submit" className={`${BUTTON_PRIMARY} w-full sm:w-auto mt-4 text-body`}>Добавить цель</button>
+          <div className="flex flex-wrap gap-2 mt-2">
+            <button id="add-goal" type="submit" className={`${BUTTON_PRIMARY} w-full sm:w-auto text-body`}>Добавить цель</button>
+            <button id="cancel-goal" type="button" onClick={closeForm} className={`${BUTTON_SECONDARY} w-full sm:w-auto text-body`}>Отмена</button>
+          </div>
         </form>
+        </>
       ) : null}
-      <div className={`flex flex-wrap items-center gap-x-4 gap-y-2${status || canUndo ? ' mt-4' : ''}`}>
+      <div className={`flex flex-wrap items-center gap-x-4 gap-y-2${status || canUndo ? ' mt-2' : ''}`}>
         <p id="goals-status" role="status" className="m-0 text-body text-on-surface-variant [overflow-wrap:anywhere] empty:hidden">{status}</p>
         {canUndo ? (
           <button id="goal-undo" type="button" onClick={onUndo} className={`${BUTTON_SECONDARY} text-body`}>Отменить</button>

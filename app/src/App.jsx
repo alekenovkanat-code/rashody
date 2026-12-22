@@ -162,43 +162,46 @@ function App() {
           onLimitSave={rashody.saveLimit}
           onCopy={rashody.copyBudget}
         />
-        <GoalsCard
-          hidden={view !== 'budget'}
-          today={rashody.today}
-          goals={goals.goals}
-          readable={goals.readable}
-          status={goals.status}
-          canUndo={goals.canUndo}
-          onAdd={goals.addGoal}
-          onMove={goals.moveMoney}
-          onDelete={goals.deleteGoal}
-          onUndo={goals.undoDelete}
-        />
-        <DebtsCard
-          hidden={view !== 'budget'}
-          today={rashody.today}
-          debts={debts.debts}
-          readable={debts.readable}
-          status={debts.status}
-          canUndo={debts.canUndo}
-          onAdd={debts.addDebt}
-          onRepay={debts.repay}
-          onClose={debts.closeDebt}
-          onDelete={debts.deleteDebt}
-          onUndo={debts.undoDelete}
-        />
-        <SubscriptionsCard
-          hidden={view !== 'budget'}
-          categories={data.categories}
-          subscriptions={subscriptions.subscriptions}
-          readable={subscriptions.readable}
-          status={subscriptions.status}
-          canUndo={subscriptions.canUndo}
-          onAdd={subscriptions.addSubscription}
-          onUpdate={subscriptions.updateSubscription}
-          onDelete={subscriptions.deleteSubscription}
-          onUndo={subscriptions.undoDelete}
-        />
+        {/* На широком экране цели, долги и подписки стоят рядом, а не друг под другом */}
+        <div hidden={view !== 'budget'} className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 mt-4 items-start">
+          <GoalsCard
+            hidden={view !== 'budget'}
+            today={rashody.today}
+            goals={goals.goals}
+            readable={goals.readable}
+            status={goals.status}
+            canUndo={goals.canUndo}
+            onAdd={goals.addGoal}
+            onMove={goals.moveMoney}
+            onDelete={goals.deleteGoal}
+            onUndo={goals.undoDelete}
+          />
+          <DebtsCard
+            hidden={view !== 'budget'}
+            today={rashody.today}
+            debts={debts.debts}
+            readable={debts.readable}
+            status={debts.status}
+            canUndo={debts.canUndo}
+            onAdd={debts.addDebt}
+            onRepay={debts.repay}
+            onClose={debts.closeDebt}
+            onDelete={debts.deleteDebt}
+            onUndo={debts.undoDelete}
+          />
+          <SubscriptionsCard
+            hidden={view !== 'budget'}
+            categories={data.categories}
+            subscriptions={subscriptions.subscriptions}
+            readable={subscriptions.readable}
+            status={subscriptions.status}
+            canUndo={subscriptions.canUndo}
+            onAdd={subscriptions.addSubscription}
+            onUpdate={subscriptions.updateSubscription}
+            onDelete={subscriptions.deleteSubscription}
+            onUndo={subscriptions.undoDelete}
+          />
+        </div>
         <ReportSection hidden={view !== 'report'} month={month} report={buildReport(data.expenses, summary, month)}
           yearReport={buildYearReport(data.expenses, goals.goals, month.slice(0, 4))}
         />

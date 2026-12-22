@@ -23,6 +23,8 @@ function SubscriptionsCard({ hidden, categories, subscriptions, readable, status
   const [errors, setErrors] = useState(NO_ERRORS)
   // id подписки, которую сейчас меняют; null — форма добавляет новую
   const [editingId, setEditingId] = useState(null)
+  // Раскрыта ли форма: «Добавить подписку» и «Изменить» раскрывают её
+  const [isFormOpen, setIsFormOpen] = useState(false)
   const sorted = sortSubscriptions(subscriptions)
   const editingIndex = sorted.findIndex((item) => item.id === editingId)
   // Категория подписки могла пропасть из списка — тогда она всё равно видна в выборе
@@ -39,17 +41,32 @@ function SubscriptionsCard({ hidden, categories, subscriptions, readable, status
     setErrors((current) => ({ ...current, amount: message }))
   }
 
-  // Заполняет форму подпиской для изменения и ставит курсор в название
+  // Раскрывает пустую форму новой подписки и ставит курсор в название
+  function openForm() {
+    setIsFormOpen(true)
+    requestAnimationFrame(() => document.getElementById('subscription-name')?.focus())
+  }
+
+  // Сворачивает форму новой подписки и возвращает курсор на кнопку «Добавить подписку»
+  function closeForm() {
+    setIsFormOpen(false)
+    setErrors(NO_ERRORS)
+    requestAnimationFrame(() => document.getElementById('open-subscription-form')?.focus())
+  }
+
+  // Раскрывает форму с подпиской для изменения и ставит курсор в название
   function startEdit(item) {
     setEditingId(item.id)
+    setIsFormOpen(true)
     setDraft(subscriptionToDraft(item))
     setErrors(NO_ERRORS)
     requestAnimationFrame(() => document.getElementById('subscription-name')?.focus())
   }
 
-  // Возвращает форму к добавлению и курсор — на кнопку «Изменить» этой подписки
+  // Сворачивает форму, возвращает её к добавлению и курсор — на кнопку «Изменить» этой подписки
   function stopEdit(index) {
     setEditingId(null)
+    setIsFormOpen(false)
     setDraft(emptyDraft(categories))
     setErrors(NO_ERRORS)
     requestAnimationFrame(() => document.getElementById(`subscription-${index}-edit`)?.focus())
@@ -59,6 +76,7 @@ function SubscriptionsCard({ hidden, categories, subscriptions, readable, status
   function handleDelete(id) {
     if (id === editingId) {
       setEditingId(null)
+      setIsFormOpen(false)
       setDraft(emptyDraft(categories))
       setErrors(NO_ERRORS)
     }
@@ -79,14 +97,14 @@ function SubscriptionsCard({ hidden, categories, subscriptions, readable, status
       stopEdit(sortSubscriptions(subscriptions.map((item) => (item.id === editingId ? changed : item))).findIndex((item) => item.id === editingId))
     } else if (onAdd(draft)) {
       setDraft(emptyDraft(categories))
-      setErrors(NO_ERRORS)
+      closeForm()
     }
   }
 
   return (
-    <section id="subscriptions-section" hidden={hidden} aria-labelledby="subscriptions-title" className={`${CARD} mt-4 sm:mt-6`}>
-      <h2 id="subscriptions-title" className="mt-0 mb-2 text-title font-semibold">Подписки</h2>
-      <p className="text-on-surface-variant text-body mt-0 mb-4">Регулярные платежи. Тратой становятся только по нажатию.</p>
+    <section id="subscriptions-section" hidden={hidden} aria-labelledby="subscriptions-title" className={CARD}>
+      <h2 id="subscriptions-title" className="mt-0 mb-1 text-title-small font-semibold">Подписки</h2>
+      <p className="text-on-surface-variant text-body mt-0 mb-2">Регулярные платежи. Тратой становятся только по нажатию.</p>
       {!readable ? (
         <p id="subscriptions-error" className="text-error text-body m-0 mb-4" role="alert">
           Не удалось прочитать подписки. Они не показаны, а добавление отключено, чтобы ничего не стереть.
@@ -94,10 +112,10 @@ function SubscriptionsCard({ hidden, categories, subscriptions, readable, status
       ) : null}
       {sorted.length > 0 ? (
         <>
-          <p id="subscriptions-total" className="mt-0 mb-4 text-body font-semibold tabular-nums">
+          <p id="subscriptions-total" className="mt-0 mb-2 text-body font-semibold tabular-nums">
             {`Подписки: ${formatTotal(monthlyTotal(sorted))} в месяц`}
           </p>
-          <ul id="subscriptions-list" className="list-none m-0 mb-4 p-0 grid grid-cols-1 gap-2">
+          <ul id="subscriptions-list" className="list-none m-0 mb-2 p-0 grid grid-cols-1 gap-2">
             {sorted.map((item, index) => (
               <SubscriptionItem
                 key={item.id}
@@ -111,13 +129,17 @@ function SubscriptionsCard({ hidden, categories, subscriptions, readable, status
           </ul>
         </>
       ) : null}
-      {readable && sorted.length === 0 ? <p id="subscriptions-empty" className="text-body mt-0 mb-4">Подписок нет.</p> : null}
+      {readable && sorted.length === 0 ? <p id="subscriptions-empty" className="text-body mt-0 mb-2">Подписок нет.</p> : null}
       {readable ? (
-        <form id="subscription-form" noValidate onSubmit={handleSubmit}>
+        <>
+          <button id="open-subscription-form" type="button" hidden={isFormOpen} aria-controls="subscription-form" onClick={openForm} className={`${BUTTON_PRIMARY} w-full sm:w-auto text-body`}>
+            Добавить подписку
+          </button>
+        <form id="subscription-form" hidden={!isFormOpen} noValidate onSubmit={handleSubmit}>
           <h3 id="subscription-form-title" className="mt-0 mb-2 text-title-small font-semibold [overflow-wrap:anywhere]">
             {editingId !== null ? `Изменить подписку «${sorted[editingIndex]?.name ?? draft.name}»` : 'Новая подписка'}
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 items-start">
             <div className="min-w-0">
               <label htmlFor="subscription-name" className={LABEL}>Название</label>
               <input
@@ -175,19 +197,23 @@ function SubscriptionsCard({ hidden, categories, subscriptions, readable, status
               <p id="subscription-day-error" className={ERROR_TEXT} aria-live="polite">{errors.day}</p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2 mt-4">
+          <div className="flex flex-wrap gap-2 mt-2">
             <button id="save-subscription" type="submit" className={`${BUTTON_PRIMARY} w-full sm:w-auto text-body`}>
               {editingId !== null ? 'Сохранить' : 'Добавить подписку'}
             </button>
-            {editingId !== null ? (
-              <button id="cancel-subscription" type="button" onClick={() => stopEdit(editingIndex)} className={`${BUTTON_SECONDARY} w-full sm:w-auto text-body`}>
-                Отмена
-              </button>
-            ) : null}
+            <button
+              id="cancel-subscription"
+              type="button"
+              onClick={() => (editingId !== null ? stopEdit(editingIndex) : closeForm())}
+              className={`${BUTTON_SECONDARY} w-full sm:w-auto text-body`}
+            >
+              Отмена
+            </button>
           </div>
         </form>
+        </>
       ) : null}
-      <div className={`flex flex-wrap items-center gap-x-4 gap-y-2${status || canUndo ? ' mt-4' : ''}`}>
+      <div className={`flex flex-wrap items-center gap-x-4 gap-y-2${status || canUndo ? ' mt-2' : ''}`}>
         <p id="subscriptions-status" role="status" className="m-0 text-body text-on-surface-variant [overflow-wrap:anywhere] empty:hidden">{status}</p>
         {canUndo ? (
           <button id="subscription-undo" type="button" onClick={onUndo} className={`${BUTTON_SECONDARY} text-body`}>Отменить</button>

@@ -45,7 +45,7 @@ function GoalItem({ goal, index, currentMonth, onMove, onDelete }) {
   }
 
   return (
-    <li id={id} className="min-w-0 p-4 rounded-lg bg-surface">
+    <li id={id} className="min-w-0 px-4 py-2 rounded-lg bg-surface">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <h3 className="m-0 text-title-small font-semibold [overflow-wrap:anywhere]">{goal.name}</h3>
@@ -62,13 +62,13 @@ function GoalItem({ goal, index, currentMonth, onMove, onDelete }) {
           Удалить
         </button>
       </div>
-      <p id={`${id}-saved`} className="mt-4 mb-2 text-body font-semibold tabular-nums [overflow-wrap:anywhere]">
+      <p id={`${id}-saved`} className="mt-2 mb-1 text-body font-semibold tabular-nums [overflow-wrap:anywhere]">
         {`Отложено ${money(plan.saved)} из ${money(goal.minor)}`}
       </p>
-      <div className="h-4 rounded-full overflow-hidden bg-surface-container-high" aria-hidden="true">
+      <div className="h-2 rounded-full overflow-hidden bg-surface-container-high" aria-hidden="true">
         <div className="h-full w-[var(--share)] rounded-full bg-on-surface" style={{ '--share': `${plan.share}%` }} />
       </div>
-      <p id={`${id}-plan`} className="mt-2 mb-0 text-body text-on-surface-variant tabular-nums [overflow-wrap:anywhere]">
+      <p id={`${id}-plan`} className="mt-1 mb-0 text-body text-on-surface-variant tabular-nums [overflow-wrap:anywhere]">
         {getPlanText(plan, goal.deadline)}
       </p>
       {plan.pace !== null ? (
@@ -77,7 +77,7 @@ function GoalItem({ goal, index, currentMonth, onMove, onDelete }) {
         </p>
       ) : null}
       {kind === null ? (
-        <div className="flex flex-wrap gap-2 mt-4">
+        <div className="flex flex-wrap gap-2 mt-2">
           <button id={`${id}-deposit`} type="button" onClick={() => setKind('deposit')} className={`${BUTTON_SECONDARY} text-body`}>
             Отложить
           </button>

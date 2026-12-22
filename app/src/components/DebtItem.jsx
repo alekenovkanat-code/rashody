@@ -50,7 +50,7 @@ function DebtItem({ debt, index, onRepay, onClose, onDelete }) {
   }
 
   return (
-    <li id={id} className="min-w-0 p-4 rounded-lg bg-surface">
+    <li id={id} className="min-w-0 px-4 py-2 rounded-lg bg-surface">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0 flex-1">
           <h3 className="m-0 text-title-small font-semibold [overflow-wrap:anywhere]">{debt.person}</h3>
@@ -75,7 +75,7 @@ function DebtItem({ debt, index, onRepay, onClose, onDelete }) {
         </button>
       </div>
       {isOpen && !isPaying ? (
-        <div className="flex flex-wrap gap-2 mt-4">
+        <div className="flex flex-wrap gap-2 mt-2">
           <button id={`${id}-pay-open`} type="button" onClick={() => setIsPaying(true)} className={`${BUTTON_SECONDARY} text-body`}>
             {payLabel}
           </button>
