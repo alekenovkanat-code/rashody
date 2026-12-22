@@ -1,15 +1,15 @@
+import { BUTTON_PRIMARY } from '../lib/classes.js'
 import { formatTotal } from '../lib/money.js'
+import { buildYearText, savedText } from '../lib/yearReport.js'
+import YearBars from './YearBars.jsx'
 
-// Возвращает строку о копилке за год
-function savedText(saved) {
-  return saved < 0n ? `Взято из копилки: ${formatTotal(-saved)}` : `Отложено в копилку: ${formatTotal(saved)}`
-}
-
-// Показывает итоги года: сумма, среднее, категории, сравнение и копилка
-function YearReport({ report }) {
+// Показывает итоги года: сумма, среднее, месяцы, категории, сравнение и копилка
+function YearReport({ report, onCopy }) {
   const isEmpty = report.total === 0n
   return (
-    <div id="year-report" className="min-w-0 p-4 rounded-lg bg-surface">
+    <div id="year-report" className="min-w-0">
+    <div className="min-w-0 p-4 rounded-lg bg-surface grid grid-cols-1 xl:grid-cols-2 gap-x-8 gap-y-6 items-start">
+    <div className="min-w-0">
       {isEmpty ? (
         <div id="year-empty" className="text-body">
           <p className="mt-0 mb-2 font-semibold">В {report.year} году трат пока нет.</p>
@@ -46,6 +46,14 @@ function YearReport({ report }) {
           {savedText(report.saved)}
         </p>
       )}
+    </div>
+    {!isEmpty && <YearBars report={report} />}
+    </div>
+    {!isEmpty && (
+      <button id="copy-year" type="button" onClick={() => onCopy(buildYearText(report))} className={`${BUTTON_PRIMARY} block w-full sm:w-auto mt-4 text-body`}>
+        Скопировать итоги года
+      </button>
+    )}
     </div>
   )
 }

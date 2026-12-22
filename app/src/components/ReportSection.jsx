@@ -36,12 +36,12 @@ function ReportSection({ hidden, month, report, yearReport }) {
   }
 
   // Копирует текст отчёта в буфер обмена
-  async function copyReport() {
+  async function copyReport(text, done, failed) {
     try {
-      await navigator.clipboard.writeText(report.text)
-      setCopyStatus('Отчёт скопирован.')
+      await navigator.clipboard.writeText(text)
+      setCopyStatus(done)
     } catch {
-      setCopyStatus('Не удалось скопировать. Выделите текст отчёта и скопируйте вручную.')
+      setCopyStatus(failed)
     }
   }
 
@@ -75,7 +75,12 @@ function ReportSection({ hidden, month, report, yearReport }) {
           </button>
         ))}
       </div>
-      {mode === 'year' && <YearReport report={yearReport} />}
+      {mode === 'year' && (
+        <>
+          <YearReport report={yearReport} onCopy={(text) => copyReport(text, 'Итоги года скопированы.', 'Не удалось скопировать. Разрешите странице доступ к буферу обмена и нажмите ещё раз.')} />
+          <p id="year-copy-status" role="status" className="mt-2 mb-0 text-body empty:hidden">{copyStatus}</p>
+        </>
+      )}
       <div hidden={mode === 'year'} className="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
         <div className="min-w-0 p-4 rounded-lg bg-surface">
           <p id="report-month" className="text-body text-on-surface-variant mt-0 mb-2 first-letter:uppercase">{formatMonth(month)}</p>
@@ -116,7 +121,7 @@ function ReportSection({ hidden, month, report, yearReport }) {
             value={report.text}
             className={`${FIELD} px-4 py-2 resize-none field-sizing-content`}
           />
-          <button id="copy-report" type="button" onClick={copyReport} className={`${BUTTON_PRIMARY} block w-full sm:w-auto mt-4 text-body`}>
+          <button id="copy-report" type="button" onClick={() => copyReport(report.text, 'Отчёт скопирован.', 'Не удалось скопировать. Выделите текст отчёта и скопируйте вручную.')} className={`${BUTTON_PRIMARY} block w-full sm:w-auto mt-4 text-body`}>
             Скопировать отчёт
           </button>
           <p id="report-copy-status" role="status" className="mt-2 mb-0 text-body empty:hidden">{copyStatus}</p>
