@@ -1,0 +1,62 @@
+# Собирает старую страницу и React-приложение и выкладывает их на GitHub Pages
+name: Сайт на GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Одна публикация за раз; новая ждёт, пока закончится предыдущая
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Скачать код
+        uses: actions/checkout@v7
+
+      - name: Поставить Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Поставить пакеты по package-lock.json
+        working-directory: app
+        run: npm ci
+
+      - name: Собрать React-приложение
+        working-directory: app
+        run: npm run build -- --base ./
+
+      - name: Сложить сайт в одну папку
+        run: |
+          mkdir -p _site/site
+          cp index.html styles.css script.js _site/
+          cp -r images _site/
+          cp -r app/dist/. _site/site/
+
+      - name: Упаковать сайт
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Выложить сайт
+        id: deployment
+        uses: actions/deploy-pages@v5
