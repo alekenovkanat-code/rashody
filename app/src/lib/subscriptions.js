@@ -104,9 +104,19 @@ export function monthlyTotal(subscriptions) {
   return subscriptions.reduce((sum, item) => sum + item.minor, 0)
 }
 
-// Возвращает ключ траты для сравнения: название без регистра и знаков плюс категория
+// Возвращает ключ траты для сравнения: название без регистра и знаков плюс категория.
+// Название только из знаков или эмодзи («🎬», «+++») сравнивается как есть, чтобы не совпасть с тратой без комментария
 export function expenseKey(name, category) {
-  return JSON.stringify([normalize(name).trim(), category])
+  const words = normalize(name).trim()
+  return JSON.stringify([words || name.trim().toLocaleLowerCase('ru-RU'), category])
+}
+
+// Проверяет, есть ли уже точно такая подписка: то же название, сумма, категория и день; exceptId — подписка, которую меняют
+export function isDuplicateSubscription(draft, subscriptions, exceptId = null) {
+  const item = buildSubscription(draft, exceptId ?? '')
+  const name = item.name.toLocaleLowerCase('ru-RU')
+  return subscriptions.some((other) => other.id !== exceptId && other.name.toLocaleLowerCase('ru-RU') === name
+    && other.minor === item.minor && other.category === item.category && other.day === item.day)
 }
 
 // Возвращает день списания в месяце: 31 в 30-дневном месяце — последний день
@@ -121,21 +131,40 @@ function nextDay(date) {
   return localDate(next)
 }
 
-// Проверяет, есть ли в месяце трата с названием и категорией подписки
-function isRecorded(item, expenses, month) {
-  const key = expenseKey(item.name, item.category)
-  return expenses.some((expense) => expense.date.slice(0, 7) === month && expenseKey(expense.comment, expense.category) === key)
+// Находит подписки, уже записанные в месяце. Одна трата закрывает одну подписку:
+// при двух подписках с одним названием и категорией первой по дню засчитывается первая трата, второй — вторая
+function findRecorded(subscriptions, expenses, month) {
+  const left = new Map()
+  for (const expense of expenses) {
+    if (expense.date.slice(0, 7) !== month) continue
+    const key = expenseKey(expense.comment, expense.category)
+    left.set(key, (left.get(key) ?? 0) + 1)
+  }
+  const recorded = new Set()
+  for (const item of sortSubscriptions(subscriptions)) {
+    const key = expenseKey(item.name, item.category)
+    if ((left.get(key) ?? 0) > 0) {
+      recorded.add(item.id)
+      left.set(key, left.get(key) - 1)
+    }
+  }
+  return recorded
 }
 
-// Находит подписки на завтра (напоминание) и уже наступившие, но не записанные в этом месяце (кнопка)
+// Находит подписки на завтра (напоминание) и уже наступившие, но не записанные в этом месяце (кнопка).
+// Подписка с кнопкой не повторяется в «Завтра»: в последний день месяца хватает кнопки
 export function findSubscriptionsDue(subscriptions, expenses, today) {
   const month = today.slice(0, 7)
   const day = Number(today.slice(8))
   const tomorrow = nextDay(today)
   const tomorrowMonth = tomorrow.slice(0, 7)
   const sorted = sortSubscriptions(subscriptions)
+  const recordedNow = findRecorded(subscriptions, expenses, month)
+  const recordedTomorrow = tomorrowMonth === month ? recordedNow : findRecorded(subscriptions, expenses, tomorrowMonth)
+  const due = sorted.filter((item) => chargeDay(item.day, month) <= day && !recordedNow.has(item.id))
+  const dueIds = new Set(due.map((item) => item.id))
   return {
-    tomorrow: sorted.filter((item) => chargeDay(item.day, tomorrowMonth) === Number(tomorrow.slice(8)) && !isRecorded(item, expenses, tomorrowMonth)),
-    due: sorted.filter((item) => chargeDay(item.day, month) <= day && !isRecorded(item, expenses, month)),
+    tomorrow: sorted.filter((item) => chargeDay(item.day, tomorrowMonth) === Number(tomorrow.slice(8)) && !recordedTomorrow.has(item.id) && !dueIds.has(item.id)),
+    due,
   }
 }

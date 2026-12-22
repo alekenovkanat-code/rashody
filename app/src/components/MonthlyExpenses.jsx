@@ -4,6 +4,9 @@ import { formatTotal } from '../lib/money.js'
 import { findMonthlyExpenses } from '../lib/insights.js'
 import { expenseKey, findSubscriptionsDue } from '../lib/subscriptions.js'
 
+// Сколько кнопок показывать сразу, чтобы итог месяца оставался на первом экране
+const MAX_BUTTONS = 4
+
 // Собирает кнопки: сначала наступившие подписки, потом «Каждый месяц»; одна трата — одна кнопка
 function collectButtons(expenses, subscriptions, due, today) {
   const subscriptionKeys = new Set(subscriptions.map((item) => expenseKey(item.name, item.category)))
@@ -19,7 +22,9 @@ function collectButtons(expenses, subscriptions, due, today) {
 function MonthlyExpenses({ expenses, subscriptions, today, onAdd }) {
   const [error, setError] = useState('')
   const { tomorrow, due } = findSubscriptionsDue(subscriptions, expenses, today)
-  const buttons = collectButtons(expenses, subscriptions, due, today)
+  const allButtons = collectButtons(expenses, subscriptions, due, today)
+  const buttons = allButtons.slice(0, MAX_BUTTONS)
+  const hiddenCount = allButtons.length - buttons.length
   if (buttons.length === 0 && tomorrow.length === 0) return null
 
   // Записывает выбранную трату за сегодня; кнопка исчезает, поэтому фокус переходит в быструю строку
@@ -30,7 +35,7 @@ function MonthlyExpenses({ expenses, subscriptions, today, onAdd }) {
   }
 
   return (
-    <section id="monthly-expenses" className="mb-4 sm:mb-6" aria-label="Регулярные траты">
+    <section id="monthly-expenses" className="mb-4" aria-label="Регулярные траты">
       {tomorrow.map((item) => (
         <p key={item.id} className="mt-0 mb-2 text-body text-on-surface [overflow-wrap:anywhere]">
           {`Завтра: ${item.name}, ${formatTotal(item.minor)}`}
@@ -39,18 +44,22 @@ function MonthlyExpenses({ expenses, subscriptions, today, onAdd }) {
       {buttons.length > 0 ? (
         <>
           <h2 id="monthly-title" className="mt-0 mb-2 text-title-small font-semibold">Каждый месяц: записать за сегодня?</h2>
-          <div className="flex flex-wrap gap-2">
+          {/* На телефоне кнопки в один ряд, который листается вбок, чтобы итог месяца оставался на первом экране */}
+          <div className="flex gap-2 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:thin] sm:flex-wrap sm:overflow-visible sm:pb-0">
             {buttons.map((expense) => (
               <button
                 key={expense.key}
                 type="button"
                 onClick={() => handleAdd(expense)}
-                className={`${BUTTON_SECONDARY} text-body`}
+                className={`${BUTTON_SECONDARY} shrink-0 max-w-[80%] sm:max-w-full text-body`}
               >
                 <span className="line-clamp-2">{`${expense.comment}, ${formatTotal(expense.minor)}`}</span>
               </button>
             ))}
           </div>
+          {hiddenCount > 0 ? (
+            <p id="monthly-more" className="mt-2 mb-0 text-body text-on-surface-variant">{`Ещё ${hiddenCount} — появятся, когда запишете эти`}</p>
+          ) : null}
         </>
       ) : null}
       <p className={ERROR_TEXT} aria-live="polite">{error}</p>

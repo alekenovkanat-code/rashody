@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, CARD, ERROR_TEXT, FIELD, LABEL, SELECT } from '../lib/classes.js'
 import { formatTotal } from '../lib/money.js'
 import {
-  buildSubscription, MAX_SUBSCRIPTION_NAME, monthlyTotal, sortSubscriptions, subscriptionDraftErrors, subscriptionToDraft,
+  buildSubscription, isDuplicateSubscription, MAX_SUBSCRIPTION_NAME, monthlyTotal, sortSubscriptions, subscriptionDraftErrors, subscriptionToDraft,
 } from '../lib/subscriptions.js'
 import CategoryOptions from './CategoryOptions.jsx'
 import MoneyInput from './MoneyInput.jsx'
@@ -91,6 +91,9 @@ function SubscriptionsCard({ hidden, categories, subscriptions, readable, status
     if (firstError) {
       setErrors(nextErrors)
       document.getElementById(FIELD_IDS[firstError]).focus()
+    } else if (isDuplicateSubscription(draft, subscriptions, editingId)) {
+      setErrors({ ...NO_ERRORS, name: 'Такая подписка уже есть: то же название, сумма, категория и день' })
+      document.getElementById('subscription-name').focus()
     } else if (editingId !== null) {
       if (!onUpdate(editingId, draft)) return
       const changed = buildSubscription(draft, editingId)
