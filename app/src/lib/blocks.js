@@ -26,17 +26,3 @@ export function buildBlocks(categories, total) {
   return [...blocks, { category: null, amount: rest, share: getShare(rest, total), color: 'var(--color-block-rest)' }]
 }
 
-// Складывает доли блоков; ноль заменяет малым числом, чтобы блок не исчез
-export function sumShares(blocks) {
-  return blocks.reduce((sum, { share }) => sum + Math.max(share, 0.1), 0)
-}
-
-// Делит блоки на две части, как можно ближе к равным
-export function splitBlocks(blocks) {
-  const half = sumShares(blocks) / 2
-  let best = 1
-  for (let index = 2; index < blocks.length; index += 1) {
-    if (Math.abs(sumShares(blocks.slice(0, index)) - half) < Math.abs(sumShares(blocks.slice(0, best)) - half)) best = index
-  }
-  return [blocks.slice(0, best), blocks.slice(best)]
-}

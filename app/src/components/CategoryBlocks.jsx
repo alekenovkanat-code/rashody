@@ -1,7 +1,7 @@
 import { buildBlocks } from '../lib/blocks.js'
-import BlockGroup from './BlockGroup.jsx'
+import CategoryBlock from './CategoryBlock.jsx'
 
-// Показывает траты месяца цветными блоками категорий
+// Показывает траты месяца цветными блоками: на телефоне и планшете в две колонки, на компьютере — одним рядом, ширина блока по доле
 function CategoryBlocks({ categories, total, onOpen }) {
   const blocks = buildBlocks(categories, total)
   return (
@@ -12,8 +12,10 @@ function CategoryBlocks({ categories, total, onOpen }) {
           Запишите первую трату в строке выше
         </p>
       ) : (
-        <div id="category-totals" className={`grid grid-cols-2 sm:flex sm:flex-row gap-2 ${blocks.length > 4 ? 'sm:min-h-56' : 'sm:min-h-48'}`}>
-          <BlockGroup blocks={blocks} onOpen={onOpen} />
+        <div id="category-totals" className="grid grid-cols-2 lg:flex lg:flex-row lg:flex-wrap gap-2 lg:min-h-32">
+          {blocks.map((block) => (
+            <CategoryBlock key={block.category ?? 'rest'} block={block} onOpen={onOpen} />
+          ))}
         </div>
       )}
     </section>
