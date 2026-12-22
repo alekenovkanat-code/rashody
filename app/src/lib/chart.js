@@ -1,7 +1,10 @@
-import { formatNumber } from './money.js'
+import { categoryName } from './constants.js'
+import { formatDayMonth } from './dates.js'
+import { formatForInput, formatNumber, formatTotal } from './money.js'
+import { formatSpendCount } from './tags.js'
 
 // Размеры графика «Расходы по дням»: верх и низ столбиков, высота рисунка с числами дней
-export const TOP = 16
+export const TOP = 24
 export const BOTTOM = 128
 export const HEIGHT = 156
 // Ширина одного дня: столбик 40 px и промежуток 8 px
@@ -33,4 +36,26 @@ export function formatAxisLabel(value) {
   if (whole >= 1000000n) return `${formatNumber(Number(whole / 1000n) / 1000)} млн`
   if (whole >= 1000n) return `${formatNumber(Number(whole) / 1000)} тыс.`
   return formatNumber(Number(value) / 100)
+}
+
+const weekdayFormat = new Intl.DateTimeFormat('ru-RU', { weekday: 'short' })
+// Сколько самых крупных трат дня перечислять под графиком
+const SHOWN = 3
+
+// Возвращает дату дня словами с днём недели: 16 декабря, ср
+export function formatChartDay(month, day) {
+  const date = `${month}-${String(day).padStart(2, '0')}`
+  return `${formatDayMonth(date)}, ${weekdayFormat.format(new Date(`${date}T12:00:00`))}`
+}
+
+// Возвращает строку о выбранном дне: сумма, число трат и до трёх самых крупных
+export function describeDay(expenses, month, day) {
+  const date = `${month}-${String(day).padStart(2, '0')}`
+  const items = expenses.filter((expense) => expense.date === date).sort((a, b) => b.minor - a.minor)
+  const title = formatChartDay(month, day)
+  if (!items.length) return `${title}: трат нет`
+  const total = items.reduce((sum, expense) => sum + BigInt(expense.minor), 0n)
+  const names = items.slice(0, SHOWN).map((expense) => `${expense.comment.trim() || categoryName(expense.category)} ${formatForInput(expense.minor)}`)
+  const more = items.length > SHOWN ? ` и ещё ${items.length - SHOWN}` : ''
+  return `${title}: ${formatTotal(total)} · ${formatSpendCount(items.length)} — ${names.join(', ')}${more}`
 }

@@ -22,7 +22,7 @@ function OverviewSection({ hidden, month, today, expenses, budgets, summary, bud
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
         <RecentExpenses expenses={summary.monthExpenses} categories={summary.categories.map((item) => item.category)} />
         <section className={PANEL_CLASS} aria-labelledby="daily-title">
-          <DailyChart daily={summary.daily} count={summary.monthExpenses.length} hidden={hidden} month={month} today={today} />
+          <DailyChart daily={summary.daily} expenses={summary.monthExpenses} count={summary.monthExpenses.length} hidden={hidden} month={month} today={today} />
         </section>
       </div>
     </section>

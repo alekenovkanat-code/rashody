@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { BUTTON_SECONDARY } from '../lib/classes.js'
-import { DAY_WIDTH } from '../lib/chart.js'
+import { DAY_WIDTH, describeDay } from '../lib/chart.js'
 import { formatTotal } from '../lib/money.js'
 import ChartAxis from './ChartAxis.jsx'
 import ChartBars from './ChartBars.jsx'
@@ -15,10 +15,18 @@ function getStartDay(daily, month, today) {
   return last === -1 ? daily.length : last + 1
 }
 
-// Показывает график расходов по дням: столбики листаются вбок, шкала сумм стоит на месте
-function DailyChart({ daily, count, hidden, month, today }) {
+// Показывает график расходов по дням: столбики листаются вбок, шкала сумм стоит на месте, день выбирается нажатием
+function DailyChart({ daily, expenses, count, hidden, month, today }) {
   const scroller = useRef(null)
   const [edges, setEdges] = useState({ start: true, end: true })
+  // Выбранный день; 0 — день не выбран
+  const [selected, setSelected] = useState(0)
+  // Месяц, для которого сделан выбор: при смене месяца выбор сбрасывается
+  const [selectedMonth, setSelectedMonth] = useState(month)
+  if (selectedMonth !== month) {
+    setSelectedMonth(month)
+    setSelected(0)
+  }
   const max = daily.reduce((a, b) => (a > b ? a : b), 0n)
   const peakDay = daily.indexOf(max) + 1
   const activeDays = daily.filter((amount) => amount > 0n).length
@@ -51,6 +59,25 @@ function DailyChart({ daily, count, hidden, month, today }) {
     return () => observer.disconnect()
   }, [count, updateEdges])
 
+  // Докручивает полосу, чтобы день был виден целиком
+  function showDay(day) {
+    document.getElementById(`daily-day-${day}`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }
+
+  // Выбирает день и показывает его целиком; повторное нажатие снимает выбор
+  function selectDay(day) {
+    setSelected(day === selected ? 0 : day)
+    showDay(day)
+  }
+
+  // Выбирает соседний день с клавиатуры, ставит на него курсор и показывает его в полосе
+  function moveDay(day) {
+    if (day < 1 || day > daily.length) return
+    setSelected(day)
+    document.getElementById(`daily-day-${day}`)?.focus()
+    showDay(day)
+  }
+
   // Сдвигает полосу на неделю назад или вперёд
   function moveWeek(direction) {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -62,7 +89,7 @@ function DailyChart({ daily, count, hidden, month, today }) {
       <div className="flex justify-between items-start gap-4 mb-2">
         <div className="min-w-0">
           <h2 id="daily-title" className="mt-0 mb-1 text-title-small font-semibold">Расходы по дням</h2>
-          <p className="text-on-surface-variant text-label m-0">Листайте вбок, чтобы увидеть каждый день</p>
+          <p className="text-on-surface-variant text-label m-0">Листайте вбок и нажмите на день</p>
         </div>
         {count ? (
           <div className="flex shrink-0 gap-2">
@@ -77,12 +104,19 @@ function DailyChart({ daily, count, hidden, month, today }) {
             <ChartAxis max={max} />
             <div
               ref={scroller}
-              tabIndex={0}
-              aria-label="Дни месяца, листаются вбок"
               onScroll={updateEdges}
-              className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain rounded-sm [scrollbar-width:thin] [scrollbar-color:var(--color-outline)_transparent] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2"
+              className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain [scrollbar-width:thin] [scrollbar-color:var(--color-outline)_transparent]"
             >
-              <ChartBars daily={daily} max={max} today={todayDay} />
+              <ChartBars
+                daily={daily}
+                max={max}
+                month={month}
+                today={todayDay}
+                selected={selected}
+                focusDay={selected || startDay}
+                onSelect={selectDay}
+                onMove={moveDay}
+              />
             </div>
           </>
         ) : (
@@ -91,10 +125,12 @@ function DailyChart({ daily, count, hidden, month, today }) {
           </div>
         )}
       </div>
-      <p id="daily-description" className="text-on-surface-variant text-label mt-2 mb-0">
-        {count
+      <p id="daily-description" aria-live="polite" className={`text-label mt-2 mb-0 [overflow-wrap:anywhere] ${selected ? 'text-on-surface font-semibold' : 'text-on-surface-variant'}`}>
+        {count && selected ? describeDay(expenses, month, selected) : null}
+        {count && !selected
           ? `Максимум за день: ${formatTotal(max)} · ${peakDay} число. Дней с тратами: ${activeDays}.`
-          : 'Добавьте трату, чтобы увидеть динамику.'}
+          : null}
+        {count ? null : 'Добавьте трату, чтобы увидеть динамику.'}
       </p>
     </>
   )
