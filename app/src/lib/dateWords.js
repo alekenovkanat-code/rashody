@@ -9,7 +9,7 @@ const DAYS_AGO = { сегодня: 0, вчера: 1, позавчера: 2 }
 const PREPOSITION = '(?:(?:на|за) )?'
 const WORD = new RegExp(`(?:^| )${PREPOSITION}(сегодня|вчера|позавчера)(?= |$)`, 'i')
 const NAMED = new RegExp(`(?:^| )${PREPOSITION}(\\d{1,2}) (${MONTHS.join('|')})(?= |$)`, 'i')
-const NUMERIC = new RegExp(`(?:^| )${PREPOSITION}(\\d{1,2})\\.(\\d{2})(?= |$)`)
+const NUMERIC = new RegExp(`(?:^| )${PREPOSITION}(\\d{1,2})\\.(\\d{2})(?:\\.(\\d{4}))?(?= |$)`)
 
 // Возвращает дату на несколько дней раньше указанной
 function shiftDays(date, days) {
@@ -28,6 +28,12 @@ function resolveYear(day, month, today) {
   return validDate(current) ? current : null
 }
 
+// Собирает дату с годом: 02.12.2026 → 2026-12-02; null — такой даты нет
+function exactDate(day, month, year) {
+  const date = `${year}-${month}-${day.padStart(2, '0')}`
+  return validDate(date) ? date : null
+}
+
 // Находит в тексте дату и возвращает её вместе с остальным текстом; без даты date равен null
 export function extractDate(text, today) {
   const word = text.match(WORD)
@@ -36,7 +42,7 @@ export function extractDate(text, today) {
   const options = [
     word && { found: word[0], date: shiftDays(today, DAYS_AGO[word[1].toLowerCase()]) },
     named && { found: named[0], date: resolveYear(Number(named[1]), MONTHS.indexOf(named[2].toLowerCase()) + 1, today) },
-    numeric && { found: numeric[0], date: resolveYear(Number(numeric[1]), Number(numeric[2]), today) },
+    numeric && { found: numeric[0], date: numeric[3] ? exactDate(numeric[1], numeric[2], numeric[3]) : resolveYear(Number(numeric[1]), Number(numeric[2]), today) },
   ]
   const match = options.find((option) => option?.date)
   if (!match) return { date: null, rest: text }
