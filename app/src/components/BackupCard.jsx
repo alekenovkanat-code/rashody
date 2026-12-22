@@ -38,7 +38,7 @@ function BackupCard({ data, metaError, status, pendingImport, onExport, onFileCh
   return (
     <section className={CARD} id="backup-section" aria-labelledby="backup-title">
       <h2 id="backup-title" className="mt-0 mb-2 text-title font-semibold">Резервная копия</h2>
-      <p className="text-on-surface-variant text-body my-2">Расходы, категории и бюджеты всех месяцев в одном файле.</p>
+      <p className="text-on-surface-variant text-body my-2">Расходы, категории, бюджеты всех месяцев и цели копилки в одном файле.</p>
       <p id="backup-last" className="text-on-surface-variant text-body mt-0 mb-2">{getLastBackupText(data)}</p>
       <p
         id="backup-reminder"
@@ -70,10 +70,14 @@ function BackupCard({ data, metaError, status, pendingImport, onExport, onFileCh
       >
         <p id="import-description" className="text-on-surface-variant text-body">
           {pendingImport
-            ? `В копии: трат — ${pendingImport.expenses.length}, категорий — ${pendingImport.categories.length}, месяцев бюджета — ${Object.keys(pendingImport.budgets).length}.`
+            ? `В копии: трат — ${pendingImport.expenses.length}, категорий — ${pendingImport.categories.length}, месяцев бюджета — ${Object.keys(pendingImport.budgets).length}${pendingImport.goals === null ? '' : `, целей копилки — ${pendingImport.goals.length}`}.`
             : ''}
         </p>
-        <p className="text-on-surface-variant text-body my-2">Все текущие траты, категории и бюджеты будут заменены.</p>
+        <p className="text-on-surface-variant text-body my-2">
+          {pendingImport?.goals === null
+            ? 'Все текущие траты, категории и бюджеты будут заменены. Цели копилки останутся прежними: в этой копии их нет.'
+            : 'Все текущие траты, категории, бюджеты и цели копилки будут заменены.'}
+        </p>
         <button id="confirm-import" type="button" onClick={onImportConfirm} className={`${BUTTON_PRIMARY} w-full mt-4 text-body`}>
           Заменить данные из копии
         </button>

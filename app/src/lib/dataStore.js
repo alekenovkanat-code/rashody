@@ -1,5 +1,6 @@
 import { mergeCategories, validCategory } from './categories.js'
 import { validDate, validMonth } from './dates.js'
+import { validGoals } from './goals.js'
 
 // Ключи и формат данных те же, что у старой страницы
 const DATA_KEY = 'rashody.data.v1'
@@ -51,7 +52,10 @@ function getRevision(data) {
 export function parseBackup(text) {
   const data = JSON.parse(text)
   if (!validBackup(data)) throw new Error('Invalid backup')
+  if (data.goals !== undefined && !validGoals(data.goals)) throw new Error('Invalid goals')
   return {
+    // null — в копии нет целей (старая копия): текущие цели не меняются
+    goals: data.goals === undefined ? null : data.goals,
     categories: snapshotCategories(data),
     expenses: data.expenses.map(({ minor, category, date, comment }) => ({ minor, category, date, comment })),
     budgets: Object.fromEntries(Object.entries(data.budgets).map(([month, limits]) => [month, { ...limits }])),

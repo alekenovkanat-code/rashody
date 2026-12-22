@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { createGoal, GOALS_KEY, readGoals, writeGoals } from '../lib/goals.js'
+import { createGoal, GOALS_KEY, listenGoalsChanged, readGoals, writeGoals } from '../lib/goals.js'
 import { formatTotal } from '../lib/money.js'
 
 // Хранит цели копилки, сохраняет их и умеет отменить удаление
@@ -16,8 +16,18 @@ export function useGoals(today) {
       setStored(readGoals())
       setRemoved(null)
     }
+    // Подхватывает цели, восстановленные из резервной копии в этой вкладке
+    function handleReplace() {
+      setStored(readGoals())
+      setRemoved(null)
+      setStatus('')
+    }
     window.addEventListener('storage', handleStorage)
-    return () => window.removeEventListener('storage', handleStorage)
+    const stopListening = listenGoalsChanged(handleReplace)
+    return () => {
+      window.removeEventListener('storage', handleStorage)
+      stopListening()
+    }
   }, [])
 
   // Сохраняет новый список целей; false — хранилище не приняло запись

@@ -1,10 +1,14 @@
-import { validDate, validMonth } from './dates.js'
+import { shiftMonth, validDate, validMonth } from './dates.js'
 import { formatTotal, goalAmountError, wholeAmountToMinor } from './money.js'
 
 // Цели копилки хранятся отдельно от трат, чтобы старая страница работала как раньше
 export const GOALS_KEY = 'rashody.goals.v1'
 export const MAX_GOALS = 3
 export const MAX_GOAL_NAME = 50
+// За сколько последних месяцев считается, сколько откладывается в среднем
+const PACE_MONTHS = 3
+// Событие внутри вкладки: цели заменены, например из резервной копии
+const GOALS_CHANGED = 'rashody-goals-changed'
 
 // Проверяет, что сумма — целое число тиынов больше нуля
 function validMinor(minor) {
@@ -50,6 +54,17 @@ export function writeGoals(goals) {
   localStorage.setItem(GOALS_KEY, JSON.stringify(goals))
 }
 
+// Сообщает открытой странице, что цели заменены не через копилку
+export function announceGoalsChanged() {
+  window.dispatchEvent(new Event(GOALS_CHANGED))
+}
+
+// Подписывает на замену целей в этой вкладке; возвращает отписку
+export function listenGoalsChanged(handler) {
+  window.addEventListener(GOALS_CHANGED, handler)
+  return () => window.removeEventListener(GOALS_CHANGED, handler)
+}
+
 // Проверяет поля новой цели и возвращает подсказки; пустые строки — ошибок нет
 export function goalDraftErrors(draft, currentMonth) {
   const name = draft.name.trim()
@@ -74,20 +89,38 @@ export function getSaved(goal) {
   return goal.deposits.reduce((sum, move) => sum + move.minor, 0)
 }
 
-// Считает месяцы от текущего до месяца цели включительно; 0 — срок прошёл
-function monthsLeft(currentMonth, deadline) {
-  const [fromYear, fromMonth] = currentMonth.split('-').map(Number)
-  const [toYear, toMonth] = deadline.split('-').map(Number)
-  return Math.max((toYear - fromYear) * 12 + toMonth - fromMonth + 1, 0)
+// Считает месяцы от первого до второго включительно; 0 — второй месяц раньше первого
+function monthsBetween(fromMonth, toMonth) {
+  const [fromYear, fromNumber] = fromMonth.split('-').map(Number)
+  const [toYear, toNumber] = toMonth.split('-').map(Number)
+  return Math.max((toYear - fromYear) * 12 + toNumber - fromNumber + 1, 0)
+}
+
+// Считает, сколько в среднем откладывается в месяц: за последние три месяца или с месяца создания цели; null — пополнений не было
+function getPace(goal, currentMonth) {
+  if (!goal.deposits.some((move) => move.minor > 0)) return null
+  const createdMonth = (goal.created ?? goal.deposits[0].date).slice(0, 7)
+  const months = Math.min(Math.max(monthsBetween(createdMonth, currentMonth), 1), PACE_MONTHS)
+  const firstMonth = shiftMonth(currentMonth, 1 - months)
+  const net = goal.deposits
+    .filter(({ date }) => date.slice(0, 7) >= firstMonth && date.slice(0, 7) <= currentMonth)
+    .reduce((sum, move) => sum + move.minor, 0)
+  return Math.max(Math.round(net / months / 100) * 100, 0)
 }
 
 // Готовит план цели: отложено, доля для полосы, остаток и сумма в месяц в целых тенге с округлением вверх
 export function getGoalPlan(goal, currentMonth) {
   const saved = getSaved(goal)
   const remaining = Math.max(goal.minor - saved, 0)
-  const months = monthsLeft(currentMonth, goal.deadline)
+  const months = monthsBetween(currentMonth, goal.deadline)
   const perMonth = remaining > 0 && months > 0 ? Math.ceil(remaining / months / 100) * 100 : 0
-  return { saved, remaining, months, perMonth, share: Math.min(Math.floor((saved / goal.minor) * 100), 100), done: remaining === 0 }
+  const pace = remaining > 0 && months > 0 ? getPace(goal, currentMonth) : null
+  return {
+    saved, remaining, months, perMonth, pace,
+    onTrack: pace !== null && pace >= perMonth,
+    share: Math.min(Math.floor((saved / goal.minor) * 100), 100),
+    done: remaining === 0,
+  }
 }
 
 // Возвращает подсказку для суммы, которую кладут в копилку или берут из неё

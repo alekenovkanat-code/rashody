@@ -18,6 +18,12 @@ function getPlanText(plan, deadline) {
   return `Осталось ${money(plan.remaining)} — это ${money(plan.perMonth)} в месяц до ${until}`
 }
 
+// Возвращает оценку темпа: успевает ли человек к сроку, если откладывать как сейчас
+function getPaceText(plan) {
+  if (plan.onTrack) return 'Успеваете'
+  return `Не успеваете: нужно ${money(plan.perMonth)} в месяц, сейчас откладываете около ${money(plan.pace)}`
+}
+
 // Показывает одну цель копилки: сумму, полосу, план, пополнение и удаление
 function GoalItem({ goal, index, currentMonth, onMove, onDelete }) {
   // Какая форма открыта: deposit — «Отложить», withdraw — «Взять», null — никакая
@@ -65,6 +71,11 @@ function GoalItem({ goal, index, currentMonth, onMove, onDelete }) {
       <p id={`${id}-plan`} className="mt-2 mb-0 text-body text-on-surface-variant tabular-nums [overflow-wrap:anywhere]">
         {getPlanText(plan, goal.deadline)}
       </p>
+      {plan.pace !== null ? (
+        <p id={`${id}-pace`} className={`mt-1 mb-0 text-body font-semibold tabular-nums [overflow-wrap:anywhere] ${plan.onTrack ? '' : 'text-error'}`}>
+          {getPaceText(plan)}
+        </p>
+      ) : null}
       {kind === null ? (
         <div className="flex flex-wrap gap-2 mt-4">
           <button id={`${id}-deposit`} type="button" onClick={() => setKind('deposit')} className={`${BUTTON_SECONDARY} text-body`}>

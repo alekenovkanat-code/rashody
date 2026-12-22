@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { CATEGORIES, categoryName } from '../lib/constants.js'
 import { BACKUP_META_KEY, STORAGE_KEYS, createDataStore, parseBackup } from '../lib/dataStore.js'
+import { GOALS_KEY, announceGoalsChanged, readGoals, writeGoals } from '../lib/goals.js'
 import { currentMonth, expenseDateError, localDate, shiftMonth, validMonth } from '../lib/dates.js'
 import { filterExpenses } from '../lib/summary.js'
 import { amountError, formatForInput, newExpenseAmountError, newExpenseCommentError, parseAmount } from '../lib/money.js'
@@ -384,11 +385,12 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
   function exportBackup() {
     syncStorage()
     const { expenses, budgets, categories, storageReadable, budgetReadable } = store.getState()
-    if (!storageReadable || !budgetReadable) {
+    const { goals, readable: goalsReadable } = readGoals()
+    if (!storageReadable || !budgetReadable || !goalsReadable) {
       setBackupStatus('Не удалось прочитать все данные. Неполная копия не создана.')
       return
     }
-    downloadJson(JSON.stringify({ version: 1, expenses, budgets, categories }, null, 2), `rashody-${localDate(new Date())}.json`)
+    downloadJson(JSON.stringify({ version: 1, expenses, budgets, categories, goals }, null, 2), `rashody-${localDate(new Date())}.json`)
     setBackupStatus('Копия подготовлена. Проверьте папку загрузок.')
     try {
       store.markBackup()
@@ -416,15 +418,31 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     }
   }
 
+  // Заменяет цели копилки целями из копии; возвращает, как вернуть прежние при ошибке
+  function replaceGoals(goals) {
+    if (goals === null) return () => {}
+    const previous = localStorage.getItem(GOALS_KEY)
+    writeGoals(goals)
+    return () => (previous === null ? localStorage.removeItem(GOALS_KEY) : localStorage.setItem(GOALS_KEY, previous))
+  }
+
   // Заменяет все данные данными из копии
   function confirmImport() {
     if (!pendingImport) return
+    let restoreGoals = () => {}
     try {
+      restoreGoals = replaceGoals(pendingImport.goals)
       store.replaceAll(pendingImport.expenses, pendingImport.budgets, pendingImport.categories)
     } catch {
+      try {
+        restoreGoals()
+      } catch {
+        // Прежние цели вернуть не удалось; хранилище недоступно
+      }
       setBackupStatus('Не удалось восстановить копию. Текущие данные не изменены.')
       return
     }
+    if (pendingImport.goals !== null) announceGoalsChanged()
     resetForm({ category: CATEGORIES[0] })
     setFilters(NO_FILTERS)
     setDeleted(null)
@@ -432,7 +450,7 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     resetLimits()
     setStatus('')
     setBudgetStatus('')
-    setBackupStatus('Расходы, категории и бюджеты восстановлены.')
+    setBackupStatus(pendingImport.goals === null ? 'Расходы, категории и бюджеты восстановлены.' : 'Расходы, категории, бюджеты и цели копилки восстановлены.')
   }
 
   return {
