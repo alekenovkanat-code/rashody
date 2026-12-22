@@ -54,9 +54,10 @@ export function useNavigation() {
       window.addEventListener('load', showTop, { once: true })
       return () => window.removeEventListener('load', showTop)
     }
-    // Ссылки на блок внутри раздела прокручивают прямо к нему
-    const blockTarget = BLOCK_HASHES.includes(navigation.hash) ? navigation.hash.slice(1) : 'app-main'
-    scrollToElement(scrollTarget.current ?? (navigation.hash === FORM_HASH ? 'add-expense' : blockTarget))
+    // Ссылки на блок внутри раздела прокручивают прямо к нему, разделы — в самый верх, чтобы меню сверху оставалось видно
+    const target = scrollTarget.current ?? (navigation.hash === FORM_HASH ? 'add-expense' : BLOCK_HASHES.includes(navigation.hash) ? navigation.hash.slice(1) : null)
+    if (target) scrollToElement(target)
+    else window.scrollTo({ top: 0, behavior: 'instant' })
     scrollTarget.current = null
     if (navigation.hash === FORM_HASH) document.getElementById('amount').focus()
   }, [navigation])
