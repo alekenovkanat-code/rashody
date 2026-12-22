@@ -15,21 +15,16 @@ const TAG_LINK = [
 ].join(' ')
 const ACTION_DELETE = `${ACTION} bg-surface-container text-error enabled:active:bg-on-error enabled:active:text-error`
 
-// Показывает одну трату с кнопками действий; amount — сумма в тиынах
+// Показывает одну трату строкой: значок, категория и комментарий, сумма и кнопки; amount — сумма в тиынах
 function SpendCard({ category, color, amount, date, comment, disabled, onRepeat, onEdit, onDelete, activeTag, onTag }) {
   return (
-    <li className="grid grid-cols-[44px_minmax(0,1fr)] items-start gap-x-4 gap-y-2 py-4 border-b border-outline-variant last:border-0">
-      <CategoryIcon category={category} color={color} />
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 text-body">
-          <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{categoryName(category)}</span>
-          <strong className="min-w-0 max-w-full text-title font-bold leading-tight text-right [overflow-wrap:anywhere] tabular-nums">
-            {formatTotal(amount)}
-          </strong>
-        </div>
+    <li className="grid grid-cols-[32px_minmax(0,1fr)_auto] sm:grid-cols-[32px_minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-1 py-2 border-b border-outline-variant last:border-0">
+      <CategoryIcon category={category} color={color} small />
+      <div className="min-w-0 flex flex-wrap items-center gap-x-2 min-h-11 text-body">
+        <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{categoryName(category)}</span>
         <time className="sr-only" dateTime={date}>{formatDate(date)}</time>
         {comment ? (
-          <p className="mt-2 mb-0 text-body text-on-surface-variant [overflow-wrap:anywhere] whitespace-pre-wrap">
+          <p className="m-0 min-w-0 text-on-surface-variant [overflow-wrap:anywhere] whitespace-pre-wrap">
             {splitComment(comment).map((part, index) => (part.tag ? (
               <button
                 key={index}
@@ -47,7 +42,10 @@ function SpendCard({ category, color, amount, date, comment, disabled, onRepeat,
           </p>
         ) : null}
       </div>
-      <div className="col-span-full grid grid-cols-3 sm:flex sm:justify-end gap-2">
+      <strong className="min-w-0 text-title-small font-bold text-right [overflow-wrap:anywhere] tabular-nums">
+        {formatTotal(amount).replace(/ /g, '\u00a0')}
+      </strong>
+      <div className="col-span-full sm:col-span-1 grid grid-cols-3 sm:flex gap-1">
         <button type="button" disabled={disabled} onClick={onRepeat} className={ACTION_USUAL}>Повторить</button>
         <button type="button" disabled={disabled} onClick={onEdit} className={ACTION_USUAL}>Изменить</button>
         <button type="button" disabled={disabled} onClick={onDelete} className={ACTION_DELETE}>Удалить</button>

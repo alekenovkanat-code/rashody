@@ -14,10 +14,10 @@ const TAG_BUTTON = [
 function TagFilter({ tags, activeTag, activeTotal, onChoose, onClear }) {
   if (!tags.length && !activeTag) return null
   return (
-    <div id="tag-filter" className="mt-4">
+    <div id="tag-filter" className="mt-2">
       {tags.length > 0 && (
-        <>
-          <h3 className="text-body font-semibold text-on-surface-variant mt-0 mb-2">Метки месяца</h3>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h3 className="text-body font-semibold text-on-surface-variant m-0">Метки месяца</h3>
           <ul id="month-tags" className="list-none m-0 p-0 flex flex-wrap gap-2">
             {tags.map((item) => (
               <li key={item.tag} className="max-w-full">
@@ -33,10 +33,10 @@ function TagFilter({ tags, activeTag, activeTotal, onChoose, onClear }) {
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
       {activeTag && (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mt-4 p-4 rounded-lg bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mt-2 px-4 py-2 rounded-lg bg-surface">
           <p id="tag-summary" className="m-0 min-w-0 text-body font-semibold [overflow-wrap:anywhere]">
             {`#${activeTag}: ${formatTotal(activeTotal)} за всё время`}
           </p>

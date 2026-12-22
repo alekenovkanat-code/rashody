@@ -58,9 +58,9 @@ function FeedbackForm() {
       className={CARD}
     >
       <h2 id="feedback-title" className="m-0 mb-2 text-title-small font-bold">Обратная связь</h2>
-      <form id="feedback-form" noValidate onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+      <form id="feedback-form" noValidate onSubmit={handleSubmit} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
         {FIELDS.map(({ name, label, type, autoComplete }) => (
-          <div key={name} className={type ? 'min-w-0' : 'min-w-0 sm:col-span-2 lg:col-span-1'}>
+          <div key={name} className={type ? 'min-w-0' : 'min-w-0 col-span-full'}>
             <label htmlFor={`feedback-${name}`} className="min-w-0 text-body text-on-surface-variant">
               {label}
               {type

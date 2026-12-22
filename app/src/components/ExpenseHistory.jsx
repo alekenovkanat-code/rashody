@@ -49,8 +49,11 @@ function ExpenseHistory({ monthExpenses, allExpenses, categories, today, filters
       id="history-section"
       aria-labelledby="list-title"
     >
-      <h2 id="list-title" className="mt-0 mb-4 text-title font-semibold">Дневник расходов</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-[1.3fr_1fr] gap-4 [&>div]:min-w-0">
+      <h2 id="list-title" className="mt-0 mb-2 text-title-small font-semibold">Дневник расходов</h2>
+      {/* На широком экране фильтры стоят справа от списка, а не над ним */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-x-6 lg:items-start">
+      <div className="min-w-0 lg:col-start-2 lg:row-start-1">
+      <div className="grid grid-cols-1 sm:grid-cols-[1.3fr_1fr] lg:grid-cols-1 gap-x-4 gap-y-2 [&>div]:min-w-0">
         <div>
           <label htmlFor="search-expenses" className={LABEL}>Поиск по комментарию</label>
           <div className="relative">
@@ -95,7 +98,7 @@ function ExpenseHistory({ monthExpenses, allExpenses, categories, today, filters
         onChoose={chooseTag}
         onClear={() => onFiltersChange({ ...filters, tag: '' })}
       />
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mt-4 pb-4 border-b border-outline-variant">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mt-2 pb-2 border-b border-outline-variant lg:border-0">
         <button
           id="reset-filters"
           type="button"
@@ -108,19 +111,21 @@ function ExpenseHistory({ monthExpenses, allExpenses, categories, today, filters
           {`Найдено: ${visible.length} · ${formatTotal(sumExpenses(visible))}`}
         </p>
       </div>
+      </div>
+      <div className="min-w-0 lg:col-start-1 lg:row-start-1">
       <p
         id="empty"
         hidden={visible.length > 0}
-        className="text-on-surface-variant text-body text-center rounded-lg bg-surface-container-high p-4 mt-4 mb-0"
+        className="text-on-surface-variant text-body text-center rounded-lg bg-surface-container-high p-4 mt-2 mb-0"
       >
         {hasFilters ? 'По этим условиям трат нет.' : 'В этом месяце пока нет трат.'}
       </p>
       <div
         id="undo-panel"
         hidden={!showUndo}
-        className="bg-surface-container-high p-4 my-4 rounded-lg text-body"
+        className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-surface-container-high px-4 py-2 my-2 rounded-lg text-body"
       >
-        <p className="mt-0 mb-4">Трата удалена.</p>
+        <p className="m-0">Трата удалена.</p>
         <button id="undo-delete" type="button" onClick={onUndo} className={`${BUTTON_SECONDARY} w-auto m-0 text-body`}>
           Отменить удаление
         </button>
@@ -132,7 +137,7 @@ function ExpenseHistory({ monthExpenses, allExpenses, categories, today, filters
         {visible.map((expense, index) => (
           <Fragment key={getExpenseKey(expense)}>
             {expense.date !== visible[index - 1]?.date ? (
-              <li className="border-0 pt-4 pb-2">
+              <li className="border-0 pt-2 lg:first:pt-0">
                 <h3 className="text-on-surface-variant text-label font-medium m-0">{getDayTitle(expense.date, today)}</h3>
               </li>
             ) : null}
@@ -152,6 +157,8 @@ function ExpenseHistory({ monthExpenses, allExpenses, categories, today, filters
           </Fragment>
         ))}
       </ul>
+      </div>
+      </div>
     </section>
   )
 }

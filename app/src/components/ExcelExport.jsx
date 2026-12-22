@@ -28,12 +28,13 @@ function ExcelExport({ expenses, month }) {
   }
 
   return (
-    <div id="excel-export" className="mt-6 pt-4 border-t border-outline-variant">
+    <div id="excel-export" className="mt-4 pt-2 border-t border-outline-variant">
       <h3 className="mt-0 mb-2 text-body font-semibold">Таблица для Excel</h3>
       <p className="text-on-surface-variant text-body mt-0 mb-2">
         Для подсчётов в Excel или Google Таблицах. Восстановить данные из таблицы нельзя — для этого есть «Скачать копию».
       </p>
-      <fieldset className="m-0 p-0 border-0 min-w-0">
+      <div className="flex flex-wrap items-center gap-x-4">
+      <fieldset className="m-0 p-0 border-0 min-w-0 flex flex-wrap gap-x-4">
         <legend className="sr-only">Период таблицы</legend>
         {choices.map((choice) => (
           <label key={choice.value} className="flex items-center gap-2 min-h-11 text-body cursor-pointer">
@@ -53,9 +54,10 @@ function ExcelExport({ expenses, month }) {
           </label>
         ))}
       </fieldset>
-      <button id="export-csv" type="button" onClick={download} className={`${BUTTON_SECONDARY} w-full sm:w-auto mt-2 text-body`}>
+      <button id="export-csv" type="button" onClick={download} className={`${BUTTON_SECONDARY} w-full sm:w-auto text-body`}>
         Скачать для Excel
       </button>
+      </div>
       <p id="csv-status" role="status" className="mt-2 mb-0 text-body text-on-surface-variant [overflow-wrap:anywhere] empty:hidden">{status}</p>
     </div>
   )

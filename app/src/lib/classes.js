@@ -33,7 +33,7 @@ export const LABEL = 'block text-body text-on-surface-variant font-medium mb-2'
 export const ERROR_TEXT = 'text-error text-body mt-2 mb-0 [overflow-wrap:anywhere] empty:hidden'
 
 // Карточка раздела
-export const CARD = 'min-w-0 bg-surface-container rounded-xl p-4 sm:p-6 scroll-mt-6'
+export const CARD = 'min-w-0 bg-surface-container rounded-xl p-4 scroll-mt-6'
 
 // Общая основа кнопок
 export const BUTTON = [

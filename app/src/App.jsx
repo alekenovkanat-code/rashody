@@ -110,7 +110,22 @@ function App() {
           onExpenseAdd={rashody.addQuickExpense}
           onReportOpen={openReport}
         />
-        <ExpensesSection hidden={view !== 'expenses'} total={summary.total} count={summary.monthExpenses.length}>
+        <ExpensesSection
+          hidden={view !== 'expenses'}
+          total={summary.total}
+          count={summary.monthExpenses.length}
+          toggle={(
+            <button
+              type="button"
+              className={`${BUTTON_SECONDARY} text-body`}
+              aria-expanded={showExpenses}
+              aria-controls="expenses"
+              onClick={() => setShowExpenses((visible) => !visible)}
+            >
+              {showExpenses ? 'Скрыть траты' : 'Показать траты'}
+            </button>
+          )}
+        >
           <ExpenseForm
             categories={data.categories}
             onCategoryAdd={rashody.addCategory}
@@ -123,19 +138,10 @@ function App() {
             onSubmit={rashody.submitExpense}
             onCancel={rashody.cancelEdit}
           />
-          <p id="status" role="status" className="mt-4 mb-0 text-body text-on-surface-variant [overflow-wrap:anywhere] empty:hidden">
+          <p id="status" role="status" className="mt-2 mb-0 text-body text-on-surface-variant [overflow-wrap:anywhere] empty:hidden">
             {rashody.status}
           </p>
-          <button
-            type="button"
-            className={`${BUTTON_SECONDARY} my-4 text-body`}
-            aria-expanded={showExpenses}
-            aria-controls="expenses"
-            onClick={() => setShowExpenses((visible) => !visible)}
-          >
-            {showExpenses ? 'Скрыть траты' : 'Показать траты'}
-          </button>
-          <div className={showExpenses ? '' : '[&_[id=expenses]]:hidden'}>
+          <div className={`mt-2 ${showExpenses ? '' : '[&_[id=expenses]]:hidden'}`}>
             <ExpenseHistory
               categories={data.categories}
               monthExpenses={summary.monthExpenses}
