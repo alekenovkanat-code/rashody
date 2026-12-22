@@ -2,6 +2,7 @@ import { mergeCategories, validCategory } from './categories.js'
 import { validDate, validMonth } from './dates.js'
 import { validDebts } from './debts.js'
 import { validGoals } from './goals.js'
+import { validSubscriptions } from './subscriptions.js'
 
 // Ключи и формат данных те же, что у старой страницы
 const DATA_KEY = 'rashody.data.v1'
@@ -55,11 +56,14 @@ export function parseBackup(text) {
   if (!validBackup(data)) throw new Error('Invalid backup')
   if (data.goals !== undefined && !validGoals(data.goals)) throw new Error('Invalid goals')
   if (data.debts !== undefined && !validDebts(data.debts)) throw new Error('Invalid debts')
+  if (data.subscriptions !== undefined && !validSubscriptions(data.subscriptions)) throw new Error('Invalid subscriptions')
   return {
     // null — в копии нет целей (старая копия): текущие цели не меняются
     goals: data.goals === undefined ? null : data.goals,
     // null — в копии нет долгов (старая копия): текущие долги не меняются
     debts: data.debts === undefined ? null : data.debts,
+    // null — в копии нет подписок (старая копия): текущие подписки не меняются
+    subscriptions: data.subscriptions === undefined ? null : data.subscriptions,
     categories: snapshotCategories(data),
     expenses: data.expenses.map(({ minor, category, date, comment }) => ({ minor, category, date, comment })),
     budgets: Object.fromEntries(Object.entries(data.budgets).map(([month, limits]) => [month, { ...limits }])),
@@ -222,12 +226,12 @@ export function joinWords(words) {
   return words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} и ${words.at(-1)}`
 }
 
-// Перечисляет, что кроме трат есть в копии: цели копилки и долги
+// Перечисляет, что кроме трат есть в копии: цели копилки, долги и подписки
 export function backupExtras(backup) {
-  return [backup.goals === null ? '' : 'цели копилки', backup.debts === null ? '' : 'долги'].filter(Boolean)
+  return [backup.goals === null ? '' : 'цели копилки', backup.debts === null ? '' : 'долги', backup.subscriptions === null ? '' : 'подписки'].filter(Boolean)
 }
 
 // Перечисляет, чего нет в старой копии: эти данные останутся прежними
 export function backupMissing(backup) {
-  return [backup.goals === null ? 'цели копилки' : '', backup.debts === null ? 'долги' : ''].filter(Boolean)
+  return [backup.goals === null ? 'цели копилки' : '', backup.debts === null ? 'долги' : '', backup.subscriptions === null ? 'подписки' : ''].filter(Boolean)
 }

@@ -32,7 +32,7 @@ function getReminder(data, metaError) {
 function getReplaceText(backup) {
   if (!backup) return ''
   const missing = backupMissing(backup)
-  const replaced = joinWords(['траты', 'категории', 'бюджеты', ...['цели копилки', 'долги'].filter((item) => !missing.includes(item))])
+  const replaced = joinWords(['траты', 'категории', 'бюджеты', ...['цели копилки', 'долги', 'подписки'].filter((item) => !missing.includes(item))])
   const kept = missing.length ? ` ${joinWords(missing).replace(/^./, (letter) => letter.toUpperCase())} останутся прежними: в этой копии их нет.` : ''
   return `Все текущие ${replaced} будут заменены.${kept}`
 }
@@ -53,7 +53,7 @@ function BackupCard({ data, month, metaError, status, pendingImport, onExport, o
   return (
     <section className={CARD} id="backup-section" aria-labelledby="backup-title">
       <h2 id="backup-title" className="mt-0 mb-2 text-title font-semibold">Резервная копия</h2>
-      <p className="text-on-surface-variant text-body my-2">Расходы, категории, бюджеты всех месяцев, цели копилки и долги в одном файле.</p>
+      <p className="text-on-surface-variant text-body my-2">Расходы, категории, бюджеты всех месяцев, цели копилки, долги и подписки в одном файле.</p>
       <p id="backup-last" className="text-on-surface-variant text-body mt-0 mb-2">{getLastBackupText(data)}</p>
       <p
         id="backup-reminder"
@@ -92,7 +92,7 @@ function BackupCard({ data, month, metaError, status, pendingImport, onExport, o
       >
         <p id="import-description" className="text-on-surface-variant text-body">
           {pendingImport
-            ? `В копии: трат — ${pendingImport.expenses.length}, категорий — ${pendingImport.categories.length}, месяцев бюджета — ${Object.keys(pendingImport.budgets).length}${pendingImport.goals === null ? '' : `, целей копилки — ${pendingImport.goals.length}`}${pendingImport.debts === null ? '' : `, долгов — ${pendingImport.debts.length}`}.`
+            ? `В копии: трат — ${pendingImport.expenses.length}, категорий — ${pendingImport.categories.length}, месяцев бюджета — ${Object.keys(pendingImport.budgets).length}${pendingImport.goals === null ? '' : `, целей копилки — ${pendingImport.goals.length}`}${pendingImport.debts === null ? '' : `, долгов — ${pendingImport.debts.length}`}${pendingImport.subscriptions === null ? '' : `, подписок — ${pendingImport.subscriptions.length}`}.`
             : ''}
         </p>
         <p className="text-on-surface-variant text-body my-2">
