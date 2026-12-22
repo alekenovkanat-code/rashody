@@ -3,7 +3,7 @@ import { BUTTON_PRIMARY, BUTTON_SECONDARY, ERROR_TEXT, FIELD } from '../lib/clas
 import { categoryName } from '../lib/constants.js'
 import { formatDate } from '../lib/dates.js'
 import { formatTotal, parseAmount } from '../lib/money.js'
-import { parseQuickEntry, suggestCategory } from '../lib/quickEntry.js'
+import { guessCategory, parseQuickEntry } from '../lib/quickEntry.js'
 
 // Возвращает «сегодня» или дату
 function getDateText(date, today) {
@@ -11,7 +11,7 @@ function getDateText(date, today) {
 }
 
 // Записывает трату одной строкой: «Кофе 1 200»
-function QuickEntry({ hidden, today, expenses, categories, added, onAdd, onUndo, onDetails }) {
+function QuickEntry({ hidden, today, expenses, categories, added, canCreateCategory, onAdd, onUndo, onDetails, onCategoryCreate }) {
   const [text, setText] = useState('')
   const [picked, setPicked] = useState('')
   const [error, setError] = useState('')
@@ -20,7 +20,11 @@ function QuickEntry({ hidden, today, expenses, categories, added, onAdd, onUndo,
 
   const entry = parseQuickEntry(text, today)
   const isEmpty = text.trim() === ''
-  const category = categories.includes(picked) ? picked : suggestCategory(entry.comment, expenses, categories)
+  const guess = guessCategory(entry.comment, expenses, categories)
+  const isPicked = categories.includes(picked)
+  const category = isPicked ? picked : guess.category
+  // Подходящей категории нет: предлагаем создать, пока пользователь сам не выбрал другую
+  const missing = !isEmpty && !isPicked && canCreateCategory ? guess.missing : ''
 
   // Пока видна ошибка новой записи, прежнее «Записано» не показывается
   const shownAdded = error !== '' && !isEmpty ? null : added
@@ -60,6 +64,14 @@ function QuickEntry({ hidden, today, expenses, categories, added, onAdd, onUndo,
     input.current.focus()
   }
 
+  // Создаёт предложенную категорию и выбирает её для этой траты
+  function handleCreate() {
+    const message = onCategoryCreate(missing)
+    if (message) setError(message)
+    else setPicked(missing)
+    input.current.focus()
+  }
+
   // Переносит введённое в полную форму
   function handleDetails() {
     onDetails(isEmpty ? null : { amount: entry.amount, comment: entry.comment, category, date: entry.date })
@@ -92,6 +104,14 @@ function QuickEntry({ hidden, today, expenses, categories, added, onAdd, onUndo,
       <p id="quick-entry-preview" className="mt-2 mb-0 text-body text-on-surface-variant [overflow-wrap:anywhere] empty:hidden">
         {entry.error === '' ? `Запишем: ${categoryName(category)}, ${formatTotal(parseAmount(entry.amount))}, ${getDateText(entry.date, today)}` : ''}
       </p>
+      {missing ? (
+        <div id="quick-entry-new-category" className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 p-4 rounded-lg bg-surface">
+          <p className="m-0 min-w-0 text-body [overflow-wrap:anywhere]">{`Похоже на «${missing}». Создать категорию?`}</p>
+          <button id="quick-entry-create" type="button" onClick={handleCreate} className={`${BUTTON_SECONDARY} text-body`}>
+            {`Создать «${missing}»`}
+          </button>
+        </div>
+      ) : null}
       <div hidden={isEmpty} className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Категория траты">
         {categories.map((item) => (
           <button

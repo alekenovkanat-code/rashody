@@ -83,6 +83,8 @@ function App() {
           categories={data.categories}
           added={rashody.quickAdded}
           onAdd={rashody.addQuickExpense}
+          canCreateCategory={data.storageReadable && data.budgetReadable}
+          onCategoryCreate={rashody.createCategory}
           onUndo={rashody.undoQuickExpense}
           onDetails={rashody.openQuickDetails}
         />

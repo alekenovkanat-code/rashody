@@ -196,6 +196,16 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     }
   }
 
+  // Создаёт категорию из подсказки быстрого ввода, не трогая полную форму; возвращает ошибку или пустую строку
+  function createCategory(name) {
+    try {
+      store.addCategory(name)
+      return ''
+    } catch {
+      return 'Не удалось сохранить категорию. Проверьте хранилище и обновите страницу; сохранённые данные не изменены.'
+    }
+  }
+
   // Сбрасывает фильтры, если они скрывают новую трату; возвращает пояснение
   function revealExpense(expense) {
     if (filterExpenses([expense], filters.search, filters.category, filters.tag).length > 0) return ''
@@ -471,7 +481,7 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
 
   return {
     data, month, today, changeMonth, moveMonth,
-    draft, errors, editing, status, isFormOpen, changeDraft, showAmountError, submitExpense, cancelEdit, addCategory,
+    draft, errors, editing, status, isFormOpen, changeDraft, showAmountError, submitExpense, cancelEdit, addCategory, createCategory,
     filters, setFilters, deleted, startEdit, repeatExpense, deleteExpense, undoDelete,
     // Изменённую или удалённую запись отменить уже нельзя
     quickAdded: data.expenses.includes(quickAdded) ? quickAdded : null, addQuickExpense, undoQuickExpense, openQuickDetails,
