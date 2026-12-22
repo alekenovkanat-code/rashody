@@ -3,6 +3,7 @@ import { CATEGORIES, categoryName } from '../lib/constants.js'
 import { BACKUP_META_KEY, STORAGE_KEYS, createDataStore, parseBackup } from '../lib/dataStore.js'
 import { GOALS_KEY, announceGoalsChanged, readGoals, writeGoals } from '../lib/goals.js'
 import { currentMonth, expenseDateError, localDate, shiftMonth, validMonth } from '../lib/dates.js'
+import { downloadFile } from '../lib/download.js'
 import { filterExpenses } from '../lib/summary.js'
 import { amountError, formatForInput, newExpenseAmountError, newExpenseCommentError, parseAmount } from '../lib/money.js'
 
@@ -22,19 +23,6 @@ function initialBudgetStatus() {
   return store.getState().budgetReadable
     ? ''
     : 'Не удалось прочитать лимиты. Данные не перезаписаны; сохранение лимитов недоступно. Траты можно добавлять.'
-}
-
-// Скачивает текст как файл JSON
-function downloadJson(text, fileName) {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName
-  document.body.append(link)
-  link.click()
-  link.remove()
-  // Освобождает временный адрес скачанной копии
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 // Хранит данные страницы и все действия с тратами, лимитами и копией
@@ -407,7 +395,7 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
   function exportBackup() {
     const backup = prepareBackup()
     if (!backup) return
-    downloadJson(backup.text, backup.fileName)
+    downloadFile(backup.text, backup.fileName, 'application/json')
     setBackupStatus('Копия подготовлена. Проверьте папку загрузок.')
     markBackupDone('Не удалось сохранить отметку копии. Состояние копии неизвестно; проверьте папку загрузок.')
   }

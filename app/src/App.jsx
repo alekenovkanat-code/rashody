@@ -168,6 +168,7 @@ function App() {
         <MoreSection hidden={view !== 'more'}>
           <BackupCard
             data={data}
+            month={month}
             metaError={rashody.backupMetaError}
             status={rashody.backupStatus}
             pendingImport={rashody.pendingImport}

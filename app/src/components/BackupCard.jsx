@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, CARD, FIELD, LABEL } from '../lib/classes.js'
 import { CATEGORIES } from '../lib/constants.js'
 import { canShareFiles } from '../lib/share.js'
+import ExcelExport from './ExcelExport.jsx'
 
 const dateTimeFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short', timeStyle: 'short' })
 
@@ -27,7 +28,7 @@ function getReminder(data, metaError) {
 }
 
 // Показывает скачивание и восстановление резервной копии
-function BackupCard({ data, metaError, status, pendingImport, onExport, onShare, onFileChoose, onImportConfirm, onImportCancel }) {
+function BackupCard({ data, month, metaError, status, pendingImport, onExport, onShare, onFileChoose, onImportConfirm, onImportCancel }) {
   const reminder = getReminder(data, metaError)
   // Умеет ли браузер отправлять файлы; проверяется один раз
   const [canShare] = useState(canShareFiles)
@@ -103,6 +104,7 @@ function BackupCard({ data, metaError, status, pendingImport, onExport, onShare,
       >
         {status}
       </p>
+      <ExcelExport expenses={data.expenses} month={month} />
     </section>
   )
 }
