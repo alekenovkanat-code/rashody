@@ -2,9 +2,13 @@
 <html lang="ru" data-theme="dark" class="scroll-smooth scroll-pt-6 motion-reduce:scroll-auto bg-surface text-on-surface font-sans [color-scheme:dark] data-[theme=light]:[color-scheme:light] [font-synthesis:none]">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#17141a" />
+    <meta name="apple-mobile-web-app-title" content="Расходы" />
     <title>Учет расходов — дашборд</title>
     <script>
       // Включает сохранённую тему до первого показа страницы
@@ -15,6 +19,8 @@
         document.documentElement.dataset.themeStorageError = "true";
       }
       document.querySelector('meta[name="color-scheme"]').content = document.documentElement.dataset.theme;
+      // Цвет полосы телефона совпадает с фоном темы (--color-surface в src/index.css)
+      document.querySelector('meta[name="theme-color"]').content = document.documentElement.dataset.theme === "light" ? "#ffffff" : "#17141a";
     </script>
 
   </head>

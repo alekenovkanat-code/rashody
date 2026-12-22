@@ -15,6 +15,7 @@ export function useTheme() {
   function chooseTheme(nextTheme) {
     document.documentElement.dataset.theme = nextTheme
     document.querySelector('meta[name="color-scheme"]').content = nextTheme
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue('--color-surface').trim()
     setTheme(nextTheme)
     try {
       localStorage.setItem(THEME_KEY, nextTheme)
