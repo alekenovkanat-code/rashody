@@ -1,6 +1,6 @@
 import { getShare } from './blocks.js'
 import { daysInMonth, localDate, shiftMonth } from './dates.js'
-import { normalize } from './quickEntry.js'
+import { expenseKey, hasWords } from './sameExpense.js'
 import { sumExpenses, summarizeMonth } from './summary.js'
 
 const MAX_MONTHLY = 4
@@ -33,9 +33,9 @@ export function findMonthlyExpenses(expenses, today) {
   const month = today.slice(0, 7)
   const groups = new Map()
   for (const expense of expenses) {
-    const name = normalize(expense.comment).trim()
-    if (name === '') continue
-    const key = JSON.stringify([name, expense.category])
+    // Трата без слов в комментарии (пустой, «🎬», «+++») кнопку «Каждый месяц» не даёт
+    if (!hasWords(expense.comment)) continue
+    const key = expenseKey(expense.comment, expense.category)
     groups.set(key, [...(groups.get(key) ?? []), expense])
   }
   // Возвращает траты группы за указанный месяц
