@@ -4,6 +4,7 @@ import BudgetSection from './components/BudgetSection.jsx'
 import ExpenseForm from './components/ExpenseForm.jsx'
 import ExpenseHistory from './components/ExpenseHistory.jsx'
 import ExpensesSection from './components/ExpensesSection.jsx'
+import DebtsCard from './components/DebtsCard.jsx'
 import GoalsCard from './components/GoalsCard.jsx'
 import MoreSection from './components/MoreSection.jsx'
 import OverviewSection from './components/OverviewSection.jsx'
@@ -14,6 +15,7 @@ import { buildYearReport } from './lib/yearReport.js'
 import SectionNav from './components/SectionNav.jsx'
 import { useNavigation } from './hooks/useNavigation.js'
 import { useRashody } from './hooks/useRashody.js'
+import { useDebts } from './hooks/useDebts.js'
 import { useGoals } from './hooks/useGoals.js'
 import { useTheme } from './hooks/useTheme.js'
 import { VIEW_TITLES } from './lib/constants.js'
@@ -35,6 +37,7 @@ function App() {
   const { view } = navigation
   const { data, month } = rashody
   const goals = useGoals(rashody.today)
+  const debts = useDebts()
   const summary = summarizeMonth(data.expenses, data.budgets, month, data.categories)
 
   // Открывает траты одной категории; пустая строка — все категории
@@ -163,6 +166,17 @@ function App() {
           onMove={goals.moveMoney}
           onDelete={goals.deleteGoal}
           onUndo={goals.undoDelete}
+        />
+        <DebtsCard
+          hidden={view !== 'budget'}
+          today={rashody.today}
+          debts={debts.debts}
+          readable={debts.readable}
+          status={debts.status}
+          canUndo={debts.canUndo}
+          onAdd={debts.addDebt}
+          onDelete={debts.deleteDebt}
+          onUndo={debts.undoDelete}
         />
         <ReportSection hidden={view !== 'report'} month={month} report={buildReport(data.expenses, summary, month)}
           yearReport={buildYearReport(data.expenses, goals.goals, month.slice(0, 4))}
