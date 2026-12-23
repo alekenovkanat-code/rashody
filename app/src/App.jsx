@@ -23,6 +23,7 @@ import { useGoals } from './hooks/useGoals.js'
 import { useTheme } from './hooks/useTheme.js'
 import { VIEW_TITLES } from './lib/constants.js'
 import { BUTTON_SECONDARY } from './lib/classes.js'
+import { formatMonthName } from './lib/dates.js'
 import { buildReport, summarizeMonth } from './lib/summary.js'
 
 // Переводит фокус к содержимому, не меняя открытый раздел
@@ -138,9 +139,16 @@ function App() {
             onSubmit={rashody.submitExpense}
             onCancel={rashody.cancelEdit}
           />
-          <p id="status" role="status" className="mt-2 mb-0 text-body text-on-surface-variant [overflow-wrap:anywhere] empty:hidden">
-            {rashody.status}
-          </p>
+          <div className={`flex flex-wrap items-center gap-x-4 gap-y-2${rashody.status ? ' mt-2' : ''}`}>
+            <p id="status" role="status" className="m-0 min-w-0 text-body text-on-surface-variant [overflow-wrap:anywhere] empty:hidden">
+              {rashody.status}
+            </p>
+            {rashody.savedMonth ? (
+              <button id="show-saved-month" type="button" onClick={rashody.showSavedMonth} className={`${BUTTON_SECONDARY} text-body`}>
+                {`Показать ${formatMonthName(rashody.savedMonth, rashody.savedMonth.slice(0, 4) !== rashody.today.slice(0, 4))}`}
+              </button>
+            ) : null}
+          </div>
           <div className={`mt-2 ${showExpenses ? '' : '[&_[id=expenses]]:hidden'}`}>
             <ExpenseHistory
               categories={data.categories}

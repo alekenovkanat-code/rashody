@@ -4,7 +4,7 @@ import { BACKUP_META_KEY, STORAGE_KEYS, backupExtras, createDataStore, joinWords
 import { DEBTS_KEY, announceDebtsChanged, readDebts, writeDebts } from '../lib/debts.js'
 import { GOALS_KEY, announceGoalsChanged, readGoals, writeGoals } from '../lib/goals.js'
 import { SUBSCRIPTIONS_KEY, announceSubscriptionsChanged, readSubscriptions, writeSubscriptions } from '../lib/subscriptions.js'
-import { currentMonth, expenseDateError, localDate, shiftMonth, validMonth } from '../lib/dates.js'
+import { currentMonth, expenseDateError, formatMonthName, localDate, shiftMonth, validMonth } from '../lib/dates.js'
 import { downloadFile } from '../lib/download.js'
 import { filterExpenses } from '../lib/summary.js'
 import { amountError, formatForInput, newExpenseAmountError, newExpenseCommentError, parseAmount } from '../lib/money.js'
@@ -37,6 +37,8 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
   // Полная форма открывается по кнопке, при изменении, повторе и по прямой ссылке
   const [isFormOpen, setIsFormOpen] = useState(() => window.location.hash === '#add-expense')
   const [status, setStatus] = useState(initialStatus)
+  // Месяц, в который сохранили трату из формы, и текст подсказки о нём; null — подсказки нет
+  const [savedHint, setSavedHint] = useState(null)
   const [filters, setFilters] = useState(NO_FILTERS)
   const [deleted, setDeleted] = useState(null)
   const [quickAdded, setQuickAdded] = useState(null)
@@ -148,6 +150,7 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     }
     const now = localDate(new Date())
     const isCurrent = nextMonth === now.slice(0, 7)
+    setSavedHint(null)
     setToday(now)
     setChosenMonth(isCurrent ? null : nextMonth)
     // Начатая в открытой форме трата остаётся при смене месяца
@@ -215,6 +218,20 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     return ' Фильтры сброшены, чтобы трату было видно.'
   }
 
+  // Возвращает подсказку после сохранения: с месяцем, если трата ушла в другой месяц
+  function savedText(wasEditing, otherMonth) {
+    if (!otherMonth) return wasEditing ? 'Трата изменена.' : 'Трата добавлена.'
+    const name = formatMonthName(otherMonth)
+    return wasEditing ? `Трата изменена и перенесена за ${name}.` : `Трата добавлена за ${name}.`
+  }
+
+  // Открывает месяц, в который сохранили трату, и ставит курсор в выбор месяца
+  function showSavedMonth() {
+    if (!savedHint) return
+    changeMonth(savedHint.month)
+    focusField('selected-month')
+  }
+
   // Проверяет форму и сохраняет новую или изменённую трату
   function submitExpense() {
     const nextErrors = {
@@ -237,7 +254,10 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     if (!saveExpenses(next)) return
     setDeleted(null)
     resetForm()
-    setStatus((editing ? 'Трата изменена.' : 'Трата добавлена.') + (updated.date.slice(0, 7) === month ? '' : ' Она относится к другому месяцу.') + (editing ? '' : revealExpense(updated)))
+    const otherMonth = updated.date.slice(0, 7) === month ? null : updated.date.slice(0, 7)
+    const text = savedText(editing !== null, otherMonth) + (editing ? '' : revealExpense(updated))
+    setSavedHint(otherMonth ? { month: otherMonth, text } : null)
+    setStatus(text)
     focusField('quick-entry')
   }
 
@@ -249,6 +269,7 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
   // Сохраняет трату из быстрой строки и показывает её месяц; без даты — за сегодня; возвращает текст ошибки
   function addQuickExpense({ minor, category, comment, date }) {
     if (!data.storageReadable) return 'Сохранение недоступно: восстановите доступ к данным браузера.'
+    setSavedHint(null)
     const now = localDate(new Date())
     const expense = { minor, category, date: date ?? now, comment }
     if (!saveExpenses([expense, ...data.expenses])) return 'Трата не сохранена. Проверьте хранилище браузера и повторите.'
@@ -294,6 +315,7 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
 
   // Закрывает форму и отменяет изменение траты
   function cancelEdit() {
+    setSavedHint(null)
     resetForm()
     setStatus('')
     focusField('quick-entry')
@@ -301,6 +323,7 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
 
   // Заполняет форму для изменения траты
   function startEdit(expense) {
+    setSavedHint(null)
     setEditing(expense)
     setErrors(NO_ERRORS)
     setDraft({ amount: formatForInput(expense.minor), category: expense.category, date: expense.date, comment: expense.comment })
@@ -311,6 +334,7 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
   // Заполняет форму копией траты с сегодняшней датой
   function repeatExpense(expense) {
     if (!data.storageReadable) return
+    setSavedHint(null)
     const now = localDate(new Date())
     setToday(now)
     setChosenMonth(null)
@@ -322,6 +346,8 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
 
   // Удаляет трату и запоминает её для отмены
   function deleteExpense(expense) {
+    if (savedHint) setStatus('')
+    setSavedHint(null)
     const index = data.expenses.indexOf(expense)
     if (index < 0 || !saveExpenses(data.expenses.filter((item) => item !== expense))) return
     setDeleted({ expense, index })
@@ -509,7 +535,10 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
 
   return {
     data, month, today, changeMonth, moveMonth,
-    draft, errors, editing, status, isFormOpen, changeDraft, showAmountError, submitExpense, cancelEdit, addCategory, createCategory,
+    draft, errors, editing, status, isFormOpen,
+    // Кнопка «Показать …» нужна, пока месяц сохранённой траты не открыт
+    savedMonth: savedHint && savedHint.text === status && savedHint.month !== month ? savedHint.month : null, showSavedMonth,
+    changeDraft, showAmountError, submitExpense, cancelEdit, addCategory, createCategory,
     filters, setFilters, deleted, startEdit, repeatExpense, deleteExpense, undoDelete,
     // Изменённую или удалённую запись отменить уже нельзя
     quickAdded: data.expenses.includes(quickAdded) ? quickAdded : null, addQuickExpense, undoQuickExpense, openQuickDetails,

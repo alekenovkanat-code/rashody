@@ -12,6 +12,7 @@ const MONTHS_TO = [
   'июлю', 'августу', 'сентябрю', 'октябрю', 'ноябрю', 'декабрю',
 ]
 const monthFormat = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' })
+const monthNameFormat = new Intl.DateTimeFormat('ru-RU', { month: 'long' })
 
 // Возвращает местную дату в виде год-месяц-день
 export function localDate(date) {
@@ -58,6 +59,12 @@ export function shiftMonth(month, direction) {
 // Возвращает название месяца с годом
 export function formatMonth(month) {
   return monthFormat.format(new Date(`${month}-01T12:00:00`))
+}
+
+// Возвращает месяц словом: «ноябрь 2026»; без года — «ноябрь»
+export function formatMonthName(month, withYear = true) {
+  const name = monthNameFormat.format(new Date(`${month}-01T12:00:00`))
+  return withYear ? `${name} ${Number(month.slice(0, 4))}` : name
 }
 
 // Возвращает месяц для фразы «потрачено в декабре»
