@@ -4,18 +4,20 @@ import { categoryName } from '../lib/constants.js'
 import { formatDate } from '../lib/dates.js'
 import { formatTotal, parseAmount } from '../lib/money.js'
 import { guessCategory, parseQuickEntry } from '../lib/quickEntry.js'
+import IncomeForm from './IncomeForm.jsx'
 
 // Возвращает «сегодня» или дату
 function getDateText(date, today) {
   return !date || date === today ? 'сегодня' : formatDate(date)
 }
 
-// Записывает трату одной строкой: «Кофе 1 200»
-function QuickEntry({ hidden, today, expenses, categories, added, canCreateCategory, onAdd, onUndo, onDetails, onCategoryCreate }) {
+// Записывает трату одной строкой: «Кофе 1 200»; income — запись дохода кнопкой «+ Доход»
+function QuickEntry({ hidden, today, expenses, categories, added, canCreateCategory, onAdd, onUndo, onDetails, onCategoryCreate, income }) {
   const [text, setText] = useState('')
   const [picked, setPicked] = useState('')
   const [error, setError] = useState('')
   const [undone, setUndone] = useState(false)
+  const [isIncomeOpen, setIsIncomeOpen] = useState(false)
   const input = useRef(null)
 
   const entry = parseQuickEntry(text, today)
@@ -72,6 +74,21 @@ function QuickEntry({ hidden, today, expenses, categories, added, canCreateCateg
     input.current.focus()
   }
 
+  // Раскрывает или сворачивает форму дохода; при раскрытии курсор в сумму
+  function toggleIncome() {
+    if (!isIncomeOpen) {
+      income.onOpen()
+      requestAnimationFrame(() => document.getElementById('income-quick-amount')?.focus())
+    }
+    setIsIncomeOpen(!isIncomeOpen)
+  }
+
+  // Сворачивает форму дохода и возвращает курсор на кнопку «+ Доход»
+  function closeIncome() {
+    setIsIncomeOpen(false)
+    requestAnimationFrame(() => document.getElementById('income-quick-open')?.focus())
+  }
+
   // Переносит введённое в полную форму
   function handleDetails() {
     onDetails(isEmpty ? null : { amount: entry.amount, comment: entry.comment, category, date: entry.date })
@@ -83,7 +100,20 @@ function QuickEntry({ hidden, today, expenses, categories, added, canCreateCateg
       <form id="quick-entry-form" noValidate onSubmit={handleSubmit}>
         <div className="flex items-center justify-between gap-2">
           <label id="quick-entry-label" htmlFor="quick-entry" className="min-w-0 text-title-small font-semibold">На что потратили?</label>
-          <button id="quick-entry-details" type="button" aria-controls="add-expense" onClick={handleDetails} className={`${BUTTON_SECONDARY} shrink-0 bg-transparent! underline underline-offset-4 text-body`}>Подробнее</button>
+          <div className="flex shrink-0 items-center gap-1">
+            <button
+              id="income-quick-open"
+              type="button"
+              hidden={!income.readable}
+              aria-expanded={isIncomeOpen}
+              aria-controls="income-quick-form"
+              onClick={toggleIncome}
+              className={`${BUTTON_SECONDARY} shrink-0 bg-primary-container! text-on-primary-container! text-body`}
+            >
+              + Доход
+            </button>
+            <button id="quick-entry-details" type="button" aria-controls="add-expense" onClick={handleDetails} className={`${BUTTON_SECONDARY} shrink-0 bg-transparent! underline underline-offset-4 text-body`}>Подробнее</button>
+          </div>
         </div>
         <div className="flex gap-2">
           <input
@@ -103,6 +133,8 @@ function QuickEntry({ hidden, today, expenses, categories, added, canCreateCateg
         </div>
         <p id="quick-entry-error" className={ERROR_TEXT} aria-live="polite">{error}</p>
       </form>
+      <IncomeForm idPrefix="income-quick" open={isIncomeOpen} today={today} onSave={income.onAdd} onClose={closeIncome} />
+      <p id="income-quick-status" role="status" className="mt-2 mb-0 text-body [overflow-wrap:anywhere] empty:hidden">{income.status}</p>
       <p id="quick-entry-preview" className="mt-2 mb-0 text-body text-on-surface-variant [overflow-wrap:anywhere] empty:hidden">
         {entry.error === '' ? `Запишем: ${categoryName(category)}, ${formatTotal(parseAmount(entry.amount))}, ${getDateText(entry.date, today)}` : ''}
       </p>

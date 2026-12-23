@@ -7,6 +7,7 @@ import ExpensesSection from './components/ExpensesSection.jsx'
 import DebtsCard from './components/DebtsCard.jsx'
 import SubscriptionsCard from './components/SubscriptionsCard.jsx'
 import GoalsCard from './components/GoalsCard.jsx'
+import IncomesCard from './components/IncomesCard.jsx'
 import Greeting from './components/Greeting.jsx'
 import MoreSection from './components/MoreSection.jsx'
 import OverviewSection from './components/OverviewSection.jsx'
@@ -20,6 +21,7 @@ import { useRashody } from './hooks/useRashody.js'
 import { useDebts } from './hooks/useDebts.js'
 import { useSubscriptions } from './hooks/useSubscriptions.js'
 import { useGoals } from './hooks/useGoals.js'
+import { useIncomes } from './hooks/useIncomes.js'
 import { useTheme } from './hooks/useTheme.js'
 import { VIEW_TITLES } from './lib/constants.js'
 import { BUTTON_SECONDARY } from './lib/classes.js'
@@ -43,6 +45,7 @@ function App() {
   const goals = useGoals(rashody.today)
   const debts = useDebts(rashody.today)
   const subscriptions = useSubscriptions()
+  const incomes = useIncomes()
   const summary = summarizeMonth(data.expenses, data.budgets, month, data.categories)
 
   // Открывает траты одной категории; пустая строка — все категории
@@ -50,6 +53,11 @@ function App() {
     rashody.setFilters({ search: '', category, tag: '', scope: 'month' })
     setShowExpenses(true)
     navigation.openHistory()
+  }
+
+  // Записывает доход и сообщает, если он ушёл в другой месяц, чем открыт
+  function addIncome(draft) {
+    return incomes.addIncome(draft, month)
   }
 
   // Открывает «Отчёт» за указанный месяц
@@ -96,6 +104,7 @@ function App() {
           onCategoryCreate={rashody.createCategory}
           onUndo={rashody.undoQuickExpense}
           onDetails={rashody.openQuickDetails}
+          income={{ readable: incomes.readable, status: incomes.status, onAdd: addIncome, onOpen: incomes.clearStatus }}
         />
         <OverviewSection
           hidden={view !== 'overview'}
@@ -178,6 +187,16 @@ function App() {
         />
         {/* На широком экране цели, долги и подписки стоят рядом, а не друг под другом */}
         <div hidden={view !== 'budget'} className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 mt-4 items-start">
+          <IncomesCard
+            hidden={view !== 'budget'}
+            month={month}
+            today={rashody.today}
+            incomes={incomes.incomes}
+            readable={incomes.readable}
+            status={incomes.status}
+            onAdd={addIncome}
+            onOpen={incomes.clearStatus}
+          />
           <GoalsCard
             hidden={view !== 'budget'}
             today={rashody.today}
