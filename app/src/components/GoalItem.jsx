@@ -78,7 +78,7 @@ function GoalItem({ goal, index, currentMonth, onMove, onDelete }) {
       ) : null}
       {kind === null ? (
         <div className="flex flex-wrap gap-2 mt-2">
-          <button id={`${id}-deposit`} type="button" onClick={() => setKind('deposit')} className={`${BUTTON_SECONDARY} text-body`}>
+          <button id={`${id}-deposit`} type="button" disabled={plan.remaining === 0} onClick={() => setKind('deposit')} className={`${BUTTON_SECONDARY} text-body`}>
             Отложить
           </button>
           <button
@@ -96,6 +96,7 @@ function GoalItem({ goal, index, currentMonth, onMove, onDelete }) {
           id={`${id}-move`}
           kind={kind}
           saved={plan.saved}
+          remaining={plan.remaining}
           onSave={saveMove}
           onClose={() => closeForm(`${id}-${kind}`)}
         />

@@ -1,6 +1,6 @@
 import { categoryName } from './constants.js'
 import { extractDate } from './dateWords.js'
-import { formatDate } from './dates.js'
+import { MIN_DATE, OLD_DATE_ERROR, formatDate } from './dates.js'
 import { formatNumber, newExpenseAmountError, newExpenseCommentError, parseAmount } from './money.js'
 
 const NUMBER = '-?(?:\\d{1,3}(?: \\d{3})+|\\d+)(?:[.,]\\d+)?'
@@ -179,7 +179,7 @@ export function parseQuickEntry(value, today) {
   }
   const amount = picked.amount
   const comment = `${removeAmount(text, picked.found)} ${tags}`.trim()
-  const dateError = date && date > today ? 'Дата не должна быть в будущем' : ''
+  const dateError = !date ? '' : date > today ? 'Дата не должна быть в будущем' : date < MIN_DATE ? OLD_DATE_ERROR : ''
   return { amount, comment, date, error: newExpenseAmountError(amount) || newExpenseCommentError(comment) || dateError }
 }
 

@@ -694,10 +694,14 @@ function clearCorrectedCommentError() {
 amountInput.addEventListener("input", clearCorrectedAmountError);
 commentInput.addEventListener("input", clearCorrectedCommentError);
 
+// Самая ранняя дата, которую можно ввести: раньше — скорее опечатка в годе.
+const MIN_DATE = "2000-01-01";
+
 // Возвращает ошибку даты при сохранении траты через форму.
 function expenseDateError(value) {
   if (!validDate(value)) return "Укажите корректную дату.";
   if (value > localDate(new Date())) return "Дата не должна быть в будущем";
+  if (value < MIN_DATE) return "Проверьте год: дата не раньше 2000 года";
   return "";
 }
 

@@ -30,10 +30,15 @@ export function validDate(value) {
   return !Number.isNaN(date.getTime()) && localDate(date) === value
 }
 
+// Самая ранняя дата, которую можно ввести: раньше — скорее опечатка в годе
+export const MIN_DATE = '2000-01-01'
+export const OLD_DATE_ERROR = 'Проверьте год: дата не раньше 2000 года'
+
 // Возвращает ошибку даты при сохранении траты через форму
 export function expenseDateError(value) {
   if (!validDate(value)) return 'Укажите корректную дату.'
   if (value > localDate(new Date())) return 'Дата не должна быть в будущем'
+  if (value < MIN_DATE) return OLD_DATE_ERROR
   return ''
 }
 

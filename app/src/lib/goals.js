@@ -7,6 +7,8 @@ export const MAX_GOALS = 3
 export const MAX_GOAL_NAME = 50
 // За сколько последних месяцев считается, сколько откладывается в среднем
 const PACE_MONTHS = 3
+// На сколько лет вперёд можно поставить срок цели
+const MAX_GOAL_YEARS = 50
 // Событие внутри вкладки: цели заменены, например из резервной копии
 const GOALS_CHANGED = 'rashody-goals-changed'
 
@@ -71,6 +73,9 @@ export function goalDraftErrors(draft, currentMonth) {
   let deadline = ''
   if (!validMonth(draft.deadline)) deadline = 'Выберите месяц'
   else if (draft.deadline < currentMonth) deadline = 'Месяц не должен быть в прошлом'
+  else if (Number(draft.deadline.slice(0, 4)) > Number(currentMonth.slice(0, 4)) + MAX_GOAL_YEARS) {
+    deadline = `Срок — не дальше ${Number(currentMonth.slice(0, 4)) + MAX_GOAL_YEARS} года`
+  }
   return {
     name: name === '' ? 'Введите название' : name.length > MAX_GOAL_NAME ? `Название не длиннее ${MAX_GOAL_NAME} символов` : '',
     amount: goalAmountError(draft.amount),
@@ -124,8 +129,9 @@ export function getGoalPlan(goal, currentMonth) {
 }
 
 // Возвращает подсказку для суммы, которую кладут в копилку или берут из неё
-export function moveAmountError(value, kind, saved) {
+export function moveAmountError(value, kind, saved, remaining) {
   const error = goalAmountError(value)
-  if (error !== '' || kind !== 'withdraw') return error
+  if (error !== '') return error
+  if (kind === 'deposit') return wholeAmountToMinor(value) > remaining ? `Осталось собрать ${formatTotal(remaining)}` : ''
   return wholeAmountToMinor(value) > saved ? `Можно взять не больше ${formatTotal(saved)}` : ''
 }

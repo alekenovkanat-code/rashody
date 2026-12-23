@@ -10,7 +10,7 @@ const TEXTS = {
 }
 
 // Спрашивает сумму, которую кладут в копилку или берут из неё
-function GoalMoveForm({ id, kind, saved, onSave, onClose }) {
+function GoalMoveForm({ id, kind, saved, remaining, onSave, onClose }) {
   const [amount, setAmount] = useState('')
   const [error, setError] = useState('')
   const fieldId = `${id}-amount`
@@ -18,7 +18,7 @@ function GoalMoveForm({ id, kind, saved, onSave, onClose }) {
   // Проверяет сумму и сохраняет; при ошибке оставляет введённое и ставит курсор в поле
   function handleSubmit(event) {
     event.preventDefault()
-    const nextError = moveAmountError(amount, kind, saved)
+    const nextError = moveAmountError(amount, kind, saved, remaining)
     if (nextError !== '') {
       setError(nextError)
       document.getElementById(fieldId).focus()
