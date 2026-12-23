@@ -203,8 +203,8 @@ function App() {
           onLimitSave={rashody.saveLimit}
           onCopy={rashody.copyBudget}
         />
-        {/* На широком экране цели, долги и подписки стоят рядом, а не друг под другом */}
-        <div hidden={view !== 'budget'} className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4 mt-4 items-start">
+        {/* Две широкие колонки оставляют место для сумм, дат и кнопок */}
+        <div hidden={view !== 'budget'} className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 items-start">
           <IncomesCard
             hidden={view !== 'budget'}
             month={month}
