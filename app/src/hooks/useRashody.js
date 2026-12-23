@@ -38,7 +38,8 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
   // Полная форма открывается по кнопке, при изменении, повторе и по прямой ссылке
   const [isFormOpen, setIsFormOpen] = useState(() => window.location.hash === '#add-expense')
   const [status, setStatus] = useState(initialStatus)
-  // Месяц, в который сохранили трату из формы, и текст подсказки о нём; null — подсказки нет
+  // Месяц, в который сохранили трату из формы, и текст подсказки о нём; null — подсказки нет.
+  // Кнопка «Показать …» видна, пока под формой этот текст: любое действие, меняющее текст, убирает и её
   const [savedHint, setSavedHint] = useState(null)
   const [filters, setFilters] = useState(NO_FILTERS)
   const [deleted, setDeleted] = useState(null)
@@ -151,7 +152,6 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     }
     const now = localDate(new Date())
     const isCurrent = nextMonth === now.slice(0, 7)
-    setSavedHint(null)
     setToday(now)
     setChosenMonth(isCurrent ? null : nextMonth)
     // Начатая в открытой форме трата остаётся при смене месяца
@@ -212,9 +212,11 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     }
   }
 
-  // Сбрасывает фильтры, если они скрывают новую трату; возвращает пояснение
-  function revealExpense(expense) {
+  // Сбрасывает фильтры, если они скрывают новую трату показанного месяца; возвращает пояснение
+  function revealExpense(expense, shownMonth) {
     if (filterExpenses([expense], filters.search, filters.category, filters.tag).length > 0) return ''
+    // Трату другого месяца сброс всё равно не покажет — поиск остаётся
+    if (expense.date.slice(0, 7) !== shownMonth) return ''
     setFilters(NO_FILTERS)
     return ' Фильтры сброшены, чтобы трату было видно.'
   }
@@ -237,7 +239,8 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
   function submitExpense() {
     const nextErrors = {
       amount: editing ? amountError(draft.amount) : newExpenseAmountError(draft.amount),
-      date: expenseDateError(draft.date),
+      // Прежнюю дату изменяемой траты не проверяем заново: старые записи до 2000 года можно поправить
+      date: editing && draft.date === editing.date ? '' : expenseDateError(draft.date),
       comment: editing ? '' : newExpenseCommentError(draft.comment),
     }
     setErrors(nextErrors)
@@ -258,7 +261,7 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     const savedTo = updated.date.slice(0, 7)
     // Изменённая трата, которая осталась в своём месяце, никуда не переносилась
     const otherMonth = savedTo === month || (editing && editing.date.slice(0, 7) === savedTo) ? null : savedTo
-    const text = savedText(editing !== null, otherMonth) + (editing ? '' : revealExpense(updated))
+    const text = savedText(editing !== null, otherMonth) + (editing ? '' : revealExpense(updated, month))
     setSavedHint(otherMonth ? { month: otherMonth, text } : null)
     setStatus(text)
     focusField('quick-entry')
@@ -272,7 +275,6 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
   // Сохраняет трату из быстрой строки и показывает её месяц; без даты — за сегодня; возвращает текст ошибки
   function addQuickExpense({ minor, category, comment, date }) {
     if (!data.storageReadable) return 'Сохранение недоступно: восстановите доступ к данным браузера.'
-    setSavedHint(null)
     const now = localDate(new Date())
     const expense = { minor, category, date: date ?? now, comment }
     if (!saveExpenses([expense, ...data.expenses])) return 'Трата не сохранена. Проверьте хранилище браузера и повторите.'
@@ -280,7 +282,7 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     showMonthOf(expense.date, now)
     if (!editing) setDraft((current) => ({ ...current, date: now }))
     setDeleted(null)
-    setStatus(revealExpense(expense).trim())
+    setStatus(revealExpense(expense, expense.date.slice(0, 7)).trim())
     setQuickAdded(expense)
     return ''
   }
@@ -318,7 +320,6 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
 
   // Закрывает форму и отменяет изменение траты
   function cancelEdit() {
-    setSavedHint(null)
     resetForm()
     setStatus('')
     focusField('quick-entry')
@@ -326,7 +327,6 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
 
   // Заполняет форму для изменения траты
   function startEdit(expense) {
-    setSavedHint(null)
     setEditing(expense)
     setErrors(NO_ERRORS)
     setDraft({ amount: formatForInput(expense.minor), category: expense.category, date: expense.date, comment: expense.comment })
@@ -337,7 +337,6 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
   // Заполняет форму копией траты с сегодняшней датой
   function repeatExpense(expense) {
     if (!data.storageReadable) return
-    setSavedHint(null)
     const now = localDate(new Date())
     setToday(now)
     setChosenMonth(null)
@@ -349,8 +348,8 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
 
   // Удаляет трату и запоминает её для отмены
   function deleteExpense(expense) {
+    // Удаление не меняет текст под формой — убираем подсказку о месяце, иначе кнопка «Показать …» осталась бы
     if (savedHint) setStatus('')
-    setSavedHint(null)
     const index = data.expenses.indexOf(expense)
     if (index < 0 || !saveExpenses(data.expenses.filter((item) => item !== expense))) return
     setDeleted({ expense, index })
