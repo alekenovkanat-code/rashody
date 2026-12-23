@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { BUTTON_PRIMARY, CARD } from '../lib/classes.js'
-import { formatDate } from '../lib/dates.js'
+import { BUTTON_PRIMARY, BUTTON_SECONDARY, CARD } from '../lib/classes.js'
 import { incomesTotal, monthIncomes } from '../lib/incomes.js'
 import { formatTotal } from '../lib/money.js'
 import IncomeForm from './IncomeForm.jsx'
+import IncomeItem from './IncomeItem.jsx'
 
-// Показывает доходы выбранного месяца, их итог и форму «+ Доход»
-function IncomesCard({ hidden, month, today, incomes, readable, status, onAdd, onOpen }) {
+// Показывает доходы выбранного месяца, их итог, удаление с отменой и форму «+ Доход»
+function IncomesCard({ hidden, month, today, incomes, readable, status, canUndo, onAdd, onOpen, onDelete, onUndo }) {
   const [isFormOpen, setIsFormOpen] = useState(false)
   const shown = monthIncomes(incomes, month)
 
@@ -15,6 +15,12 @@ function IncomesCard({ hidden, month, today, incomes, readable, status, onAdd, o
     onOpen()
     setIsFormOpen(true)
     requestAnimationFrame(() => document.getElementById('income-card-amount')?.focus())
+  }
+
+  // Удаляет доход и ставит курсор на «Отменить удаление»: кнопка «Удалить» исчезла вместе со строкой
+  function handleDelete(id) {
+    onDelete(id)
+    requestAnimationFrame(() => document.getElementById('income-undo')?.focus())
   }
 
   // Сворачивает форму и возвращает курсор на кнопку «+ Доход»
@@ -38,12 +44,8 @@ function IncomesCard({ hidden, month, today, incomes, readable, status, onAdd, o
       ) : null}
       {shown.length > 0 ? (
         <ul id="incomes-list" className="list-none m-0 mb-2 p-0 grid grid-cols-1 gap-2">
-          {shown.map((item) => (
-            <li key={item.id} className="flex items-baseline gap-2 min-w-0 px-4 py-2 rounded-lg bg-surface">
-              <span className="shrink-0 text-body text-on-surface-variant tabular-nums">{formatDate(item.date)}</span>
-              <span className="flex-1 min-w-0 text-body [overflow-wrap:anywhere]">{item.source}</span>
-              <span className="shrink-0 text-body font-semibold tabular-nums">{formatTotal(item.minor)}</span>
-            </li>
+          {shown.map((item, index) => (
+            <IncomeItem key={item.id} item={item} index={index} onDelete={handleDelete} />
           ))}
         </ul>
       ) : null}
@@ -63,7 +65,12 @@ function IncomesCard({ hidden, month, today, incomes, readable, status, onAdd, o
           <IncomeForm idPrefix="income-card" open={isFormOpen} today={today} onSave={onAdd} onClose={closeForm} />
         </>
       ) : null}
-      <p id="incomes-status" role="status" className="mt-2 mb-0 text-body text-on-surface-variant [overflow-wrap:anywhere] empty:hidden">{status}</p>
+      <div className={`flex flex-wrap items-center gap-x-4 gap-y-2${status || canUndo ? ' mt-2' : ''}`}>
+        <p id="incomes-status" role="status" className="m-0 text-body text-on-surface-variant [overflow-wrap:anywhere] empty:hidden">{status}</p>
+        {canUndo ? (
+          <button id="income-undo" type="button" onClick={onUndo} className={`${BUTTON_SECONDARY} text-body`}>Отменить удаление</button>
+        ) : null}
+      </div>
     </section>
   )
 }

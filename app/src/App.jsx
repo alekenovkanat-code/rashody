@@ -212,8 +212,11 @@ function App() {
             incomes={incomes.incomes}
             readable={incomes.readable}
             status={incomes.status}
+            canUndo={incomes.canUndo}
             onAdd={addIncome}
             onOpen={incomes.clearStatus}
+            onDelete={incomes.deleteIncome}
+            onUndo={incomes.undoDelete}
           />
           <GoalsCard
             hidden={view !== 'budget'}
