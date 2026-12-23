@@ -11,7 +11,8 @@ import { amountError, formatForInput, newExpenseAmountError, newExpenseCommentEr
 
 const store = createDataStore()
 const NO_ERRORS = { amount: '', date: '', comment: '' }
-const NO_FILTERS = { search: '', category: '', tag: '' }
+// scope: 'month' — искать в выбранном месяце, 'all' — во всех месяцах
+const NO_FILTERS = { search: '', category: '', tag: '', scope: 'month' }
 
 // Возвращает начальный текст под формой
 function initialStatus() {
@@ -254,7 +255,9 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     if (!saveExpenses(next)) return
     setDeleted(null)
     resetForm()
-    const otherMonth = updated.date.slice(0, 7) === month ? null : updated.date.slice(0, 7)
+    const savedTo = updated.date.slice(0, 7)
+    // Изменённая трата, которая осталась в своём месяце, никуда не переносилась
+    const otherMonth = savedTo === month || (editing && editing.date.slice(0, 7) === savedTo) ? null : savedTo
     const text = savedText(editing !== null, otherMonth) + (editing ? '' : revealExpense(updated))
     setSavedHint(otherMonth ? { month: otherMonth, text } : null)
     setStatus(text)

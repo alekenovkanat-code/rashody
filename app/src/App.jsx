@@ -47,7 +47,7 @@ function App() {
 
   // Открывает траты одной категории; пустая строка — все категории
   function openCategory(category) {
-    rashody.setFilters({ search: '', category, tag: '' })
+    rashody.setFilters({ search: '', category, tag: '', scope: 'month' })
     setShowExpenses(true)
     navigation.openHistory()
   }

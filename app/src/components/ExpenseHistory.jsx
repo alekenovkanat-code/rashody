@@ -2,12 +2,20 @@ import { Fragment } from 'react'
 import { BUTTON_SECONDARY, CARD, FIELD, LABEL, SELECT } from '../lib/classes.js'
 import { getCategoryColor } from '../lib/colors.js'
 import { formatDate, localDate } from '../lib/dates.js'
-import { formatTotal } from '../lib/money.js'
+import { formatNumber, formatTotal } from '../lib/money.js'
 import { filterExpenses, sumExpenses } from '../lib/summary.js'
 import { hasTag, summarizeTags } from '../lib/tags.js'
 import CategoryOptions from './CategoryOptions.jsx'
 import SpendCard from './SpendCard.jsx'
 import TagFilter from './TagFilter.jsx'
+
+// Сколько найденных за всё время трат показывать в списке
+const ALL_LIMIT = 200
+// Где искать: в выбранном месяце или во всех
+const SCOPES = [
+  { scope: 'month', label: 'Этот месяц' },
+  { scope: 'all', label: 'Все месяцы' },
+]
 
 // У сохранённых трат нет номера: выдаём его на время работы страницы
 const expenseKeys = new WeakMap()
@@ -33,9 +41,14 @@ function getDayTitle(date, today) {
 
 // Показывает поиск, фильтр и список трат месяца по дням
 function ExpenseHistory({ monthExpenses, allExpenses, categories, today, filters, onFiltersChange, disabled, showUndo, onUndo, onRepeat, onEdit, onDelete }) {
-  // С выбранной меткой список показывает её траты за всё время, а не только за месяц
-  const visible = filterExpenses(filters.tag ? allExpenses : monthExpenses, filters.search, filters.category, filters.tag)
+  // С выбранной меткой или в режиме «Все месяцы» список показывает траты за всё время, а не только за месяц
+  const isAll = filters.scope === 'all'
+  // Во всех месяцах без слова и категории вся история не показывается
+  const needQuery = isAll && !filters.tag && filters.search.trim() === '' && filters.category === ''
+  const found = needQuery ? [] : filterExpenses(filters.tag || isAll ? allExpenses : monthExpenses, filters.search, filters.category, filters.tag)
+  const visible = isAll ? found.slice(0, ALL_LIMIT) : found
   const hasFilters = filters.search.trim() !== '' || filters.category !== '' || filters.tag !== ''
+  const foundText = `${isAll ? 'Найдено за всё время' : 'Найдено'}: ${formatNumber(found.length)} · ${formatTotal(sumExpenses(found))}`
   const tagTotal = filters.tag ? sumExpenses(allExpenses.filter((expense) => hasTag(expense, filters.tag))) : 0n
 
   // Показывает траты метки; повторное нажатие на ту же метку снимает фильтр
@@ -91,6 +104,23 @@ function ExpenseHistory({ monthExpenses, allExpenses, categories, today, filters
           </select>
         </div>
       </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-2">
+        <p id="search-scope-label" className="m-0 text-body text-on-surface-variant">Где искать</p>
+        <div role="group" aria-labelledby="search-scope-label" className="inline-flex p-1 rounded-full bg-surface-container-high gap-1">
+          {SCOPES.map((item) => (
+            <button
+              key={item.scope}
+              id={`search-scope-${item.scope}`}
+              type="button"
+              aria-pressed={(filters.scope ?? 'month') === item.scope}
+              onClick={() => onFiltersChange({ ...filters, scope: item.scope })}
+              className="min-w-11 min-h-11 px-4 rounded-full text-body font-semibold text-on-surface-variant cursor-pointer aria-pressed:bg-primary aria-pressed:text-on-primary hover:bg-primary-container hover:text-on-primary-container focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2 transition-colors motion-reduce:transition-none"
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
       <TagFilter
         tags={summarizeTags(monthExpenses)}
         activeTag={filters.tag}
@@ -102,13 +132,13 @@ function ExpenseHistory({ monthExpenses, allExpenses, categories, today, filters
         <button
           id="reset-filters"
           type="button"
-          onClick={() => onFiltersChange({ search: '', category: '', tag: '' })}
+          onClick={() => onFiltersChange({ search: '', category: '', tag: '', scope: 'month' })}
           className={`${BUTTON_SECONDARY} w-auto m-0 text-body`}
         >
           Сбросить фильтры
         </button>
         <p id="found-total" role="status" className="text-on-surface-variant text-body-small m-0">
-          {`Найдено: ${visible.length} · ${formatTotal(sumExpenses(visible))}`}
+          {needQuery ? '' : foundText}
         </p>
       </div>
       </div>
@@ -118,7 +148,7 @@ function ExpenseHistory({ monthExpenses, allExpenses, categories, today, filters
         hidden={visible.length > 0}
         className="text-on-surface-variant text-body text-center rounded-lg bg-surface-container-high p-4 mt-2 mb-0"
       >
-        {hasFilters ? 'По этим условиям трат нет.' : 'В этом месяце пока нет трат.'}
+        {needQuery ? 'Напишите, что искать, или выберите категорию.' : hasFilters ? 'По этим условиям трат нет.' : 'В этом месяце пока нет трат.'}
       </p>
       <div
         id="undo-panel"
@@ -157,6 +187,11 @@ function ExpenseHistory({ monthExpenses, allExpenses, categories, today, filters
           </Fragment>
         ))}
       </ul>
+      {found.length > visible.length ? (
+        <p id="history-limit" className="mt-2 mb-0 text-body text-on-surface-variant">
+          {`Показаны ${visible.length} последних из ${formatNumber(found.length)}. Уточните поиск.`}
+        </p>
+      ) : null}
       </div>
       </div>
     </section>
