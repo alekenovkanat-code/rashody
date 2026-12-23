@@ -144,6 +144,9 @@ function handleQuickAdd(event) {
 document.getElementById("skip-link").addEventListener("click", skipToContent);
 document.getElementById("quick-add").addEventListener("click", handleQuickAdd);
 
+// Старая страница только для просмотра: ничего не записывает в хранилище трат и лимитов.
+const READ_ONLY = true;
+
 // Адрес новой версии в интернете: с диска относительная ссылка site/ никуда не ведёт.
 const NEW_VERSION_URL = "https://alekenovkanat-code.github.io/rashody/site/";
 
@@ -515,9 +518,9 @@ function renderLimits(month, now) {
   // Создаёт форму лимита каждой категории.
   categories.forEach((category, index) => {
     const name = category === "Жилье" ? "Дом" : category;
-    const limitForm = document.createElement("form");
+    // Старая страница только показывает лимиты: без поля и кнопок «Сохранить» и «Убрать лимит».
+    const limitForm = document.createElement("div");
     limitForm.className = "limit-form min-w-0 p-2 bg-surface rounded-lg border border-outline-variant";
-    limitForm.noValidate = true;
     const heading = document.createElement("h3");
     heading.className = "flex flex-wrap items-center justify-between gap-2 mt-0 mb-2 text-body font-semibold [&_.category-icon]:w-8 [&_.category-icon]:h-8";
     heading.textContent = name;
@@ -612,7 +615,7 @@ function renderLimits(month, now) {
     toggle.className = "min-h-11 min-w-11 py-2 cursor-pointer text-body text-secondary focus-visible:outline-secondary! focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2";
     toggle.textContent = "Настроить лимит";
     settings.append(toggle, label, input, error, actions);
-    limitForm.append(heading, value, indicators, settings);
+    limitForm.append(heading, value, indicators);
     container.append(limitForm);
     refresh();
   });
@@ -891,6 +894,8 @@ function validBackup(data) { return data && data.version === 1 && validExpenses(
 function makeBackup(items = expenses, limits = budgets) { return { version: 1, expenses: items, budgets: limits }; }
 // Сохраняет расходы и бюджеты в хранилище браузера.
 function persistState(items, limits, replaceAll = false) {
+  // Старая страница только для просмотра: траты и лимиты меняются в новой версии.
+  if (READ_ONLY) throw new Error("Read only");
   if (!replaceAll && readStorageVersion() !== storageVersion) { syncStorage(); throw new Error("Storage changed"); }
   // Если старое хранилище частично повреждено, не затираем его новым снимком.
   if (!replaceAll && !budgetReadable && limits === budgets) { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); storageVersion = readStorageVersion(); return; }
@@ -1087,7 +1092,7 @@ function renderDashboard(month, total, budgetTotal, limitCount) {
   const balanceValue = document.querySelector("#dashboard-balance");
   balanceValue.textContent = budgetReadable && limitCount ? formatTotal(balance < 0n ? -balance : balance) : "—";
   balanceValue.className = "kpi-value min-w-0 text-kpi leading-tight tracking-[-0.6px] font-bold my-4 [overflow-wrap:anywhere] tabular-nums" + (budgetReadable && limitCount && balance < 0n ? " is-overrun text-error" : "");
-  document.querySelector("#dashboard-balance-note").textContent = !budgetReadable ? "Проверьте хранилище" : !limitCount ? "Задайте лимиты категорий" : limitCount < 4 ? "Бюджет задан частично" : "По всем категориям";
+  document.querySelector("#dashboard-balance-note").textContent = !budgetReadable ? "Проверьте хранилище" : !limitCount ? "Лимиты не заданы" : limitCount < 4 ? "Бюджет задан частично" : "По всем категориям";
   document.querySelector("#dashboard-count").textContent = String(monthExpenses.length);
   document.querySelector("#expenses-month-count").textContent = String(monthExpenses.length);
   document.querySelector("#dashboard-average").textContent = "Средняя трата " + (monthExpenses.length ? formatTotal((total + BigInt(Math.floor(monthExpenses.length / 2))) / BigInt(monthExpenses.length)) : "—");
