@@ -11,7 +11,7 @@ function BalanceCard({ month, incomes, readable, expensesTotal, onIncomeOpen }) 
   const hasIncome = shown.length > 0
 
   return (
-    <section id="balance-section" aria-labelledby="balance-title" className={`${CARD} mb-4`}>
+    <section id="balance-section" aria-labelledby="balance-title" className={`${CARD} mb-4 bg-success/10! border border-success`}>
       <h2 id="balance-title" className="m-0 text-title-small font-semibold">Баланс</h2>
       {!readable ? (
         <p id="balance-error" className="text-error text-body mt-2 mb-0" role="alert">Не удалось прочитать доходы, баланс не посчитан.</p>
