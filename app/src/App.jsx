@@ -37,6 +37,8 @@ function skipToContent(event) {
 // Собирает страницу учёта расходов из разделов
 function App() {
   const [showExpenses, setShowExpenses] = useState(true)
+  // Открыта ли форма дохода в блоке «На что потратили?»: её открывают «+ Доход» сверху и в «Балансе»
+  const [isIncomeOpen, setIsIncomeOpen] = useState(false)
   const { theme, themeStatus, chooseTheme } = useTheme()
   const navigation = useNavigation()
   const rashody = useRashody(navigation)
@@ -58,6 +60,19 @@ function App() {
   // Записывает доход и сообщает, если он ушёл в другой месяц, чем открыт
   function addIncome(draft) {
     return incomes.addIncome(draft, month)
+  }
+
+  // Раскрывает форму дохода сверху и ставит курсор в сумму
+  function openIncomeForm() {
+    incomes.clearStatus()
+    setIsIncomeOpen(true)
+    requestAnimationFrame(() => document.getElementById('income-quick-amount')?.focus())
+  }
+
+  // Сворачивает форму дохода и возвращает курсор на кнопку «+ Доход» сверху
+  function closeIncomeForm() {
+    setIsIncomeOpen(false)
+    requestAnimationFrame(() => document.getElementById('income-quick-open')?.focus())
   }
 
   // Открывает «Отчёт» за указанный месяц
@@ -104,12 +119,15 @@ function App() {
           onCategoryCreate={rashody.createCategory}
           onUndo={rashody.undoQuickExpense}
           onDetails={rashody.openQuickDetails}
-          income={{ readable: incomes.readable, status: incomes.status, onAdd: addIncome, onOpen: incomes.clearStatus }}
+          income={{ readable: incomes.readable, status: incomes.status, open: isIncomeOpen, onAdd: addIncome, onOpen: openIncomeForm, onClose: closeIncomeForm }}
         />
         <OverviewSection
           hidden={view !== 'overview'}
           debts={debts.debts}
           subscriptions={subscriptions.subscriptions}
+          incomes={incomes.incomes}
+          incomesReadable={incomes.readable}
+          onIncomeOpen={openIncomeForm}
           month={month}
           today={rashody.today}
           expenses={data.expenses}

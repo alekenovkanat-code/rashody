@@ -67,11 +67,11 @@ function BackupCard({ data, month, metaError, status, pendingImport, onExport, o
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-[auto_minmax(0,1fr)] items-end gap-x-4 gap-y-2 mt-2 pt-2 border-t border-outline-variant">
         <div className="flex flex-wrap gap-2">
-          <button id="export-data" type="button" onClick={onExport} className={`${BUTTON_SECONDARY} flex-1 sm:flex-none m-0 text-body`}>
+          <button id="export-data" type="button" onClick={onExport} className={`${BUTTON_SECONDARY} flex-[1_1_auto] sm:flex-none m-0 text-body`}>
             Скачать копию
           </button>
           {canShare ? (
-            <button id="share-data" type="button" onClick={onShare} className={`${BUTTON_SECONDARY} flex-1 sm:flex-none m-0 text-body`}>
+            <button id="share-data" type="button" onClick={onShare} className={`${BUTTON_SECONDARY} flex-[1_1_auto] sm:flex-none m-0 text-body`}>
               Поделиться копией
             </button>
           ) : null}

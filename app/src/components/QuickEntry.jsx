@@ -11,13 +11,12 @@ function getDateText(date, today) {
   return !date || date === today ? 'сегодня' : formatDate(date)
 }
 
-// Записывает трату одной строкой: «Кофе 1 200»; income — запись дохода кнопкой «+ Доход»
+// Записывает трату одной строкой: «Кофе 1 200»; income — форма дохода, которую открывает App
 function QuickEntry({ hidden, today, expenses, categories, added, canCreateCategory, onAdd, onUndo, onDetails, onCategoryCreate, income }) {
   const [text, setText] = useState('')
   const [picked, setPicked] = useState('')
   const [error, setError] = useState('')
   const [undone, setUndone] = useState(false)
-  const [isIncomeOpen, setIsIncomeOpen] = useState(false)
   const input = useRef(null)
 
   const entry = parseQuickEntry(text, today)
@@ -74,21 +73,6 @@ function QuickEntry({ hidden, today, expenses, categories, added, canCreateCateg
     input.current.focus()
   }
 
-  // Раскрывает или сворачивает форму дохода; при раскрытии курсор в сумму
-  function toggleIncome() {
-    if (!isIncomeOpen) {
-      income.onOpen()
-      requestAnimationFrame(() => document.getElementById('income-quick-amount')?.focus())
-    }
-    setIsIncomeOpen(!isIncomeOpen)
-  }
-
-  // Сворачивает форму дохода и возвращает курсор на кнопку «+ Доход»
-  function closeIncome() {
-    setIsIncomeOpen(false)
-    requestAnimationFrame(() => document.getElementById('income-quick-open')?.focus())
-  }
-
   // Переносит введённое в полную форму
   function handleDetails() {
     onDetails(isEmpty ? null : { amount: entry.amount, comment: entry.comment, category, date: entry.date })
@@ -98,16 +82,16 @@ function QuickEntry({ hidden, today, expenses, categories, added, canCreateCateg
   return (
     <section hidden={hidden} aria-labelledby="quick-entry-label" className="min-w-0 mb-4 p-4 rounded-xl bg-surface-container">
       <form id="quick-entry-form" noValidate onSubmit={handleSubmit}>
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 mb-2">
           <label id="quick-entry-label" htmlFor="quick-entry" className="min-w-0 text-title-small font-semibold">На что потратили?</label>
           <div className="flex shrink-0 items-center gap-1">
             <button
               id="income-quick-open"
               type="button"
               hidden={!income.readable}
-              aria-expanded={isIncomeOpen}
+              aria-expanded={income.open}
               aria-controls="income-quick-form"
-              onClick={toggleIncome}
+              onClick={income.open ? income.onClose : income.onOpen}
               className={`${BUTTON_SECONDARY} shrink-0 bg-primary-container! text-on-primary-container! text-body`}
             >
               + Доход
@@ -133,7 +117,7 @@ function QuickEntry({ hidden, today, expenses, categories, added, canCreateCateg
         </div>
         <p id="quick-entry-error" className={ERROR_TEXT} aria-live="polite">{error}</p>
       </form>
-      <IncomeForm idPrefix="income-quick" open={isIncomeOpen} today={today} onSave={income.onAdd} onClose={closeIncome} />
+      <IncomeForm idPrefix="income-quick" open={income.open} today={today} onSave={income.onAdd} onClose={income.onClose} />
       <p id="income-quick-status" role="status" className="mt-2 mb-0 text-body [overflow-wrap:anywhere] empty:hidden">{income.status}</p>
       <p id="quick-entry-preview" className="mt-2 mb-0 text-body text-on-surface-variant [overflow-wrap:anywhere] empty:hidden">
         {entry.error === '' ? `Запишем: ${categoryName(category)}, ${formatTotal(parseAmount(entry.amount))}, ${getDateText(entry.date, today)}` : ''}
