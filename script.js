@@ -143,6 +143,21 @@ function handleQuickAdd(event) {
 
 document.getElementById("skip-link").addEventListener("click", skipToContent);
 document.getElementById("quick-add").addEventListener("click", handleQuickAdd);
+
+// Адрес новой версии в интернете: с диска относительная ссылка site/ никуда не ведёт.
+const NEW_VERSION_URL = "https://alekenovkanat-code.github.io/rashody/site/";
+
+// Настраивает ссылку на новую версию: со страницы с диска — сайт в новой вкладке и подсказка про перенос.
+function setupNewVersionLink() {
+  if (window.location.protocol !== "file:") return;
+  const link = document.getElementById("open-new-version");
+  link.href = NEW_VERSION_URL;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  document.getElementById("legacy-transfer").hidden = false;
+}
+
+setupNewVersionLink();
 window.addEventListener("hashchange", handleSectionNavigation);
 updateNavigation();
 
@@ -440,19 +455,8 @@ function render() {
       comment.textContent = expense.comment;
       content.append(comment);
     }
-    const actions = document.createElement("div");
-    actions.className = "expense-actions col-span-full min-[1280px]:col-span-1 grid grid-cols-3 gap-2 min-[1280px]:self-center";
-    // Задаёт действия повторения, изменения и удаления расхода.
-    for (const [title, action] of [["Повторить", () => repeatExpense(expense)], ["Изменить", () => startEdit(expense)], ["Удалить", () => deleteExpense(expense)]]) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "transition-[transform,filter,background-color] duration-150 enabled:active:scale-[0.98] enabled:active:brightness-90 motion-reduce:transition-none motion-reduce:active:scale-100 secondary min-h-11 min-w-11 max-w-full font-sans leading-normal font-semibold rounded-sm border border-solid px-2 py-2 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-secondary focus-visible:outline-offset-2 disabled:bg-surface-container-high disabled:text-on-surface-variant disabled:border-outline-variant disabled:cursor-not-allowed text-caption" + (title === "Удалить" ? " bg-on-error text-error border-transparent enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-on-error enabled:active:text-error" : " bg-surface-container-high text-on-surface border-transparent enabled:hover:bg-primary-container enabled:hover:text-on-primary-container enabled:active:bg-primary enabled:active:text-on-primary");
-      button.textContent = title;
-      button.disabled = !storageReadable;
-      button.addEventListener("click", action);
-      actions.append(button);
-    }
-    item.append(createCategoryIcon(expense.category), content, actions);
+    // Старая страница только для просмотра: кнопок «Повторить», «Изменить», «Удалить» нет.
+    item.append(createCategoryIcon(expense.category), content);
     list.append(item);
   }
 }
