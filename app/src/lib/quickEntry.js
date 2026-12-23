@@ -180,7 +180,19 @@ export function parseQuickEntry(value, today) {
   const amount = picked.amount
   const comment = `${removeAmount(text, picked.found)} ${tags}`.trim()
   const dateError = !date ? '' : date > today ? 'Дата не должна быть в будущем' : date < MIN_DATE ? OLD_DATE_ERROR : ''
-  return { amount, comment, date, error: newExpenseAmountError(amount) || newExpenseCommentError(comment) || dateError }
+  return { amount, comment, date, error: shortYearError(text, today) || newExpenseAmountError(amount) || newExpenseCommentError(comment) || dateError }
+}
+
+// Дата с годом из двух цифр: «01.01.99»
+const SHORT_YEAR = /(?:^| )(\d{1,2})\.(\d{2})\.(\d{2})(?= |$)/
+
+// Возвращает подсказку, если год даты записан двумя цифрами: такую дату не угадываем
+function shortYearError(text, today) {
+  const found = text.match(SHORT_YEAR)
+  if (!found) return ''
+  const [, day, month, year] = found
+  const century = Number(year) <= Number(today.slice(2, 4)) ? '20' : '19'
+  return `Напишите год четырьмя цифрами, например ${day.padStart(2, '0')}.${month}.${century}${year}`
 }
 
 // Подбирает категорию: по названию в тексте, по прошлой трате, по частым словам; missing — подходящей категории нет

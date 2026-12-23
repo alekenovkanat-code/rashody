@@ -340,7 +340,8 @@ export function useRashody({ focusField, openExpenseForm, leaveExpenseForm }) {
     const now = localDate(new Date())
     setToday(now)
     setChosenMonth(null)
-    setFilters(NO_FILTERS)
+    // В «Все месяцы» поиск остаётся: повтор с тем же комментарием и категорией в нём виден
+    if (filters.scope !== 'all') setFilters(NO_FILTERS)
     resetForm({ amount: formatForInput(expense.minor), category: expense.category, date: now, comment: expense.comment })
     setStatus('Форма заполнена для новой траты. Проверьте данные и нажмите „Добавить“')
     showForm()
